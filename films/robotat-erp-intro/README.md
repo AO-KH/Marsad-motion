@@ -17,9 +17,8 @@ The reference's structure in Robotat's own look: a purple-black stage with the b
 
 | Beats | Time | Scene |
 |---|---|---|
-| k0–12 | 0–8.2 s | The hook: the field's records scattered in depth (a run log, a paper checklist, chats, weather, a sticky note, a photo, an email, a calendar). "Your robots work in the field." / "Their records live everywhere." They are pulled into the centre, where the mark's three frames assemble. |
-| k12–14 | 8.2–9.5 s | On the music's drop the mark ignites with light rays: ROBOTAT \| ERP, "Operations workspace · مساحة عمل تشغيلية". |
-| k14–16 | 9.5–10.9 s | The Max T100 (the company profile's render), then a whip into the app. |
+| k0–12 | 0–8.2 s | The hook: the field's records scattered in depth (a run log, a paper checklist, chats, weather, a sticky note, an email, a calendar). "Your robots work in the field." / "Their records live everywhere." They are pulled into the centre, where the mark's three frames assemble. |
+| k12–16 | 8.2–10.9 s | On the music's drop the mark ignites with light rays: ROBOTAT \| ERP, "Operations workspace · مساحة عمل تشغيلية"; it holds, then whips into the app. (The robot renders were taken out at the client's request, 2026-12-18.) |
 | k16–20 | 10.9–13.6 s | Sign in: "Make every hectare count." The cursor signs in. |
 | k20–28 | 13.6–19.1 s | The operations overview: "Good morning, Omer.", the four counters lift, the operations pulse grows. "Every site, run and robot. One view." |
 | k28–34 | 19.1–23.2 s | Create a new run: site WC6Q, plot PLOT_001, task Mowing, Save. "Plan every run." |
@@ -49,9 +48,9 @@ whooshes on the transitions, the client's mouse click on each press (`film.json`
   readiness checks' names. The others describe what the screens show: 13 pre/post checks per run; readiness computed
   before a run (blocking issues refuse run starts, per the feature report); Open-Meteo weather alerts per site;
   baselines; report packs with share links; Arabic and English.
-- The hook's records are drawn here (generic, no brands). The robot is the company profile's render
-  (`ROBTAT PROFILE_v2.pdf`). The logo is the app's own vector (`components/robotat-logo.tsx`, traced from the official
-  artwork). No results, customers or specs are claimed.
+- The hook's records are drawn here (generic, no brands). There is no robot photo: the client had the company
+  profile's two renders taken out (2026-12-18). The logo is the app's own vector (`components/robotat-logo.tsx`, traced
+  from the official artwork). No results, customers or specs are claimed.
 
 ## Files
 
@@ -63,7 +62,7 @@ whooshes on the transitions, the client's mouse click on each press (`film.json`
 | `app/mock.js` | The sample data: answers every API call the screens make. |
 | `app/shoot.js` | Captures the screens from the front end. |
 | `app/probe.js` | Lists the API calls a screen makes (to fill `mock.js`). |
-| `assets/` | `mark.svg`, `wordmark.svg`, `logo-paths.js` (the app's logo), `logo-robotat-by-nasl-white.png` (the official lockup), `dotted-wave.svg` (the app's texture), `max-t100-lab.jpg` and `max-t100-red.jpg` (the profile's renders). |
+| `assets/` | `mark.svg`, `wordmark.svg`, `logo-paths.js` (the app's logo), `logo-robotat-by-nasl-white.png` (the official lockup), `dotted-wave.svg` (the app's texture). |
 
 To recapture the screens: unzip the front end anywhere (not in this repo), `npm ci`, `npx next build`,
 `npx next start -p 3100`, then `node films/robotat-erp-intro/app/shoot.js`.

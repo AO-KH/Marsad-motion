@@ -8,7 +8,6 @@
     {"type": "absorb", "beat": 10.75, "i": 0, "gain": -15},
     {"type": "absorb", "beat": 11.0, "i": 1, "gain": -15},
     {"type": "absorb", "beat": 11.25, "i": 2, "gain": -15},
-    {"type": "swoosh", "beat": 14, "gain": -10, "dur": 0.8, "seed": 44, "pan0": -0.4, "pan1": 0.4},
     {"type": "swoosh", "beat": 16, "gain": -7, "dur": 1.0, "seed": 45, "pan0": 0.6, "pan1": -0.6},
     {"file": "fit/sfx/mouse-click.mp3", "beat": 19, "gain": -6},
     {"type": "air", "beat": 19.75, "gain": -12, "dur": 0.8, "seed": 46},

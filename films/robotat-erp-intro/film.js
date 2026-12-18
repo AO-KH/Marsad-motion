@@ -10,8 +10,7 @@
    (k72) and the last hit on k76 for the end card. (The first cut used SoundSurfer's "Product Video".)
      k0-12   hook      the field's records scattered in depth (a run log, a paper checklist, chats, weather, a sticky
                        note, a photo, an email, a calendar), pulled into the centre where the mark assembles
-     k12-14  drop      the mark ignites, ROBOTAT | ERP, "Operations workspace"
-     k14-16  robot     the Max T100 (the company profile's render)
+     k12-16  drop      the mark ignites, ROBOTAT | ERP, "Operations workspace"; it holds, then whips into the app
      k16-20  sign in   the app's sign-in ("Make every hectare count."), the cursor signs in
      k20-28  overview  "Good morning, Omer.", the four counters lift, the operations pulse grows
      k28-34  plan      Create a new run: site, plot, task, Save
@@ -24,8 +23,9 @@
      k76-80  end       the mark with light rays, ROBOTAT | ERP, "Make every hectare count.", nasl-tech.com
    Truth: every app screen is the client's front end with sample data (app/mock.js; labelled "Sample data"); its labels
    and lines are the app's own ("Make every hectare count.", "one clear view", "Operations workspace", "Ready for
-   dispatch", the 13 checklist items). The hook's records are drawn here (generic, no brands). The robot is the
-   company profile's render. No specs or results are claimed beyond what the sample screens show. */
+   dispatch", the 13 checklist items). The hook's records are drawn here (generic, no brands). No robot photo: the
+   client had the profile's renders taken out (2026-12-18). No specs or results are claimed beyond what the sample
+   screens show. */
 const B=M.B, ez=M.ez, P=M.P, st=M.st, lerp=M.lerp, clamp=M.clamp, FQ=M.FQ, el=M.el;
 const f1=x=>(+x).toFixed(1), f2=x=>(+x).toFixed(2), f3=x=>(+x).toFixed(3);
 const dec=(t,a,b)=>ez.dec(P(t,a,b)), io=(t,a,b)=>ez.ioC(P(t,a,b)), inC=(t,a,b)=>ez.inC(P(t,a,b));
@@ -33,9 +33,9 @@ const show=(e,v)=>{e.style.display=v?'':'none';return v;};
 const DIR='films/robotat-erp-intro/', SH=window.RB_SHOTS.states;
 const box=(k,n)=>SH[k].boxes[n], mid=b=>[b.x+b.w/2,b.y+b.h/2];
 
-const K_PULL=B(8.5), K_MARK=B(9.5), K_DROP=B(12), K_ROBOT=B(14), K_LOGIN=B(16), K_DASH=B(20), K_PLAN=B(28), K_RUN=B(34),
+const K_PULL=B(8.5), K_MARK=B(9.5), K_DROP=B(12), K_LOGIN=B(16), K_DASH=B(20), K_PLAN=B(28), K_RUN=B(34),
   K_CHECK=B(38), K_GATES=B(44), K_RPAGE=B(52), K_ALERT=B(56), K_BASE=B(60), K_REP=B(64), K_AR=B(68), K_CLEAR=B(72), K_END=B(76);
-window.CUTS=[K_ROBOT,K_GATES,K_CLEAR,K_END];   // hard cuts (under a flash or on a hit): motion blur never mixes two shots
+window.CUTS=[K_GATES,K_CLEAR,K_END];   // hard cuts (under a flash or on a hit): motion blur never mixes two shots
 
 const BGL=M.layer('under'), SCN=M.layer('under'), CURL=M.layer('over'), TXT=M.layer('over'), TOP=M.layer('over');
 
@@ -58,7 +58,7 @@ M.track(t=>{
   const gates=t>=K_GATES&&t<K_RPAGE-0.3;
   haze(260+90*Math.sin(t*0.13),-60+40*Math.sin(t*0.09),1250,'124,63,212',gates?0.18:0.42);
   haze(1680-70*Math.sin(t*0.11),1160,1100,'226,86,200',gates?0.08:0.2);
-  if(t>=K_DROP-0.1&&t<K_ROBOT){haze(960,520,700,'150,70,235',0.5*dec(t,K_DROP-0.05,K_DROP+0.2)*(1-0.6*dec(t,K_DROP+0.3,K_DROP+1.4)));
+  if(t>=K_DROP-0.1&&t<K_LOGIN+0.3){haze(960,520,700,'150,70,235',0.5*dec(t,K_DROP-0.05,K_DROP+0.2)*(1-0.6*dec(t,K_DROP+0.3,K_DROP+1.4))*(1-P(t,K_LOGIN-0.25,K_LOGIN+0.2)));
     rays(960,520,dec(t,K_DROP-0.02,K_DROP+0.12)*(1-dec(t,K_DROP+0.2,K_DROP+1.6)),t);}
   if(t>=K_END){haze(960,470,760,'150,70,235',0.42*dec(t,K_END,K_END+0.3)*(1-0.5*dec(t,K_END+0.4,K_END+2)));
     rays(960,470,dec(t,K_END-0.02,K_END+0.12)*(1-0.75*dec(t,K_END+0.3,K_END+2.2)),t,64,1050);}
@@ -157,8 +157,7 @@ const FR=[
   {cls:'fr-paper',x:430,y:800,s:0.9,d:0.3,r:-6,k:1,html:`<div class="t">Pre-start checklist</div>`+
     ['Battery secured','Tracks inspected','Work area clear','E-Stop tested','Run documented'].map((x,i)=>`<div class="i"><span class="b${i===3?'':' x'}"></span>${x}</div>`).join('')},
   {cls:'fr-weather',x:1530,y:800,s:0.9,d:0.25,r:4,k:1.5,html:`<div class="c">Al-Qassim · Saturday</div><div class="v">1.6°C</div><div class="r">Frost at dawn<br>Wind 36 km/h</div>`},
-  {cls:'fr-photo',x:1170,y:180,s:0.78,d:0.6,r:5,k:2,html:`<img src="${DIR}assets/max-t100-red.jpg"><div class="c">MAX-T 02 · Block 3</div>`},
-  {cls:'fr-mail',x:700,y:165,s:0.74,d:0.7,r:-2,k:2.5,html:`<div class="h">Draft</div><div class="s">HSE report — week 50</div><div class="l"></div><div class="l" style="width:70%"></div><div class="l" style="width:84%"></div><div style="height:8px"></div>`},
+  {cls:'fr-mail',x:1140,y:175,s:0.76,d:0.6,r:-2,k:2,html:`<div class="h">Draft</div><div class="s">HSE report — week 50</div><div class="l"></div><div class="l" style="width:70%"></div><div class="l" style="width:84%"></div><div style="height:8px"></div>`},
   {cls:'fr-sticky',x:960,y:895,s:0.86,d:0.45,r:4,k:3,html:`Battery calibration?<br>Ask Faisal`},
   {cls:'fr-cal',x:130,y:560,s:0.8,d:0.55,r:-4,k:3.5,html:`<div class="h">DEC</div><div class="g">`+Array.from({length:21},(_,i)=>`<span${[3,9,16].includes(i)?' class="o"':''}>${i+8}</span>`).join('')+'</div>'},
 ].map((f,i)=>({...f,i,el:el('div','fr '+f.cls,f.html,HK)}));
@@ -215,7 +214,7 @@ const LK1=Lockup(DROP,500);
 const SUB1=el('div','rb-sub','Operations workspace&nbsp;&nbsp;·&nbsp;&nbsp;<span class="ar">مساحة عمل تشغيلية</span>',DROP);SUB1.style.top='632px';
 const FROM=[[-230,120,-8],[230,-120,8],[0,-170,0]], FT=[[9.75,10.75],[10,11],[10.5,11.25]];   // each frame's start offset (px, rotation) and its flight (beats)
 M.track(t=>{
-  if(!show(DROP,t>=K_MARK&&t<K_ROBOT))return;
+  if(!show(DROP,t>=K_MARK&&t<K_LOGIN+0.3))return;
   const L=LK1.layout(), ig=dec(t,K_DROP,K_DROP+0.75);
   // the mark: 300 px tall in the centre while it assembles; on the drop it settles into the lockup at 150 px
   const H0=300, W0=H0*47.952/57.653, h=lerp(H0,LK1.MH,ig), w=h*47.952/57.653;
@@ -234,20 +233,8 @@ M.track(t=>{
   const dv=dec(t,K_DROP+0.5,K_DROP+0.95);st(LK1.dv,{left:f1(L.dx)+'px',top:f1(500-46)+'px',height:'92px',transform:`scaleY(${f3(dv)})`,opacity:f3(dv)});
   const ep=dec(t,K_DROP+0.6,K_DROP+1.2);st(LK1.erp,{left:f1(L.ex)+'px',top:f1(L.ey)+'px',opacity:f3(ep),filter:ep<1?`blur(${f2((1-ep)*10)}px)`:'none',transform:`translateX(${f1((1-ep)*24)}px)`});
   const sp=dec(t,K_DROP+0.85,K_DROP+1.45);st(SUB1,{opacity:f3(sp),filter:sp<1?`blur(${f2((1-sp)*8)}px)`:'none',transform:`translateY(${f1((1-sp)*10)}px)`});
-  st(DROP,{transform:`scale(${f3(1+0.025*P(t,K_DROP,K_ROBOT))})`,transformOrigin:'960px 500px'});
-});
-
-/* ================= k14-16 the Max T100 (the profile's render), then a whip into the app ================= */
-const RBT=el('div','rb-robot',null,SCN);RBT.style.backgroundImage=`url(${DIR}assets/max-t100-lab.jpg)`;
-const SWP=el('div','rb-sweep',null,RBT);
-const TAG=el('div','rb-tag','MAX T100',SCN);TAG.style.top='968px';
-M.track(t=>{
-  const on=t>=K_ROBOT&&t<K_LOGIN+0.3;show(RBT,on);show(TAG,on);if(!on)return;
-  const out=-1700*ez.inC(P(t,K_LOGIN-0.22,K_LOGIN+0.28)), s=1+0.07*P(t,K_ROBOT,K_LOGIN);
-  st(RBT,{transform:`translate(${f1(310+out)}px,-22px) scale(${f3(s)})`,opacity:f3(dec(t,K_ROBOT,K_ROBOT+0.25))});
-  const u=io(t,K_ROBOT+0.25,K_ROBOT+1.15);
-  SWP.style.background=`linear-gradient(105deg,rgba(255,255,255,0) ${f1(u*140-40)}%,rgba(230,200,255,.22) ${f1(u*140-25)}%,rgba(255,255,255,0) ${f1(u*140-10)}%)`;
-  st(TAG,{opacity:f3(dec(t,K_ROBOT+0.2,K_ROBOT+0.7)),transform:`translateX(${f1(out)}px)`});
+  const wo=-1700*ez.inC(P(t,K_LOGIN-0.22,K_LOGIN+0.28));             // the whip into the app
+  st(DROP,{transform:`translateX(${f1(wo)}px) scale(${f3(1+0.035*P(t,K_DROP,K_LOGIN))})`,transformOrigin:'960px 500px'});
 });
 
 /* ================= k16-20 sign in ================= */
