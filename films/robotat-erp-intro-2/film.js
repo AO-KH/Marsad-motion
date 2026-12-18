@@ -1,4 +1,4 @@
-/* Robotat ERP — introduction film, version 2 (films/robotat-erp-intro-2), 50 s, 16:9.
+/* Robotat ERP — introduction film, version 2 (films/robotat-erp-intro-2), 56 s, 16:9.
    The client's second brief (2026-12-18), with two more launch videos: "use the beginning of the first clip and the
    music of the second clip, the 51-second one". So: the first clip's opening (silver light ribbons on black, the logo,
    a big title with a line under it, the title's card becoming the app; not its partners' lockup) in Robotat's
@@ -15,7 +15,9 @@
    the old cross-fade of the title over the page).
    Music: the second reference clip's soundtrack (fit/robotat-reference2.wav, NOT licensed: a review copy only; see
    README), 160 BPM. TN(n): the film's beat n, 1.411 + n x 0.375 s. T(k): the track's own beat k (k >= 12 lands 8
-   beats later). Its impact on n0 (1.42 s), its stop at 38.2-40.4 s, the last hit at 45.95 s.
+   beats later, k >= 48 24 beats later). Its impact on n0 (1.42 s), its stop at 44.2-46.4 s, the last hit at 51.95 s.
+   Then: "slow the pace a bit after the intro": one more phrase of the same groove (16 beats, 6 s) in the app's music,
+   and each app scene about a fifth longer (MAPN).
      0-1.4 s   ribbons   violet-white light ribbons draw on across the black, a flare in the middle
      n0        NASL      on the impact, NASL's logo blooms: its N mark alone, without the words
      n4        ROBOTAT   it turns edge-on and the ROBOTAT wordmark turns in
@@ -24,12 +26,12 @@
      n12       glint     a light crosses the title
      n16       card      a dark card forms behind the title, a light runs round its rim
      n20-22    flip      the card turns over; its back is the sign-in page, which grows to fill the frame
-     n22-98    the app   sign in, overview, plan, run, checklist, the readiness gates, the robot, alerts, baselines,
+     n22-114   the app   sign in, overview, plan, run, checklist, the readiness gates, the robot, alerts, baselines,
                          a report's share link (the first version's scenes, B() maps its beats onto this music)
-     n98-104   the stop  "One clear view." on the app's light colour, in the music's silence
-     n104-111  Arabic    the music comes back; the overview switches to Arabic
-     n111-     finale    the camera pulls back to the whole Arabic overview
-     45.95 s   end       on the last hit: light rays, ROBOTAT | Farmers Assistant, "Make every hectare count.", nasl-tech.com,
+     n114-120  the stop  "One clear view." on the app's light colour, in the music's silence
+     n120-127  Arabic    the music comes back; the overview switches to Arabic
+     n127-     finale    the camera pulls back to the whole Arabic overview
+     51.95 s   end       on the last hit: light rays, ROBOTAT | Farmers Assistant, "Make every hectare count.", nasl-tech.com,
                          held 2 s past the music so the URL reads before the fade
    Truth: as in the first version (its README): the app's real screens with labelled sample data, the app's own lines,
    the app's vector wordmark. No robot photos (the client had them taken out). */
@@ -43,17 +45,19 @@ const box=(k,n)=>SH[k].boxes[n], mid=b=>[b.x+b.w/2,b.y+b.h/2];
 // first time its window shows it
 {const pre=el('div',null,null,document.body);st(pre,{position:'absolute',left:'0',top:'0',width:'1px',height:'1px',overflow:'hidden',opacity:'0.01'});
   for(const k of Object.keys(SH))el('img',null,null,pre).src=DIR+'pages/'+k+'.png';}
-const BEAT=60/160, K0=1.411, KINS=12, INS=8;
+const BEAT=60/160, K0=1.411;
 const TN=n=>K0+BEAT*n;                                                  // the film's beat n -> seconds
-const T=k=>TN(k>=KINS?k+INS:k);                                         // the track's beat k (8 beats added at k12)
-// B(f): the first version's beats (88 BPM, f) for the scenes it shares, mapped onto this music, scene by scene
-const MAPO=[16,20,28,34,38,44,52,56,60,64,68], MAPN=[14,20,32,42,48,56,68,74,79,84,90];
-function B(f){
-  let i=0;while(i<MAPO.length-2&&f>MAPO[i+1])i++;
-  return T(MAPN[i]+(f-MAPO[i])*(MAPN[i+1]-MAPN[i])/(MAPO[i+1]-MAPO[i]));
-}
+// the track's beat k -> seconds. film.json's music "edit" plays k8-k12 twice more after k12 (8 beats: the opening holds
+// longer) and k32-k48 once more after k48 (16 beats, one more phrase of the same groove: the app's slower pace)
+const T=k=>TN(k<12?k:k<48?k+8:k+24);
+// B(f): the first version's beats (88 BPM, f), mapped scene by scene onto this film's beats. MAPN gives the app's scenes
+// about a fifth more time than this version's first cut did (MAP1), as the client asked: "slow the pace a bit after the
+// intro". TA(k): a beat of that first cut (the track's beat k, k14-k90) at its place now
+const MAPO=[16,20,28,34,38,44,52,56,60,64,68], MAPN=[22,30,44,56,64,74,88,95,101,107,114], MAP1=[22,28,40,50,56,64,76,82,87,92,98];
+function pw(x,a,b){let i=0;while(i<a.length-2&&x>a[i+1])i++;return b[i]+(x-a[i])*(b[i+1]-b[i])/(a[i+1]-a[i]);}
+const B=f=>TN(pw(f,MAPO,MAPN)), TA=k=>TN(pw(k+8,MAP1,MAPN));
 const K_LOGIN=T(14), K_DASH=B(20), K_PLAN=B(28), K_RUN=B(34), K_CHECK=B(38), K_GATES=B(44), K_RPAGE=B(52),
-  K_ALERT=B(56), K_BASE=B(60), K_REP=B(64), K_CLEAR=T(90), K_AR=T(96), K_FIN=T(103), K_END=42.95+INS*BEAT;
+  K_ALERT=B(56), K_BASE=B(60), K_REP=B(64), K_CLEAR=T(90), K_AR=T(96), K_FIN=T(103), K_END=42.95+24*BEAT;
 const K_MARKIN=TN(0), K_LOCK=TN(4), K_INTRO=TN(6), K_TITLE=TN(8), K_GLINT=TN(12), K_CARD=TN(16), K_FLIP=TN(20), K_MORPH=K_FLIP;
 window.CUTS=[K_GATES,K_CLEAR,K_AR,K_END];   // hard cuts (under a flash or on a hit): motion blur never mixes two shots
 
@@ -529,9 +533,9 @@ cap(B(34.5),B(37.6),'Every run, measured.','كل تشغيل… بالأرقام.
 cap(B(38.4),B(43.5),'13 checks, before and after.','13 بنداً قبل التشغيل وبعده.');
 cap(B(44.6),B(51.3),'Every robot checked before it runs.','كل روبوت يُفحص قبل أن يعمل.');
 cap(B(52.6),B(55.6),'Ready for dispatch.','جاهز للإرسال.');
-cap(T(74.3),T(78.2),'Weather alerts for every site.','تنبيهات الطقس لكل موقع.');
-cap(T(79.5),T(83.2),'Robot vs traditional, side by side.','الروبوت مقابل الطريقة التقليدية، جنباً إلى جنب.');
-cap(T(84.5),T(89.4),'Reports, ready to share.','تقارير جاهزة للمشاركة.');
+cap(TA(74.3),TA(78.2),'Weather alerts for every site.','تنبيهات الطقس لكل موقع.');
+cap(TA(79.5),TA(83.2),'Robot vs traditional, side by side.','الروبوت مقابل الطريقة التقليدية، جنباً إلى جنب.');
+cap(TA(84.5),TA(89.4),'Reports, ready to share.','تقارير جاهزة للمشاركة.');
 cap(T(96.4),T(102.6),'In Arabic and English.','بالعربية والإنجليزية.');
 
 /* ---------------- flashes and the final fade ---------------- */

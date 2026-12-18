@@ -24,6 +24,11 @@ The client's second brief (2026-12-18), after the first version (`films/robotat-
   it, a dark card forms behind it, and the card flips over into the sign-in page (the first clip's own move), in place
   of the old cross-fade of the title over the page. In `film.js`, `TN(n)` is the film's beat n and `T(k)` the track's
   beat k (beat 12 and later land 8 beats later), so every scene after the opening kept its place in the music.
+- **Then: "slow the pace a bit after the intro".** The app section has one more phrase of the same groove (16 beats,
+  6 s; 56 s in all): the music's `edit` plays the track's beats 32–48 once more after beat 48 (its 16-beat phrases
+  from 16, 32 and 48 are near twins, so the repeat runs on). Each app scene gets about a fifth more time: `MAPN` in
+  `film.js` places the first version's scenes on this film's beats, and `TA()` moves this version's own timings (its
+  captions) with them. The opening and the music's stop, return and last hit keep their places in the track.
 - **The music is not licensed.** It is the second reference clip's soundtrack (a third party's launch video), so this
   version is a **review copy**: it is not in `Videos/`, and its audio file is not in git. Rebuild it from the clip:
   `ffmpeg -i <clip 2>.mp4 -vn -af "atrim=0:45.0,afade=t=out:st=44.55:d=0.45" -ar 48000 -c:a pcm_s16le
@@ -41,11 +46,11 @@ The client's second brief (2026-12-18), after the first version (`films/robotat-
 | 5.9 s | n12 | A light crosses the title. |
 | 7.4 s | n16 | A dark card forms behind the title; a light runs round its rim. |
 | 8.9–9.7 s | n20–22 | The card flips over: its back is the sign-in page, which grows to fill the frame. |
-| 9.7–38.2 s | n22–98 | Sign in, the overview, a run planned, its KPIs and checklist, the readiness gates (Shaddad 01–06), Shaddad 01 ready, field alerts, baselines, a report's share link. |
-| 38.2–40.4 s | n98–104 | "One clear view." in the music's stop. |
-| 40.4–43 s | n104–111 | The overview switches to Arabic. |
-| 43–46 s | n111– | The camera pulls back to the whole Arabic overview. |
-| 45.95–50 s | the last hit | Light rays, ROBOTAT \| Farmers Assistant, "Make every hectare count.", nasl-tech.com. The track is silent from 47.9 s; the card holds 2 s past the music so nasl-tech.com reads for 1.5 s before the fade to black. |
+| 9.7–44.2 s | n22–114 | Sign in, the overview, a run planned, its KPIs and checklist, the readiness gates (Shaddad 01–06), Shaddad 01 ready, field alerts, baselines, a report's share link; each scene about a fifth longer than in the 50 s cut. |
+| 44.2–46.4 s | n114–120 | "One clear view." in the music's stop. |
+| 46.4–49 s | n120–127 | The overview switches to Arabic. |
+| 49–52 s | n127– | The camera pulls back to the whole Arabic overview. |
+| 51.95–56 s | the last hit | Light rays, ROBOTAT \| Farmers Assistant, "Make every hectare count.", nasl-tech.com. The track is silent from 53.9 s; the card holds 2 s past the music so nasl-tech.com reads for 1.5 s before the fade to black. |
 
 Build: `./build_demo.sh robotat-erp-intro-2`, then `python3 tools/fast_ranges.py robotat-erp-intro-2 --run`.
 `pages.js` is a copy of the first version's (its screens' sizes and boxes, the logo's paths): copy it again after
