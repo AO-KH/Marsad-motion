@@ -5,12 +5,12 @@ The client's second brief (2026-12-18), after the first version (`films/robotat-
 
 - **The opening** follows the first clip's beginning, in Robotat's colours. Violet-white light ribbons draw on across
   the black with a flare. On the music's impact NASL's N mark blooms, on its own; it turns edge-on into the ROBOTAT
-  wordmark; "introduces" comes in under it; the pair rises to a kicker over the title, **Farms ERP**, with a line under it and its Arabic name, **مساعد المزارع**. A dark
+  wordmark; "introduces" comes in under it; the pair rises to a kicker over the title, **Farmers Assistant**, with a line under it and its Arabic name, **مساعد المزارع**. A dark
   card forms behind the title and flips over into the sign-in page.
 - **The client's next notes (same day)**: the robot is called **Shaddad** (the sample fleet is Shaddad 01–06 in
-  `films/robotat-erp-intro/app/mock.js`, its type a neutral "Field robot"); the opening says "Robotat introduces Farms
-  ERP", مساعد المزارع in Arabic; and NASL's N mark comes off the ROBOTAT wordmark everywhere. So ROBOTAT never has the N
-  beside it (no ROBOTAT BY NASL lockup), the end card reads ROBOTAT | Farms ERP, and the app's own captures hide the
+  `films/robotat-erp-intro/app/mock.js`, its type a neutral "Field robot"); the opening says "Robotat introduces" its
+  ERP, **مساعد المزارع** in Arabic and **Farmers Assistant** in English (renamed from "Farms ERP"); and NASL's N mark comes off the ROBOTAT wordmark everywhere. So ROBOTAT never has the N
+  beside it (no ROBOTAT BY NASL lockup), the end card reads ROBOTAT | Farmers Assistant, and the app's own captures hide the
   mark beside the wordmark (sign-in page, sidebar; `app/shoot.js`). The app itself still shows it
   (`components/brand.tsx` in the client's front end). Then: "at the beginning, NASL's logo is fine", and "the logo
   without the words": NASL's N mark alone (the app's vector, in the brand gradient) opens the film on the impact.
@@ -37,7 +37,7 @@ The client's second brief (2026-12-18), after the first version (`films/robotat-
 | 1.4 s | n0 | NASL's N mark blooms on the impact, alone. |
 | 2.9 s | n4 | It turns edge-on into ROBOTAT. |
 | 3.7 s | n6 | "introduces" comes in under it. |
-| 4.4 s | n8 | The pair rises to a kicker; the title: Farms ERP, a line, مساعد المزارع. |
+| 4.4 s | n8 | The pair rises to a kicker; the title: Farmers Assistant, a line, مساعد المزارع. |
 | 5.9 s | n12 | A light crosses the title. |
 | 7.4 s | n16 | A dark card forms behind the title; a light runs round its rim. |
 | 8.9–9.7 s | n20–22 | The card flips over: its back is the sign-in page, which grows to fill the frame. |
@@ -45,7 +45,7 @@ The client's second brief (2026-12-18), after the first version (`films/robotat-
 | 38.2–40.4 s | n98–104 | "One clear view." in the music's stop. |
 | 40.4–43 s | n104–111 | The overview switches to Arabic. |
 | 43–46 s | n111– | The camera pulls back to the whole Arabic overview. |
-| 45.95–50 s | the last hit | Light rays, ROBOTAT \| Farms ERP, "Make every hectare count.", nasl-tech.com. The track is silent from 47.9 s; the card holds 2 s past the music so nasl-tech.com reads for 1.5 s before the fade to black. |
+| 45.95–50 s | the last hit | Light rays, ROBOTAT \| Farmers Assistant, "Make every hectare count.", nasl-tech.com. The track is silent from 47.9 s; the card holds 2 s past the music so nasl-tech.com reads for 1.5 s before the fade to black. |
 
 Build: `./build_demo.sh robotat-erp-intro-2`, then `python3 tools/fast_ranges.py robotat-erp-intro-2 --run`.
 `pages.js` is a copy of the first version's (its screens' sizes and boxes, the logo's paths): copy it again after

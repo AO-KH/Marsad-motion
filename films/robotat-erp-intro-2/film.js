@@ -4,7 +4,8 @@
    a big title with a line under it, the title's card becoming the app; not its partners' lockup) in Robotat's
    colours; then the first version's scenes (films/robotat-erp-intro), re-timed to the second clip's music.
    The client's next notes (same day): the robot is called Shaddad (the sample fleet is Shaddad 01-06, app/mock.js);
-   the opening says "ROBOTAT introduces Farms ERP", مساعد المزارع in Arabic; and NASL's N mark comes off the ROBOTAT
+   the opening says "ROBOTAT introduces" its ERP, مساعد المزارع in Arabic, "Farmers Assistant" in English (the client
+   renamed it from "Farms ERP"); and NASL's N mark comes off the ROBOTAT
    wordmark everywhere: the opening, the end card and the app's own sign-in page and sidebar (app/shoot.js hides it).
    Then: "at the beginning, NASL's logo is fine", "the logo without the words": NASL's N mark opens the film on the
    impact, alone, and turns edge-on into ROBOTAT (the first clip's logo-to-lockup flip).
@@ -19,7 +20,7 @@
      n0        NASL      on the impact, NASL's logo blooms: its N mark alone, without the words
      n4        ROBOTAT   it turns edge-on and the ROBOTAT wordmark turns in
      n6        introduces  "introduces" comes in under it
-     n8        title     the pair rises to a kicker; "Farms ERP", a line under it, مساعد المزارع (its Arabic name)
+     n8        title     the pair rises to a kicker; "Farmers Assistant", a line under it, مساعد المزارع
      n12       glint     a light crosses the title
      n16       card      a dark card forms behind the title, a light runs round its rim
      n20-22    flip      the card turns over; its back is the sign-in page, which grows to fill the frame
@@ -28,7 +29,7 @@
      n98-104   the stop  "One clear view." on the app's light colour, in the music's silence
      n104-111  Arabic    the music comes back; the overview switches to Arabic
      n111-     finale    the camera pulls back to the whole Arabic overview
-     45.95 s   end       on the last hit: light rays, ROBOTAT | Farms ERP, "Make every hectare count.", nasl-tech.com,
+     45.95 s   end       on the last hit: light rays, ROBOTAT | Farmers Assistant, "Make every hectare count.", nasl-tech.com,
                          held 2 s past the music so the URL reads before the fade
    Truth: as in the first version (its README): the app's real screens with labelled sample data, the app's own lines,
    the app's vector wordmark. No robot photos (the client had them taken out). */
@@ -178,34 +179,37 @@ function makeWord(parent){
   s.innerHTML=window.RB_WORD.map(d=>`<path d="${d}" fill="#FFFFFF" fill-rule="evenodd"/>`).join('');parent.appendChild(s);
   return {s,paths:[...s.querySelectorAll('path')]};
 }
-// the lockup: ROBOTAT | <label>, centred on (960, cy); the wordmark WH px tall. NASL's N mark no longer stands beside
-// the wordmark (the client's notes of 2026-12-18)
-function Lockup(parent,cy,label,WH=72){
+// the lockup: ROBOTAT | <label>, centred on (960, cy); the wordmark WH px tall, the label FS px. NASL's N mark no longer
+// stands beside the wordmark (the client's notes of 2026-12-18)
+function Lockup(parent,cy,label,WH=72,FS=86){
   const g0=el('div',null,null,parent);st(g0,{position:'absolute',inset:'0'});
-  const word=makeWord(g0), dv=el('div','rb-div',null,g0), erp=el('div','rb-erp',label,g0);
+  const word=makeWord(g0), dv=el('div','rb-div',null,g0), erp=el('div','rb-erp',label,g0);erp.style.fontSize=FS+'px';
   const WW=WH*631.806/61.946, GAP=44;
   let EW=null;
   return {g0,word,dv,erp,WH,WW,
     layout(){if(EW===null)EW=erp.offsetWidth||520;const total=WW+GAP+3+GAP+EW, x0=960-total/2;
-      return {wx:x0,wy:cy-WH/2,dx:x0+WW+GAP,ex:x0+WW+GAP+3+GAP,ey:cy-48};}};
+      return {wx:x0,wy:cy-WH/2,dx:x0+WW+GAP,ex:x0+WW+GAP+3+GAP,ey:cy-0.56*FS};}};
 }
 
 /* ================= 0-6.7 s the opening (the first reference clip's): ribbons, ROBOTAT on the impact, "introduces", the title ================= */
 const OPN=el('div','rb-open',null,SCN);
 const rc=el('canvas',null,null,OPN);rc.width=1920;rc.height=1080;const R=rc.getContext('2d');
-// a ribbon: n thin lines in a band that twists as it flows; drawn additively, so it brightens where it turns over
+// a ribbon: n thin lines in a band that twists as it flows. In Marsad's ribbon colours (the client: "make it the same
+// as Marsad's interface": its home page's hero, films/app-pages/pages/home.png): indigo-blue -> violet -> purple-magenta,
+// thin and dim, drawn normally, so the band never washes out to white where it turns over
 const RIB=[{y0:1180,y1:640,amp:80,band:250,tw:1.7,fq:0.8,w:0.55,ph:0.3,n:50,a:1},
            {y0:170,y1:-170,amp:55,band:170,tw:1.3,fq:0.7,w:-0.45,ph:2.1,n:38,a:0.9}];
 function ribbons(t,a){
   R.setTransform(1,0,0,1,0,0);R.clearRect(0,0,1920,1080);if(a<=0.002)return;
-  R.globalCompositeOperation='lighter';
+  R.globalCompositeOperation='source-over';
   const reveal=-140+2300*ez.dec(P(t,0,1.25));                                 // they draw on from the left
   for(const o of RIB){
     const gr=R.createLinearGradient(0,0,1920,0);
-    gr.addColorStop(0,'rgba(190,150,255,0)');gr.addColorStop(0.25,`rgba(225,205,255,${f3(0.3*a*o.a)})`);gr.addColorStop(0.55,`rgba(255,250,255,${f3(0.4*a*o.a)})`);
-    gr.addColorStop(0.85,`rgba(200,160,255,${f3(0.24*a*o.a)})`);gr.addColorStop(1,'rgba(190,150,255,0)');
+    const A=f3(0.5*a*o.a);
+    gr.addColorStop(0,'rgba(60,74,168,0)');gr.addColorStop(0.1,`rgba(60,74,168,${A})`);gr.addColorStop(0.5,`rgba(92,58,176,${A})`);
+    gr.addColorStop(0.9,`rgba(140,66,174,${A})`);gr.addColorStop(1,'rgba(140,66,174,0)');
     for(let pass=0;pass<2;pass++){
-      R.strokeStyle=gr;R.lineWidth=pass?1.2:6;R.globalAlpha=pass?1:0.22;
+      R.strokeStyle=gr;R.lineWidth=pass?1.2:6;R.globalAlpha=pass?1:0.07;
       for(let i=0;i<o.n;i++){
         const s=i/(o.n-1)-0.5;R.beginPath();
         for(let x=-140;x<=Math.min(2060,reveal);x+=22){
@@ -218,10 +222,10 @@ function ribbons(t,a){
     }
   }
   R.globalAlpha=1;
-  // the flare: bright as the ribbons arrive, again behind the wordmark on the impact
+  // the flare (violet, not white): bright as the ribbons arrive, again behind the mark on the impact
   const fl=Math.max(1.3*(1-ez.dec(P(t,0.05,1.0))),dec(t,K_MARKIN-0.05,K_MARKIN+0.08)*(1-dec(t,K_MARKIN+0.1,K_MARKIN+1.1)));
-  if(fl>0.002){const gr=R.createRadialGradient(960,520,0,960,520,620);gr.addColorStop(0,`rgba(255,250,255,${f3(0.55*fl)})`);
-    gr.addColorStop(0.25,`rgba(200,150,255,${f3(0.25*fl)})`);gr.addColorStop(1,'rgba(120,60,220,0)');R.fillStyle=gr;R.fillRect(0,0,1920,1080);}
+  if(fl>0.002){R.globalCompositeOperation='lighter';const gr=R.createRadialGradient(960,520,0,960,520,620);gr.addColorStop(0,`rgba(140,96,255,${f3(0.5*fl)})`);
+    gr.addColorStop(0.25,`rgba(106,66,226,${f3(0.26*fl)})`);gr.addColorStop(1,'rgba(80,50,200,0)');R.fillStyle=gr;R.fillRect(0,0,1920,1080);}
   R.globalCompositeOperation='source-over';
 }
 // ROBOTAT introduces: the wordmark (white, 84 px tall; a purple copy under it for the glow) turns in from edge-on on n4,
@@ -240,9 +244,9 @@ RIG.paths.forEach(p=>p.setAttribute('fill','#a970ff'));
 const RIT=el('div','rb-intro',[...'introduces'].map(c=>`<span>${c}</span>`).join(''),RI);RIT.style.top='590px';
 const RIL=[...RIT.children];
 const TTL=el('div','rb-title',null,FLIP);
-const FT=el('div','rb-ft','<span class="w">Farms</span> <span class="rb-g erp">ERP</span>',TTL);FT.style.top='418px';
+const FT=el('div','rb-ft','<span class="w">Farmers</span> <span class="rb-g erp">Assistant</span>',TTL);FT.style.top='437px';
 const FTW=FT.querySelector('.w'), FTE=FT.querySelector('.erp');
-const FTG=el('div','rb-ft rb-glint','Farms ERP',TTL);FTG.style.top='378px';      // the light that crosses the title
+const FTG=el('div','rb-ft rb-glint','Farmers Assistant',TTL);FTG.style.top='397px';      // the light that crosses the title
 const FLN=el('div','rb-line',null,TTL);
 const FAR=el('div','rb-ftar','مساعد المزارع',TTL);FAR.style.top='604px';
 const slideIn=(e,u,dx,b)=>st(e,{opacity:f3(u),filter:u<1?`blur(${f2((1-u)*b)}px)`:'none',transform:`translateX(${f1((1-u)*dx)}px)`});
@@ -272,7 +276,7 @@ M.track(t=>{
     st(RIG.s,{opacity:f3((0.35+0.65*dec(t,K_LOCK+0.25,K_LOCK+0.4)*(1-0.6*dec(t,K_LOCK+0.55,K_LOCK+1.5)))*(1-0.7*up)),filter:'blur(24px)'});
     RIL.forEach((e,i)=>{const a=K_INTRO-0.1+i*0.03,v=dec(t,a,a+0.45);st(e,{opacity:f3(v),transform:`translateY(${f1(16*(1-v))}px)`});});
   }
-  // the title: Farms ERP, its line, مساعد المزارع; on n12 a light crosses it
+  // the title: Farmers Assistant, its line, مساعد المزارع; on n12 a light crosses it
   if(!show(TTL,t>=K_TITLE-0.2))return;
   slideIn(FTW,dec(t,K_TITLE-0.15,K_TITLE+0.35),60,10);
   slideIn(FTE,dec(t,K_TITLE+0.05,K_TITLE+0.55),40,10);
@@ -473,9 +477,9 @@ M.track(t=>{
   WAR.place(c[0],c[1],c[2]*tr[0],c[3],c[4],tr[2]);
 });
 
-/* ================= 42.95 s the end: light rays, ROBOTAT | Farms ERP, the app's line, the URL ================= */
+/* ================= 45.95 s the end: light rays, ROBOTAT | Farmers Assistant, the app's line, the URL ================= */
 const END=el('div',null,null,SCN);st(END,{position:'absolute',inset:'0'});
-const LK2=Lockup(END,440,'Farms <span class="rb-g">ERP</span>');
+const LK2=Lockup(END,440,'Farmers <span class="rb-g">Assistant</span>',72,62);
 const TAGL=el('div','rb-big',null,END);TAGL.style.top='586px';
 TAGL.innerHTML='<div class="en" style="font-size:46px;font-weight:600">Make every hectare <span class="rb-g">count.</span></div><div class="ar" style="font-size:34px;margin-top:10px">اجعل كل هكتار <span class="rb-g">ذا قيمة.</span></div>';
 const URLE=el('div','rb-url','nasl-tech.com',END);URLE.style.top='842px';

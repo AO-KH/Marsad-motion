@@ -106,13 +106,13 @@
 .rb-ov{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(160deg,#170c2c,#0d0619);
   box-shadow:inset 0 0 0 1px rgba(205,179,238,.2);border-radius:18px;}
 .rb-title{position:absolute;inset:0;}
-/* the opening: ROBOTAT introduces / Farms ERP / مساعد المزارع */
+/* the opening: ROBOTAT introduces / Farmers Assistant / مساعد المزارع */
 .rb-flipc,.rb-ri,.rb-nasl{position:absolute;inset:0;}
 .rb-glint{padding:40px 0;color:#fff;text-shadow:0 0 4px rgba(255,255,255,.8),0 0 18px rgba(190,140,255,.95),0 0 40px rgba(170,110,255,.6);
   -webkit-mask-image:linear-gradient(90deg,transparent 8%,#000 50%,transparent 92%);mask-image:linear-gradient(90deg,transparent 8%,#000 50%,transparent 92%);
   -webkit-mask-size:360px 100%;mask-size:360px 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;}
 .rb-intro{position:absolute;left:0;width:1920px;box-sizing:border-box;padding-left:.32em;text-align:center;font:300 50px/1 'Inter';letter-spacing:.32em;color:#e3d4fa;white-space:nowrap;}
 .rb-intro span,.rb-ft span{display:inline-block;}
-.rb-ft{position:absolute;left:0;width:1920px;text-align:center;font:700 140px/1 'Inter';color:#fff;letter-spacing:-.01em;white-space:nowrap;}
-.rb-line{position:absolute;left:660px;top:590px;width:600px;height:3px;border-radius:2px;background:linear-gradient(90deg,rgba(121,48,214,0),#8f45e0 20%,#e256c8 80%,rgba(226,86,200,0));}
+.rb-ft{position:absolute;left:0;width:1920px;text-align:center;font:700 102px/1 'Inter';color:#fff;letter-spacing:-.01em;white-space:nowrap;}
+.rb-line{position:absolute;left:600px;top:580px;width:720px;height:3px;border-radius:2px;background:linear-gradient(90deg,rgba(121,48,214,0),#8f45e0 20%,#e256c8 80%,rgba(226,86,200,0));}
 .rb-ftar{position:absolute;left:0;width:1920px;text-align:center;font:700 80px/1.4 'PlexAR';color:#fff;direction:rtl;}
