@@ -37,6 +37,10 @@ Playwright and muxed with ffmpeg.
   [`README.md`](films/monitor/README.md). Its own production brief governs it where it differs from the rules below
   (black stage, beat cuts, the bell swing, overshoot on the press and the seal only).
 - `site_kit.js` / `site_kit.css`: the Marsad web app rebuilt as HTML (shared by the ads and the demos).
+- **Robotat** (a different brand: Robotat by NASL, the robotics division): `films/robotat-erp-intro/` is the Robotat
+  ERP's introduction film (2026-12-18), on the ERP's real screens (the client's ROBOTAT front end with sample data,
+  `app/mock.js`). Its README holds its brief, sources and claims. Marsad's rules and catalogue don't apply to it; its
+  final is in `Videos/Robotat/`.
 - **`Videos/`**: the finished videos the client keeps, the current version of each: `Videos/Demos/` and
   `Videos/Campaigns/` ("put the demo and campaign in separate folder and name each one based on the feature and
   purpose", 2026-10-01), each named "Feature - Purpose (length, format).mp4". `Videos/README.md` indexes them,

@@ -41,6 +41,15 @@ The videos made before the catalogue arrived are copied as they are.
 | Monitoring Rules - Social Ad (13s, 9x16) | Monitoring rule → alert in the app → decision → approval with a reason → Decision Passport | Vertical social ad, captions in English and Arabic | `films/monitor` | **Ready.** Remade on 11 October 2026 on the real screens of the new bilingual front end (its Arabic interface, dark mode, MARSAD × Fusion look), 1080 × 1920: the Coffee film's story and sample data (labelled), from the coffee's stock falling below its reorder level to the passport's seal. It now follows the client's later rules: every line in English and Arabic, effects on the transitions only, no wiggle or overshoot, "Book your demo" at the end. The captions are drafts to approve. |
 | What-if on a Rule - Campaign Film (30s, 16x9) | What-if on a rule | Fast campaign film in the main theme: try a different number on a rule and see what it would do, next to what happens today, on the real app's screens | `films/whatif-38` | **Ready.** Made from the catalogue. It shows a live feature only, on the real app's screens in dark mode, with the real on-screen labels; captured again on 11 October 2026 from the new bilingual front end (its Arabic interface, MARSAD × Fusion look). The data is labelled sample data. Compare what should happen with what did («مطابقة مجموعتين») is not in it: it is switched off. |
 
+## Robotat
+
+Videos for Robotat (روبوتات, Robotat by NASL), a different brand from Marsad, made with the same engine and tools.
+Marsad's feature catalogue does not apply to them; each project's README lists its sources and what it claims.
+
+| File | Feature | Purpose | Project | Check |
+|---|---|---|---|---|
+| Robotat ERP - Introduction Film (54s, 16x9) | The Robotat ERP (operations workspace): sign in, the operations overview, planning a run, a run's KPIs and its 13-item checklist, robot readiness, field alerts, baselines, report share links, Arabic and English | Introduction film, made on 18 December 2026 after the client's launch-video reference: the field's scattered records pulled into one workspace, the logo on the drop, the real screens with a cursor, the readiness checks as light gates, "One clear view." and the end card | `films/robotat-erp-intro` | The app's real screens (the client's ROBOTAT front end) with sample data, labelled. Lines quote the app where they can ("Make every hectare count.", "one clear view", "Ready for dispatch"). The captions and the sample data are drafts to approve. |
+
 ## Older versions (not copied here)
 
 | Project | Replaced by |
