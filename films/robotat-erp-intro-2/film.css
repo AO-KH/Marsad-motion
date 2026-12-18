@@ -1,0 +1,109 @@
+/* Robotat ERP — introduction film. Robotat's look: a deep purple-black stage with the brand's glows and dotted wave,
+   the app's real screens as floating windows, white type with the Arabic under it. Brand tokens from the ROBOTAT front
+   end (app/globals.css): dark #2a1053, panel #3b1a73, accent #5f1cb8, bright #7c3fd4, on-dark #cdb3ee, light #f7f2fc,
+   mark gradient #7930d6 -> #e256c8. Fonts: Inter and IBM Plex Sans Arabic, the app's own (loaded by the engine). */
+#stage{background:#0b0516;}
+.rb-stage{position:absolute;inset:0;overflow:hidden;background:#0b0516;}
+.rb-stage canvas{position:absolute;left:0;top:0;}
+.rb-wave{position:absolute;width:1500px;height:1125px;right:-240px;bottom:-260px;opacity:.75;transform-origin:100% 100%;}
+
+/* app windows: the page image at its own size x zoom (laid out, not scaled: sharp at every zoom) */
+.rb-wwrap{position:absolute;inset:0;perspective:2400px;perspective-origin:50% 50%;}
+.rb-win{position:absolute;border-radius:18px;overflow:hidden;background:#f7f2fc;
+  box-shadow:0 0 0 1px rgba(205,179,238,.16),0 50px 120px rgba(4,0,12,.7),0 10px 30px rgba(4,0,12,.5);}
+.rb-img{position:absolute;left:0;top:0;background-size:100% 100%;background-repeat:no-repeat;}
+.rb-part{position:absolute;background-repeat:no-repeat;border-radius:12px;}
+.rb-cover{position:absolute;background:#fff;}
+
+/* cursor and click ripple */
+.rb-cur{position:absolute;left:0;top:0;width:30px;height:43px;transform-origin:3px 3px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45));}
+.rb-rip{position:absolute;left:0;top:0;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;
+  border:3px solid rgba(124,63,212,.95);box-shadow:0 0 24px rgba(226,86,200,.65);}
+
+/* captions: top centre, English then Arabic; a scrim keeps them legible over a close-up */
+.rb-scrim{position:absolute;left:0;top:0;width:1920px;height:340px;
+  background:linear-gradient(to bottom,rgba(11,5,22,.94) 0,rgba(11,5,22,.8) 150px,rgba(11,5,22,.35) 250px,rgba(11,5,22,0) 340px);}
+.rb-cap{position:absolute;left:0;top:52px;width:1920px;text-align:center;}
+.rb-cap .en{font:600 54px/1.15 'Inter';color:#fff;letter-spacing:-.012em;}
+.rb-cap .ar{font:600 36px/1.5 'PlexAR';color:#d9c6f5;direction:rtl;margin-top:8px;}
+.rb-cap .w{display:inline-block;white-space:pre;}
+.rb-big{position:absolute;left:0;width:1920px;text-align:center;}
+.rb-big .en{font:700 76px/1.1 'Inter';color:#fff;letter-spacing:-.02em;}
+.rb-big .ar{font:600 46px/1.5 'PlexAR';color:#d9c6f5;direction:rtl;margin-top:14px;}
+.rb-big .w{display:inline-block;white-space:pre;}
+.rb-g{background:linear-gradient(90deg,#b07cf2,#e256c8);-webkit-background-clip:text;background-clip:text;color:transparent;}
+
+.rb-sample{position:absolute;left:40px;bottom:34px;padding:9px 18px;border-radius:999px;background:rgba(205,179,238,.12);
+  border:1px solid rgba(205,179,238,.22);font:500 19px/1 'Inter';color:#d9c6f5;letter-spacing:.01em;}
+.rb-sample .ar{font-family:'PlexAR';font-weight:500;}
+
+/* the hook: the field's records, scattered */
+.fr{position:absolute;left:0;top:0;transform-origin:50% 50%;border-radius:14px;overflow:hidden;font-family:'Inter';}
+.fr-sheet{width:440px;background:#fff;color:#1f2a1f;box-shadow:0 30px 70px rgba(0,0,0,.55);}
+.fr-sheet .hd{background:#1d6b3f;color:#fff;font:600 16px/1 'Inter';padding:12px 16px;}
+.fr-sheet table{border-collapse:collapse;width:100%;font:500 16px/1 'Inter';}
+.fr-sheet th,.fr-sheet td{border:1px solid #d8dcd8;padding:9px 10px;text-align:left;}
+.fr-sheet th{background:#eef2ee;color:#4b574b;font-weight:600;font-size:14px;}
+.fr-sheet td.q{background:#fde8e4;color:#c0392b;font-weight:700;}
+.fr-paper{width:330px;padding:22px 24px;background:#fbfaf6;color:#2b2b33;box-shadow:0 30px 70px rgba(0,0,0,.55);border-radius:6px;}
+.fr-paper .t{font:700 20px/1.2 'Inter';margin-bottom:14px;}
+.fr-paper .i{display:flex;align-items:center;gap:12px;font:500 17px/1.2 'Inter';padding:7px 0;border-bottom:1px dashed #d6d3c8;}
+.fr-paper .b{width:20px;height:20px;border:2px solid #555;border-radius:3px;flex:none;position:relative;}
+.fr-paper .b.x::after{content:'';position:absolute;left:4px;top:-1px;width:7px;height:14px;border:solid #2f5fd0;border-width:0 3px 3px 0;transform:rotate(40deg);}
+.fr-chat{width:370px;padding:18px 16px;background:#14121c;border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 70px rgba(0,0,0,.6);}
+.fr-chat .h{font:600 15px/1 'Inter';color:#a9a3b8;margin:0 4px 14px;}
+.fr-chat .m{max-width:82%;padding:11px 15px;border-radius:16px;font:500 21px/1.35 'PlexAR';direction:rtl;margin:8px 0;color:#f2eff8;}
+.fr-chat .in{background:#2a2734;border-top-right-radius:4px;margin-left:auto;}
+.fr-chat .out{background:#4a2c86;border-top-left-radius:4px;margin-right:auto;}
+.fr-chat .tm{display:block;font:500 12px/1 'Inter';color:#a9a3b8;margin-top:5px;direction:ltr;text-align:left;}
+.fr-weather{width:300px;padding:20px 22px;background:linear-gradient(160deg,#2b4f86,#1c2f57);color:#fff;box-shadow:0 30px 70px rgba(0,0,0,.55);}
+.fr-weather .c{font:600 16px/1 'Inter';opacity:.85;}
+.fr-weather .v{font:300 64px/1.1 'Inter';margin:8px 0;}
+.fr-weather .r{font:500 17px/1.5 'Inter';opacity:.92;}
+.fr-sticky{width:240px;padding:22px;background:#f7d84b;color:#3a3200;font:600 23px/1.3 'Inter';box-shadow:0 24px 50px rgba(0,0,0,.5);border-radius:3px;}
+.fr-mail{width:380px;background:#fff;color:#2b2b33;box-shadow:0 30px 70px rgba(0,0,0,.55);}
+.fr-mail .h{padding:13px 18px;background:#ececf2;font:600 15px/1 'Inter';color:#55525f;}
+.fr-mail .s{padding:16px 18px 6px;font:700 20px/1.25 'Inter';}
+.fr-mail .l{height:11px;margin:12px 18px;background:#e3e2ea;border-radius:6px;}
+.fr-cal{width:230px;background:#fff;color:#222;box-shadow:0 30px 70px rgba(0,0,0,.55);}
+.fr-cal .h{background:#c8362e;color:#fff;font:700 18px/1 'Inter';padding:12px;text-align:center;letter-spacing:.1em;}
+.fr-cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:12px;font:500 14px/1.9 'Inter';text-align:center;}
+.fr-cal .g span.o{outline:2px solid #c8362e;border-radius:50%;}
+
+/* the logo */
+.rb-mark,.rb-word{position:absolute;left:0;top:0;overflow:visible;}
+.rb-erp{position:absolute;left:0;top:0;font:600 86px/1 'Inter';letter-spacing:.06em;white-space:nowrap;}
+.rb-div{position:absolute;left:0;top:0;width:3px;background:linear-gradient(#7930d6,#e256c8);border-radius:2px;}
+.rb-sub{position:absolute;left:0;width:1920px;text-align:center;font:500 30px/1.3 'Inter';color:#d9c6f5;letter-spacing:.02em;}
+.rb-sub .ar{font-family:'PlexAR';}
+
+/* the readiness gates */
+.rb-gl{position:absolute;left:0;top:0;text-align:center;white-space:nowrap;transform:translateX(-50%);}
+.rb-gl .en{font:600 26px/1.2 'Inter';color:#fff;}
+.rb-gl .ar{font:600 22px/1.4 'PlexAR';color:#cdb3ee;}
+.rb-tok{position:absolute;left:0;top:0;font:600 17px/1 'Inter';color:#e9defa;white-space:nowrap;letter-spacing:.02em;}
+.rb-stats{position:absolute;left:0;top:884px;width:1920px;display:flex;justify-content:center;gap:130px;}
+.rb-stat{text-align:center;}
+.rb-stat .n{font:700 64px/1 'Inter';color:#fff;font-variant-numeric:tabular-nums;}
+.rb-stat .l{font:600 17px/1.2 'Inter';color:#cdb3ee;letter-spacing:.16em;margin-top:10px;}
+.rb-stat .la{font:600 19px/1.3 'PlexAR';color:#cdb3ee;}
+.rb-stat.ok .n{color:#7ee2b0;} .rb-stat.warn .n{color:#ffc46b;}
+
+/* the end */
+.rb-light{position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 45%,#ffffff 0%,#f7f2fc 55%,#e9dcf9 100%);}
+.rb-clear{position:absolute;left:0;width:1920px;text-align:center;}
+.rb-clear .en{font:800 150px/1 'Inter';color:#2a1053;letter-spacing:-.035em;}
+.rb-clear .ar{font:700 84px/1.4 'PlexAR';color:#5f1cb8;direction:rtl;margin-top:26px;}
+.rb-clear .w{display:inline-block;white-space:pre;}
+.rb-url{position:absolute;left:0;width:1920px;text-align:center;font:500 26px/1 'Inter';color:#cdb3ee;letter-spacing:.08em;}
+.rb-flash{position:absolute;inset:0;background:#fff;}
+.rb-black{position:absolute;inset:0;background:#000;}
+
+/* ---- version 2: the opening after the client's second reference (light ribbons, the mark, the official lockup,
+   the title card that becomes the app) ---- */
+.rb-open{position:absolute;inset:0;}
+.rb-open canvas{position:absolute;left:0;top:0;}
+.rb-olk{position:absolute;left:0;top:0;width:820px;height:222.3px;transform-origin:50% 50%;}
+.rb-ov{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(160deg,#170c2c,#0d0619);
+  box-shadow:inset 0 0 0 1px rgba(205,179,238,.2);border-radius:18px;}
+.rb-title{position:absolute;inset:0;}
