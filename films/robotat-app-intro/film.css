@@ -2,7 +2,7 @@
 .ra-stage{position:absolute;inset:0;overflow:hidden;background:#06040d;}
 .ra-stage canvas{position:absolute;inset:0;width:1920px;height:1080px;}
 
-/* the app icon in 3D (macro shots, end card): a slab of stacked layers under a gradient face, an extruded R on it */
+/* the app icon in 3D (the end card): a slab of stacked layers under a gradient face, an extruded R on it */
 .ra-cam{position:absolute;inset:0;perspective:1300px;perspective-origin:50% 50%;}
 .ra-ico{position:absolute;left:0;top:0;transform-style:preserve-3d;}
 .ra-slab,.ra-face{position:absolute;inset:0;border-radius:22.37%;}
@@ -33,14 +33,13 @@
 .ra-tap{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:0 0 0 2px rgba(255,255,255,.55);}
 .ra-caret{position:absolute;width:2px;background:#c084fc;border-radius:1px;}
 
-/* the iOS home screen around the app's icon */
-.ra-hs{position:absolute;inset:0;overflow:hidden;
-  background:radial-gradient(120% 70% at 20% 10%,#3b1f73 0%,rgba(59,31,115,0) 60%),radial-gradient(100% 60% at 90% 95%,#6b2a78 0%,rgba(107,42,120,0) 60%),#140a28;}
+/* the iOS home screen (a canvas: the wallpaper, the other apps, their names, the dock) and the ROBOTAT icon on it */
+.ra-hs{position:absolute;inset:0;overflow:hidden;background:#dcaeee;}
 .ra-app{position:absolute;border-radius:22.37%;}
-.ra-app.g{background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);}
-.ra-app i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.55);}
-.ra-lbl{position:absolute;text-align:center;font:500 12.5px/1 'Inter';color:#fff;white-space:nowrap;transform:translateX(-50%);}
-.ra-dock{position:absolute;border-radius:34px;background:rgba(255,255,255,.12);}
+
+/* the macro shots (WebGL) and the lens's blur over the pull-back */
+.ra-gl{position:absolute;left:0;top:0;width:1920px;height:1080px;}
+.ra-pblur{position:absolute;inset:0;}
 
 /* the push notification (the app's own wording: server/lib/messages.ts) */
 .ra-push{position:absolute;border-radius:22px;background:rgba(38,32,54,.94);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.08);color:#fff;}

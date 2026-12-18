@@ -23,18 +23,29 @@ Arabic under it, the phone on the right.
 
 | Time | Scene |
 |---|---|
-| 0–5.4 s | Two macro shots of the ROBOTAT app icon: its white R on the icon's purple gradient, built in 3D, with a band of light crossing it and a shallow depth of field; a whip between the two shots (3.3 s). |
-| 5.41 s | On the first hit: the icon on an iPhone home screen; the camera pulls back to the whole phone, which moves right. "Meet the ROBOTAT app." «تطبيق ROBOTAT», "Autonomous farm robots · روبوتات زراعية ذاتية القيادة". |
-| 7.9–8.6 s | A tap opens the app: the icon grows into its home page. |
-| 8.82 s | The app's hero line, "Autonomous robots that work your land, every hour." «روبوتات ذاتية القيادة تعمل في أرضك، كل ساعة»; the home page scrolls through what the robots do. |
+| 0–5.5 s | The reference's four macro shots, at its times, on the ROBOTAT icon (its white R on the icon's purple gradient, in 3D on the home screen, with a shallow depth of field): the R's top bar close and steep (from black); a cut at 1.83 s to low along the top bar, which stands tall beside the slit with a band of light across it; a cut at 3.13 s to a whip, grazing over the other apps and then up onto the icon (3.70 s); the icon from the front with the band across the R; a cut at 4.57 s to the top bar up close in a sheen, dimming out. |
+| 5.50 s | A cut: the icon glowing on the iPhone home screen; the camera pulls back fast to the whole phone, on the right. "Meet the ROBOTAT app." «تطبيق ROBOTAT», "Autonomous farm robots · روبوتات زراعية ذاتية القيادة" (6.40 s). |
+| 7.83 s | The phone and the line leave upward; the phone rises again at the centre, in the app (8.03 s), and slides right. |
+| 9.06 s | The app's hero line, "Autonomous robots that work your land, every hour." «روبوتات ذاتية القيادة تعمل في أرضك، كل ساعة»; the home page scrolls through what the robots do. |
 | 12.23 s | The products page (Shaddad, X-Grass Cutter, X-Cultivator, X-Sprayer): "One robot. Every environment." «روبوت واحد لكل بيئة», "One platform. Unlimited attachments." |
 | 14.96 s | Booking: Book a site assessment, Email, the form typed in, Send by email, "Request sent". "Book a site assessment in about a minute." «احجز تقييماً للموقع في دقيقة تقريباً», "Free, with no commitment." |
 | 19.73 s | Tracking: the dashboard and its assessments, the app's push "Site assessment scheduled", the visit's page (received, scheduled, completed). "Track it from your phone." «تابع الحجز من هاتفك». |
 | 23.14 s | The phone turns over into the Arabic app (right to left). "In Arabic and English." «بالعربية والإنجليزية». |
 | 27.23 s | On the last hit: the 3D icon, ROBOTAT, "Autonomous farm robots" «روبوتات زراعية ذاتية القيادة», www.robotat.sa. |
 
-Music: the reference clip's audio, cut at 29.9 s before the platform's jingle. The scene changes sit on its hits (5.41,
-8.82, 12.23, 14.96, 19.73, 23.14 and 27.23 s), as the reference's own cuts do.
+The opening was matched to the reference shot for shot on 2026-12-18 («خل الانميشن في البدايه مطابق للمقطع الي ارسلته لك»):
+its cuts, camera moves and timing, with Robotat's icon, colours and lines in place of the reference's. One difference is
+kept on purpose: from 8 s the reference shows the phone large with its bottom cut off; this film keeps the whole phone in
+frame so the app's screens read in full.
+
+The macro shots are WebGL (`film.js`, "the macro shots"): the screen is a plane seen through a pinhole camera, with the
+icon exact on it (its rounded square from a distance field, its R from a 2048 px mask); a thin lens's depth of field read
+from a blur pyramid; the glass's reflection of soft lights and of a band that greys the white R as a coated tile's does;
+and, on the whip, a long shutter along each pixel's motion.
+
+Music: the reference clip's audio, cut at 29.9 s before the platform's jingle. From 12.23 s the scene changes sit on its
+hits (12.23, 14.96, 19.73, 23.14 and 27.23 s). The opening keeps the reference's own cut times (5.50 and 9.06 s), a few
+frames after its hits at 5.41 and 8.82 s.
 
 ## Truth
 
