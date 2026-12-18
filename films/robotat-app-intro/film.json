@@ -1,0 +1,6 @@
+{
+  "title": "Robotat app — introduction film (30 s, 16:9): the reference clip's audio, a review copy",
+  "duration": 29.9,
+  "formats": ["16x9"],
+  "music": {"file": "fit/robotat-app-reference.wav", "bpm": 88.0, "downbeat": 0.638, "start": 0.0, "fade_out": 0.3, "true_peak": -2}
+}

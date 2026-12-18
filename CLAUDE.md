@@ -40,7 +40,9 @@ Playwright and muxed with ffmpeg.
 - **Robotat** (a different brand: Robotat by NASL, the robotics division): `films/robotat-erp-intro/` is the Robotat
   ERP's introduction film (2026-12-18), on the ERP's real screens (the client's ROBOTAT front end with sample data,
   `app/mock.js`). Its README holds its brief, sources and claims. Marsad's rules and catalogue don't apply to it; its
-  final is in `Videos/Robotat/`.
+  final is in `Videos/Robotat/`. `films/robotat-erp-intro-2/` is its later cut ("Farmers Assistant · مساعد المزارع",
+  56 s) and `films/robotat-app-intro/` the ROBOTAT app's introduction (30 s, on the app's own screens): both use a
+  reference clip's audio, which is not licensed, so they are review copies and stay out of `Videos/`.
 - **`Videos/`**: the finished videos the client keeps, the current version of each, one folder per brand ("put
   Robotat's motion graphics in one folder and Marsad's in another", 2026-12-18): Marsad's in `Videos/Marsad/Demos/`
   and `Videos/Marsad/Campaigns/` ("put the demo and campaign in separate folder and name each one based on the feature

@@ -1,0 +1,72 @@
+/* Robotat app introduction film: the stage, the 3D app icon, the phone, the lines */
+.ra-stage{position:absolute;inset:0;overflow:hidden;background:#06040d;}
+.ra-stage canvas{position:absolute;inset:0;width:1920px;height:1080px;}
+
+/* the app icon in 3D (macro shots, end card): a slab of stacked layers under a gradient face, an extruded R on it */
+.ra-cam{position:absolute;inset:0;perspective:1300px;perspective-origin:50% 50%;}
+.ra-ico{position:absolute;left:0;top:0;transform-style:preserve-3d;}
+.ra-slab,.ra-face{position:absolute;inset:0;border-radius:22.37%;}
+.ra-face{overflow:hidden;background:linear-gradient(135deg,#66429a 0%,#7d469b 45%,#a64c9d 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 .012em .03em rgba(255,255,255,.16);}
+.ra-spec{position:absolute;inset:-20%;mix-blend-mode:screen;}
+.ra-glyph{position:absolute;overflow:visible;}
+
+/* the phone: an iPhone-like titanium frame, a black bezel, the screen (status bar, the app's webview, the home strip) */
+.ra-phwrap{position:absolute;inset:0;perspective:2400px;perspective-origin:50% 50%;}
+.ra-ph{position:absolute;left:0;top:0;transform-style:flat;}
+.ra-frame{position:absolute;inset:0;border-radius:70px;
+  background:linear-gradient(140deg,#5a5862 0%,#2b2a31 22%,#45434c 48%,#232228 70%,#5b5963 100%);
+  box-shadow:0 60px 140px rgba(3,0,10,.75),0 20px 50px rgba(3,0,10,.55),inset 0 0 0 1.5px rgba(255,255,255,.16),inset 0 0 0 4px rgba(0,0,0,.35);}
+.ra-bezel{position:absolute;inset:5px;border-radius:65px;background:#000;}
+.ra-btn{position:absolute;width:4px;border-radius:2px;background:linear-gradient(90deg,#3a3940,#66646d);}
+.ra-screen{position:absolute;overflow:hidden;background:#05040c;}
+.ra-sb{position:absolute;left:0;top:0;right:0;color:#fff;font:600 17.5px/1 'Inter';}
+.ra-sb .tm{position:absolute;left:52px;top:22px;letter-spacing:-.01em;}
+.ra-sb svg{position:absolute;top:21px;}
+.ra-island{position:absolute;background:#000;border-radius:20px;}
+.ra-wv{position:absolute;left:0;overflow:hidden;}
+.ra-home-ind{position:absolute;height:5px;border-radius:3px;background:rgba(255,255,255,.88);}
+.ra-lay{position:absolute;inset:0;overflow:hidden;}
+.ra-lay img{position:absolute;left:0;top:0;}
+.ra-crop{position:absolute;left:0;overflow:hidden;}
+.ra-clip{position:absolute;left:0;top:0;overflow:hidden;}
+.ra-tap{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:0 0 0 2px rgba(255,255,255,.55);}
+.ra-caret{position:absolute;width:2px;background:#c084fc;border-radius:1px;}
+
+/* the iOS home screen around the app's icon */
+.ra-hs{position:absolute;inset:0;overflow:hidden;
+  background:radial-gradient(120% 70% at 20% 10%,#3b1f73 0%,rgba(59,31,115,0) 60%),radial-gradient(100% 60% at 90% 95%,#6b2a78 0%,rgba(107,42,120,0) 60%),#140a28;}
+.ra-app{position:absolute;border-radius:22.37%;}
+.ra-app.g{background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);}
+.ra-app i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.55);}
+.ra-lbl{position:absolute;text-align:center;font:500 12.5px/1 'Inter';color:#fff;white-space:nowrap;transform:translateX(-50%);}
+.ra-dock{position:absolute;border-radius:34px;background:rgba(255,255,255,.12);}
+
+/* the push notification (the app's own wording: server/lib/messages.ts) */
+.ra-push{position:absolute;border-radius:22px;background:rgba(38,32,54,.94);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.08);color:#fff;}
+.ra-push .ic{position:absolute;border-radius:22.37%;overflow:hidden;}
+.ra-push .ap{position:absolute;font:500 12.5px/1 'Inter';color:rgba(255,255,255,.62);letter-spacing:.02em;}
+.ra-push .nw{position:absolute;font:400 12.5px/1 'Inter';color:rgba(255,255,255,.55);}
+.ra-push .ti{position:absolute;font:600 15.5px/1.2 'Inter';}
+.ra-push .bd{position:absolute;font:400 14.5px/1.3 'Inter';color:rgba(255,255,255,.88);}
+
+/* the lines beside the phone */
+.ra-cap{position:absolute;left:150px;width:860px;}
+.ra-cap .en{font:600 64px/1.1 'Inter';color:#fff;letter-spacing:-.022em;}
+.ra-cap .en span{display:inline-block;}
+.ra-cap .acc{color:#c084fc;}
+.ra-cap .ar{margin-top:20px;font:600 36px/1.5 'PlexAR';color:#e3d6fa;direction:rtl;text-align:left;}
+.ra-cap .sub{margin-top:14px;font:400 22px/1.5 'Inter';color:#a99fbd;}
+.ra-cap .sub .a{font-family:'PlexAR';direction:rtl;unicode-bidi:isolate;}
+.ra-sample{position:absolute;right:46px;bottom:34px;font:500 15px/1 'Inter';color:rgba(233,222,250,.62);letter-spacing:.02em;}
+.ra-sample .a{font-family:'PlexAR';}
+
+/* the end card */
+.ra-end{position:absolute;inset:0;}
+.ra-end .wm{position:absolute;left:50%;transform:translateX(-50%);overflow:visible;}
+.ra-end .t{position:absolute;left:0;width:1920px;text-align:center;}
+.ra-end .t1{font:500 30px/1.3 'Inter';color:#e3d6fa;}
+.ra-end .t2{font:600 30px/1.5 'PlexAR';color:#cdb3ee;direction:rtl;}
+.ra-end .t3{font:500 24px/1 'Inter';color:#a99fbd;letter-spacing:.06em;}
+/* the engine fades to white (Marsad's light films); this dark film fades to black */
+#fade{background:#000;}

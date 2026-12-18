@@ -1,0 +1,182 @@
+[
+ {
+  "slug": "max-t100",
+  "kind": "platform",
+  "sortOrder": 0,
+  "name": "Shaddad",
+  "roleEn": "Heavy-Duty Autonomous Platform",
+  "roleAr": "منصّة ذاتية القيادة ثقيلة التحمّل",
+  "descriptionEn": "The flagship autonomous robot platform. Engineered for 24/7 operations, it serves as the intelligent base for every NASL attachment — driving each row, mapping each acre, and carrying the tool the job needs.",
+  "descriptionAr": "منصّة الروبوت الذاتية الرائدة. مصمّمة للعمل على مدار الساعة، وتشكّل القاعدة الذكية لكل ملحقات نصل — تجوب كل صفّ، وتمسح كل فدّان، وتحمل الأداة التي تتطلّبها المهمّة.",
+  "specs": [
+   {
+    "labelEn": "Power Source",
+    "labelAr": "مصدر الطاقة",
+    "valueEn": "Exclusively Electric",
+    "valueAr": "كهربائي بالكامل"
+   },
+   {
+    "labelEn": "Construction",
+    "labelAr": "البُنية",
+    "valueEn": "High-Strength Steel Body",
+    "valueAr": "هيكل فولاذي عالي المتانة"
+   },
+   {
+    "labelEn": "Battery",
+    "labelAr": "البطارية",
+    "valueEn": "Hot-Swappable Packs",
+    "valueAr": "حزم قابلة للتبديل السريع"
+   },
+   {
+    "labelEn": "Terrain",
+    "labelAr": "التضاريس",
+    "valueEn": "Robust Multi-Terrain",
+    "valueAr": "متعدّد التضاريس ومتين"
+   },
+   {
+    "labelEn": "Dimensions",
+    "labelAr": "الأبعاد",
+    "valueEn": "1.2m x 0.8m x 0.6m",
+    "valueAr": "1.2م × 0.8م × 0.6م"
+   }
+  ],
+  "id": 1,
+  "nameAr": "شداد",
+  "createdAt": "2026-02-24T10:00:00.000Z"
+ },
+ {
+  "slug": "x-grass-cutter",
+  "kind": "attachment",
+  "sortOrder": 1,
+  "name": "X-Grass Cutter",
+  "roleEn": "Management Attachment",
+  "roleAr": "ملحق إدارة",
+  "descriptionEn": "Low-profile cutting tool for orchards and vineyards. Snaps onto the Shaddad for uniform, autonomous maintenance.",
+  "descriptionAr": "أداة قصّ منخفضة الارتفاع للبساتين والكروم. تُركّب على شداد لصيانة ذاتية منتظمة.",
+  "specs": [
+   {
+    "labelEn": "Cutting System",
+    "labelAr": "نظام القصّ",
+    "valueEn": "Adjustable Electric Blade",
+    "valueAr": "شفرة كهربائية قابلة للتعديل"
+   },
+   {
+    "labelEn": "Performance",
+    "labelAr": "الأداء",
+    "valueEn": "High-Powered Motors",
+    "valueAr": "محرّكات عالية القدرة"
+   },
+   {
+    "labelEn": "Durability",
+    "labelAr": "المتانة",
+    "valueEn": "Reinforced Steel Case",
+    "valueAr": "هيكل فولاذي مُعزّز"
+   },
+   {
+    "labelEn": "Control",
+    "labelAr": "التحكّم",
+    "valueEn": "Precision Height Adjustment",
+    "valueAr": "ضبط دقيق للارتفاع"
+   },
+   {
+    "labelEn": "Dimensions",
+    "labelAr": "الأبعاد",
+    "valueEn": "0.9m x 0.7m x 0.4m",
+    "valueAr": "0.9م × 0.7م × 0.4م"
+   }
+  ],
+  "id": 2,
+  "nameAr": "الجزازة",
+  "createdAt": "2026-02-24T10:00:00.000Z"
+ },
+ {
+  "slug": "x-cultivator",
+  "kind": "attachment",
+  "sortOrder": 2,
+  "name": "X-Cultivator",
+  "roleEn": "Soil Preparation Attachment",
+  "roleAr": "ملحق تجهيز التربة",
+  "descriptionEn": "Precision soil implement that mounts to the Shaddad. Adapts to soil density in real time for a perfect seedbed.",
+  "descriptionAr": "أداة تربة دقيقة تُركّب على شداد. تتكيّف مع كثافة التربة لحظياً لتجهيز مهد بذور مثالي.",
+  "specs": [
+   {
+    "labelEn": "Sensing",
+    "labelAr": "الاستشعار",
+    "valueEn": "Real-time Soil Analysis",
+    "valueAr": "تحليل التربة الفوري"
+   },
+   {
+    "labelEn": "Precision",
+    "labelAr": "الدقّة",
+    "valueEn": "Sub-inch GPS Tracking",
+    "valueAr": "تتبّع GPS دون البوصة"
+   },
+   {
+    "labelEn": "Operation",
+    "labelAr": "التشغيل",
+    "valueEn": "Full Autonomous Weeding",
+    "valueAr": "إزالة أعشاب ذاتية بالكامل"
+   },
+   {
+    "labelEn": "Versatility",
+    "labelAr": "المرونة",
+    "valueEn": "Modular Tool Head",
+    "valueAr": "رأس أدوات معياري"
+   },
+   {
+    "labelEn": "Dimensions",
+    "labelAr": "الأبعاد",
+    "valueEn": "1.1m x 0.9m x 0.5m",
+    "valueAr": "1.1م × 0.9م × 0.5م"
+   }
+  ],
+  "id": 3,
+  "nameAr": "الحراثة",
+  "createdAt": "2026-02-24T10:00:00.000Z"
+ },
+ {
+  "slug": "x-sprayer",
+  "kind": "attachment",
+  "sortOrder": 3,
+  "name": "X-Sprayer",
+  "roleEn": "Targeted Application Attachment",
+  "roleAr": "ملحق رشّ موجّه",
+  "descriptionEn": "Computer-vision guided sprayer for the Shaddad. Cuts chemical use by up to 60% through precise, plant-level application.",
+  "descriptionAr": "رشّاش موجَّه بالرؤية الحاسوبية لـ شداد. يخفض استخدام المواد الكيميائية حتى 60٪ عبر رشّ دقيق على مستوى النبتة.",
+  "specs": [
+   {
+    "labelEn": "Vision",
+    "labelAr": "الرؤية",
+    "valueEn": "AI-Powered Plant Detection",
+    "valueAr": "كشف النبات بالذكاء الاصطناعي"
+   },
+   {
+    "labelEn": "Efficiency",
+    "labelAr": "الكفاءة",
+    "valueEn": "60% Reduced Chemical Usage",
+    "valueAr": "خفض المواد الكيميائية 60٪"
+   },
+   {
+    "labelEn": "Nozzles",
+    "labelAr": "الفوّهات",
+    "valueEn": "Individually Targeted Spray",
+    "valueAr": "رشّ موجّه فردياً"
+   },
+   {
+    "labelEn": "Integration",
+    "labelAr": "التكامل",
+    "valueEn": "Live Telemetry Feed",
+    "valueAr": "بثّ بيانات مباشر"
+   },
+   {
+    "labelEn": "Dimensions",
+    "labelAr": "الأبعاد",
+    "valueEn": "1.0m x 0.8m x 1.2m",
+    "valueAr": "1.0م × 0.8م × 1.2م"
+   }
+  ],
+  "id": 4,
+  "nameAr": "الرشاش الموجه",
+  "createdAt": "2026-02-24T10:00:00.000Z"
+ }
+]
