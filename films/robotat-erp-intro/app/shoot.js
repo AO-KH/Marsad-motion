@@ -67,7 +67,7 @@ const STATES = [
       ...['PRE_01', 'PRE_02', 'PRE_03', 'PRE_04', 'PRE_05', 'PRE_06', 'PRE_07', 'POST_01', 'POST_02', 'POST_03', 'POST_04', 'POST_05', 'POST_06'].map(c => [c, card(c + ' ·')])]) },
   { key: 'check_13', url: '/runs/WC6Q_MOW_LGT_R014', size: [W, 1760], before: () => { mock.state.answered = 13; },
     run: async p => { await tab(p, 'Checklist').click(); await p.waitForTimeout(600); } },
-  { key: 'robot', url: '/robots/MAX-T-01',
+  { key: 'robot', url: '/robots/SHADDAD-01',
     boxes: { readiness: card('Readiness'), ready: card('Availability', 0), r1: chip('Availability', 1), r2: chip('Equipment'), r3: chip('Battery'), r4: chip('Calibration'),
       health: card('Health score'), title: p => p.locator('h1').first() } },
   { key: 'robots', url: '/robots' },
@@ -111,7 +111,10 @@ const STATES = [
     await page.goto(BASE + s.url, { waitUntil: 'networkidle' });
     await page.waitForTimeout(700);
     if (s.run) await s.run(page);
-    await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}' });
+    // the client asked for NASL's N mark to come off the ROBOTAT wordmark: the app's Brand lockup (sidebar, sign-in) is
+    // [N mark] ROBOTAT, so the mark (aria-label "Robotat"; the wordmark's is "ROBOTAT") is hidden in every capture
+    await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}' +
+      'svg[aria-label="Robotat"]{display:none!important}' });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
     await page.mouse.move(w - 2, h - 2);

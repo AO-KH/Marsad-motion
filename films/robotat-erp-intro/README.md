@@ -66,3 +66,12 @@ whooshes on the transitions, the client's mouse click on each press (`film.json`
 
 To recapture the screens: unzip the front end anywhere (not in this repo), `npm ci`, `npx next build`,
 `npx next start -p 3100`, then `node films/robotat-erp-intro/app/shoot.js`.
+
+## After this film was rendered (2026-12-18)
+
+The client's later notes, applied in version 2 (`films/robotat-erp-intro-2`): the robot is called Shaddad, the product
+is introduced as Farms ERP (مساعد المزارع), and NASL's N mark comes off the ROBOTAT wordmark. The shared captures in
+`pages/` were re-shot for it: the sample fleet is Shaddad 01–06 (`app/mock.js`), and `app/shoot.js` hides the N mark
+in the app's sign-in page and sidebar. The video in `Videos/Robotat/` predates this. Before this film is rendered
+again, its own MAX-T labels (the hook's run log and the gates in `film.js`) and its N mark (the hook and the end card)
+need the same change.

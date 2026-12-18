@@ -86,14 +86,14 @@ const checklist = (run, answered = state.answered) => ({ run_id: run.id, run_cod
   items: CHECK.map(([item_code, title, detail], i) => ({ item_code, title, detail, result: i < answered ? true : null, notes: null })) });
 
 const ROBOTS = [
-  { id: 1, robot_code: 'MAX-T-01', name: 'MAX-T 01', site: 1, use: null },
-  { id: 2, robot_code: 'MAX-T-02', name: 'MAX-T 02', site: 3, use: 43 },
-  { id: 3, robot_code: 'MAX-T-03', name: 'MAX-T 03', site: 4, use: 44 },
-  { id: 4, robot_code: 'MAX-T-04', name: 'MAX-T 04', site: 2, use: null },
-  { id: 5, robot_code: 'MAX-T-05', name: 'MAX-T 05', site: 1, use: null },
-  { id: 6, robot_code: 'MAX-T-06', name: 'MAX-T 06', site: 2, use: null },
-].map(r => ({ id: r.id, robot_code: r.robot_code, name: r.name, robot_type: 'Tracked platform', model: 'Max T100',
-  serial_number: `XM-T100-${String(140 + r.id * 7).padStart(4, '0')}`, max_speed_mps: null, is_active: true,
+  { id: 1, robot_code: 'SHADDAD-01', name: 'Shaddad 01', site: 1, use: null },
+  { id: 2, robot_code: 'SHADDAD-02', name: 'Shaddad 02', site: 3, use: 43 },
+  { id: 3, robot_code: 'SHADDAD-03', name: 'Shaddad 03', site: 4, use: 44 },
+  { id: 4, robot_code: 'SHADDAD-04', name: 'Shaddad 04', site: 2, use: null },
+  { id: 5, robot_code: 'SHADDAD-05', name: 'Shaddad 05', site: 1, use: null },
+  { id: 6, robot_code: 'SHADDAD-06', name: 'Shaddad 06', site: 2, use: null },
+].map(r => ({ id: r.id, robot_code: r.robot_code, name: r.name, robot_type: 'Field robot', model: 'Shaddad',
+  serial_number: `SHD-${String(140 + r.id * 7).padStart(4, '0')}`, max_speed_mps: null, is_active: true,
   is_available: r.id !== 6, current_run_id: r.use, is_in_use: !!r.use, is_operational: true, _site: r.site, ...audit('2026-03-02') }));
 const robotBy = k => ROBOTS.find(r => r.id === +k || r.robot_code === k);
 const strip = o => { const { _site, ...x } = o; return x; };

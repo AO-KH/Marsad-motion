@@ -1,23 +1,37 @@
-/* Robotat ERP — introduction film, version 2 (films/robotat-erp-intro-2), 45 s, 16:9.
+/* Robotat ERP — introduction film, version 2 (films/robotat-erp-intro-2), 50 s, 16:9.
    The client's second brief (2026-12-18), with two more launch videos: "use the beginning of the first clip and the
    music of the second clip, the 51-second one". So: the first clip's opening (silver light ribbons on black, the logo,
-   a flip into the partners' lockup, a big title with a line under it, the title's card becoming the app) in Robotat's
+   a big title with a line under it, the title's card becoming the app; not its partners' lockup) in Robotat's
    colours; then the first version's scenes (films/robotat-erp-intro), re-timed to the second clip's music.
+   The client's next notes (same day): the robot is called Shaddad (the sample fleet is Shaddad 01-06, app/mock.js);
+   the opening says "ROBOTAT introduces Farms ERP", مساعد المزارع in Arabic; and NASL's N mark comes off the ROBOTAT
+   wordmark everywhere: the opening, the end card and the app's own sign-in page and sidebar (app/shoot.js hides it).
+   Then: "at the beginning, NASL's logo is fine", "the logo without the words": NASL's N mark opens the film on the
+   impact, alone, and turns edge-on into ROBOTAT (the first clip's logo-to-lockup flip).
+   Then: "improve the transition at the beginning and make it a little longer". The opening gets 8 more beats (3 s):
+   film.json's music "edit" plays k8-k12 twice more after k12, so the title holds, a light crosses it, a dark card
+   forms behind it, and the card turns over into the sign-in page (a flip, the first clip's own move, in place of
+   the old cross-fade of the title over the page).
    Music: the second reference clip's soundtrack (fit/robotat-reference2.wav, NOT licensed: a review copy only; see
-   README), 160 BPM: beat k at 1.411 + k x 0.375 s. Its impact on k0 (1.42 s), a stop on k90-96, the last hit at 42.95 s.
+   README), 160 BPM. TN(n): the film's beat n, 1.411 + n x 0.375 s. T(k): the track's own beat k (k >= 12 lands 8
+   beats later). Its impact on n0 (1.42 s), its stop at 38.2-40.4 s, the last hit at 45.95 s.
      0-1.4 s   ribbons   violet-white light ribbons draw on across the black, a flare in the middle
-     k0        the mark  on the impact, Robotat's mark blooms in the centre
-     k4        lockup    it flips edge-on into the official lockup, ROBOTAT BY NASL
-     k8        title     the lockup rises to a kicker; ROBOTAT | ERP, "Operations workspace · مساحة عمل تشغيلية"
-     k12.5-14  morph     a dark card fills in behind the title and grows into the sign-in page
-     k14-90    the app   sign in, overview, plan, run, checklist, the readiness gates, the robot, alerts, baselines,
+     n0        NASL      on the impact, NASL's logo blooms: its N mark alone, without the words
+     n4        ROBOTAT   it turns edge-on and the ROBOTAT wordmark turns in
+     n6        introduces  "introduces" comes in under it
+     n8        title     the pair rises to a kicker; "Farms ERP", a line under it, مساعد المزارع (its Arabic name)
+     n12       glint     a light crosses the title
+     n16       card      a dark card forms behind the title, a light runs round its rim
+     n20-22    flip      the card turns over; its back is the sign-in page, which grows to fill the frame
+     n22-98    the app   sign in, overview, plan, run, checklist, the readiness gates, the robot, alerts, baselines,
                          a report's share link (the first version's scenes, B() maps its beats onto this music)
-     k90-96    the stop  "One clear view." on the app's light colour, in the music's silence
-     k96-103   Arabic    the music comes back; the overview switches to Arabic
-     k103-     finale    the camera pulls back to the whole Arabic overview
-     42.95 s   end       on the last hit: the mark with light rays, ROBOTAT | ERP, "Make every hectare count.", nasl-tech.com
+     n98-104   the stop  "One clear view." on the app's light colour, in the music's silence
+     n104-111  Arabic    the music comes back; the overview switches to Arabic
+     n111-     finale    the camera pulls back to the whole Arabic overview
+     45.95 s   end       on the last hit: light rays, ROBOTAT | Farms ERP, "Make every hectare count.", nasl-tech.com,
+                         held 2 s past the music so the URL reads before the fade
    Truth: as in the first version (its README): the app's real screens with labelled sample data, the app's own lines,
-   the official lockup and the app's vector logo. No robot photos (the client had them taken out). */
+   the app's vector wordmark. No robot photos (the client had them taken out). */
 const ez=M.ez, P=M.P, st=M.st, lerp=M.lerp, clamp=M.clamp, FQ=M.FQ, el=M.el;
 const f1=x=>(+x).toFixed(1), f2=x=>(+x).toFixed(2), f3=x=>(+x).toFixed(3);
 const dec=(t,a,b)=>ez.dec(P(t,a,b)), io=(t,a,b)=>ez.ioC(P(t,a,b)), inC=(t,a,b)=>ez.inC(P(t,a,b));
@@ -28,7 +42,9 @@ const box=(k,n)=>SH[k].boxes[n], mid=b=>[b.x+b.w/2,b.y+b.h/2];
 // first time its window shows it
 {const pre=el('div',null,null,document.body);st(pre,{position:'absolute',left:'0',top:'0',width:'1px',height:'1px',overflow:'hidden',opacity:'0.01'});
   for(const k of Object.keys(SH))el('img',null,null,pre).src=DIR+'pages/'+k+'.png';}
-const BEAT=60/160, K0=1.411, T=k=>K0+BEAT*k;                            // the music's beat k -> seconds
+const BEAT=60/160, K0=1.411, KINS=12, INS=8;
+const TN=n=>K0+BEAT*n;                                                  // the film's beat n -> seconds
+const T=k=>TN(k>=KINS?k+INS:k);                                         // the track's beat k (8 beats added at k12)
 // B(f): the first version's beats (88 BPM, f) for the scenes it shares, mapped onto this music, scene by scene
 const MAPO=[16,20,28,34,38,44,52,56,60,64,68], MAPN=[14,20,32,42,48,56,68,74,79,84,90];
 function B(f){
@@ -36,8 +52,8 @@ function B(f){
   return T(MAPN[i]+(f-MAPO[i])*(MAPN[i+1]-MAPN[i])/(MAPO[i+1]-MAPO[i]));
 }
 const K_LOGIN=T(14), K_DASH=B(20), K_PLAN=B(28), K_RUN=B(34), K_CHECK=B(38), K_GATES=B(44), K_RPAGE=B(52),
-  K_ALERT=B(56), K_BASE=B(60), K_REP=B(64), K_CLEAR=T(90), K_AR=T(96), K_FIN=T(103), K_END=42.95;
-const K_MARKIN=T(0), K_LOCK=T(4), K_TITLE=T(8), K_MORPH=T(12.5);
+  K_ALERT=B(56), K_BASE=B(60), K_REP=B(64), K_CLEAR=T(90), K_AR=T(96), K_FIN=T(103), K_END=42.95+INS*BEAT;
+const K_MARKIN=TN(0), K_LOCK=TN(4), K_INTRO=TN(6), K_TITLE=TN(8), K_GLINT=TN(12), K_CARD=TN(16), K_FLIP=TN(20), K_MORPH=K_FLIP;
 window.CUTS=[K_GATES,K_CLEAR,K_AR,K_END];   // hard cuts (under a flash or on a hit): motion blur never mixes two shots
 
 const BGL=M.layer('under'), SCN=M.layer('under'), CURL=M.layer('over'), TXT=M.layer('over'), TOP=M.layer('over');
@@ -150,32 +166,31 @@ M.track(t=>{const a=Math.max(dec(t,K_LOGIN+0.3,K_LOGIN+0.9)*(1-P(t,K_GATES-0.3,K
 
 /* ---------------- the logo ---------------- */
 const SVGNS='http://www.w3.org/2000/svg';let GID=0;
-function makeMark(parent){                               // the mark's three frames, each its own path (gradient fill), with a glow copy under it
-  const wrap=el('div',null,null,parent);st(wrap,{position:'absolute',left:'0',top:'0'});
-  const mk=()=>{const s=document.createElementNS(SVGNS,'svg'), id='rbgrad'+(++GID);s.setAttribute('viewBox','0 0 47.952 57.653');s.setAttribute('class','rb-mark');
-    s.innerHTML=`<defs><linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7930D6"/><stop offset="1" stop-color="#E256C8"/></linearGradient></defs>`+
-      window.RB_MARK.map(d=>`<path d="${d}" fill="url(#${id})" fill-rule="evenodd"/>`).join('');
-    wrap.appendChild(s);return s;};
-  const gl=mk(), m=mk();
-  return {wrap,gl,m,paths:[...m.querySelectorAll('path')],gpaths:[...gl.querySelectorAll('path')]};
+// NASL's N mark (the app's vector, window.RB_MARK), in the brand gradient or one flat colour
+function makeMark(parent,fill){
+  const s=document.createElementNS(SVGNS,'svg'), id='rbgrad'+(++GID);s.setAttribute('viewBox','0 0 47.952 57.653');s.setAttribute('class','rb-mark');
+  s.innerHTML=`<defs><linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7930D6"/><stop offset="1" stop-color="#E256C8"/></linearGradient></defs>`+
+    window.RB_MARK.map(d=>`<path d="${d}" fill="${fill||`url(#${id})`}" fill-rule="evenodd"/>`).join('');
+  parent.appendChild(s);return s;
 }
 function makeWord(parent){
   const s=document.createElementNS(SVGNS,'svg');s.setAttribute('viewBox','0 0 631.806 61.946');s.setAttribute('class','rb-word');
   s.innerHTML=window.RB_WORD.map(d=>`<path d="${d}" fill="#FFFFFF" fill-rule="evenodd"/>`).join('');parent.appendChild(s);
   return {s,paths:[...s.querySelectorAll('path')]};
 }
-// the lockup: [mark] ROBOTAT | ERP, centred on (960, cy); mark 150 px tall, wordmark 66 px
-function Lockup(parent,cy){
+// the lockup: ROBOTAT | <label>, centred on (960, cy); the wordmark WH px tall. NASL's N mark no longer stands beside
+// the wordmark (the client's notes of 2026-12-18)
+function Lockup(parent,cy,label,WH=72){
   const g0=el('div',null,null,parent);st(g0,{position:'absolute',inset:'0'});
-  const mark=makeMark(g0), word=makeWord(g0), dv=el('div','rb-div',null,g0), erp=el('div','rb-erp rb-g','ERP',g0);
-  const MH=150, MW=MH*47.952/57.653, WH=66, WW=WH*631.806/61.946, GAP=44;
+  const word=makeWord(g0), dv=el('div','rb-div',null,g0), erp=el('div','rb-erp',label,g0);
+  const WW=WH*631.806/61.946, GAP=44;
   let EW=null;
-  return {g0,mark,word,dv,erp,MH,MW,WH,WW,
-    layout(){if(EW===null)EW=erp.offsetWidth||210;const total=MW+GAP+WW+GAP+3+GAP+EW, x0=960-total/2;
-      return {mx:x0,my:cy-MH/2,wx:x0+MW+GAP,wy:cy-WH/2,dx:x0+MW+GAP+WW+GAP,ex:x0+MW+GAP+WW+GAP+3+GAP,ey:cy-48};}};
+  return {g0,word,dv,erp,WH,WW,
+    layout(){if(EW===null)EW=erp.offsetWidth||520;const total=WW+GAP+3+GAP+EW, x0=960-total/2;
+      return {wx:x0,wy:cy-WH/2,dx:x0+WW+GAP,ex:x0+WW+GAP+3+GAP,ey:cy-48};}};
 }
 
-/* ================= 0-6.7 s the opening (the first reference clip's): ribbons, the mark, the lockup, the title ================= */
+/* ================= 0-6.7 s the opening (the first reference clip's): ribbons, ROBOTAT on the impact, "introduces", the title ================= */
 const OPN=el('div','rb-open',null,SCN);
 const rc=el('canvas',null,null,OPN);rc.width=1920;rc.height=1080;const R=rc.getContext('2d');
 // a ribbon: n thin lines in a band that twists as it flows; drawn additively, so it brightens where it turns over
@@ -203,60 +218,92 @@ function ribbons(t,a){
     }
   }
   R.globalAlpha=1;
-  // the flare: bright as the ribbons arrive, again behind the mark on the impact
+  // the flare: bright as the ribbons arrive, again behind the wordmark on the impact
   const fl=Math.max(1.3*(1-ez.dec(P(t,0.05,1.0))),dec(t,K_MARKIN-0.05,K_MARKIN+0.08)*(1-dec(t,K_MARKIN+0.1,K_MARKIN+1.1)));
   if(fl>0.002){const gr=R.createRadialGradient(960,520,0,960,520,620);gr.addColorStop(0,`rgba(255,250,255,${f3(0.55*fl)})`);
     gr.addColorStop(0.25,`rgba(200,150,255,${f3(0.25*fl)})`);gr.addColorStop(1,'rgba(120,60,220,0)');R.fillStyle=gr;R.fillRect(0,0,1920,1080);}
   R.globalCompositeOperation='source-over';
 }
-const MK0=makeMark(OPN);                                                       // the mark alone, 230 px tall
-const OLK=el('img','rb-olk',null,OPN);OLK.src=DIR+'assets/logo-robotat-by-nasl-white.png';
-const TTL=el('div','rb-title',null,TXT);TXT.insertBefore(TTL,TXT.firstChild);  // the title sits over the card that becomes the app
-const LK1=Lockup(TTL,520);
-const SUB1=el('div','rb-sub','Operations workspace&nbsp;&nbsp;✦&nbsp;&nbsp;<span class="ar">مساحة عمل تشغيلية</span>',TTL);SUB1.style.top='640px';
-const flip=(e,deg,s=1)=>st(e,{transform:`perspective(1400px) rotateY(${f2(deg)}deg) scale(${f3(s)})`});
+// ROBOTAT introduces: the wordmark (white, 84 px tall; a purple copy under it for the glow) turns in from edge-on on n4,
+// "introduces" comes in under it on n6, and just before n8 the pair rises and shrinks to a kicker over the title. The
+// kicker and the title share one layer (FLIP), over the card, and turn over with it on n20-22
+const FLIP=el('div','rb-flipc',null,TXT);TXT.insertBefore(FLIP,TXT.firstChild);
+// NASL's logo, the mark alone (the client: "the logo without the words"): the N mark (the app's vector), 230 px tall, in
+// the brand gradient, over a blurred purple copy for the glow
+const NL=el('div','rb-nasl',null,FLIP), NLG=el('div','rb-nasl',null,NL);
+{const H=230, W=H*47.952/57.653;
+  for(const [box,fill] of [[NLG,'#a970ff'],[NL,null]])st(makeMark(box,fill),{left:f1(960-W/2)+'px',top:f1(520-H/2)+'px',width:f1(W)+'px',height:H+'px'});}
+const RI=el('div','rb-ri',null,FLIP);
+const RIG=makeWord(RI), RIW=makeWord(RI);
+RIG.paths.forEach(p=>p.setAttribute('fill','#a970ff'));
+{const H=84, W=H*631.806/61.946;for(const w of [RIG,RIW])st(w.s,{left:f1(960-W/2)+'px',top:f1(520-H/2)+'px',width:f1(W)+'px',height:H+'px'});}
+const RIT=el('div','rb-intro',[...'introduces'].map(c=>`<span>${c}</span>`).join(''),RI);RIT.style.top='590px';
+const RIL=[...RIT.children];
+const TTL=el('div','rb-title',null,FLIP);
+const FT=el('div','rb-ft','<span class="w">Farms</span> <span class="rb-g erp">ERP</span>',TTL);FT.style.top='418px';
+const FTW=FT.querySelector('.w'), FTE=FT.querySelector('.erp');
+const FTG=el('div','rb-ft rb-glint','Farms ERP',TTL);FTG.style.top='378px';      // the light that crosses the title
+const FLN=el('div','rb-line',null,TTL);
+const FAR=el('div','rb-ftar','مساعد المزارع',TTL);FAR.style.top='604px';
+const slideIn=(e,u,dx,b)=>st(e,{opacity:f3(u),filter:u<1?`blur(${f2((1-u)*b)}px)`:'none',transform:`translateX(${f1((1-u)*dx)}px)`});
+// the flip: u 0-1 over n20-22, eased; the face (the title on the dark card) turns away until edge-on at u 0.5, then
+// the back (the sign-in page) turns in. The card backs off 10% as it turns. PUSH: the slow push on the title and the
+// card together; both scale about the card's centre (960, CY)
+const CY=495, flipU=t=>ez.ioC(P(t,K_FLIP,K_LOGIN)), PUSH=t=>1+0.035*P(t,K_TITLE,K_FLIP), back=u=>1-0.1*Math.sin(Math.PI*u);
 M.track(t=>{
   const on=t<K_LOGIN+0.4;show(OPN,on);
-  if(on){
-    ribbons(t,1-P(t,K_MORPH+0.2,K_LOGIN+0.3));
-    // the mark: blooms in on the impact, then turns edge-on
-    const H=230, W=H*47.952/57.653, mi=dec(t,K_MARKIN-0.04,K_MARKIN+0.5), fo=ez.inC(P(t,T(3.2),K_LOCK));
-    const mOn=show(MK0.wrap,t>=K_MARKIN-0.05&&t<K_LOCK);
-    if(mOn){for(const s of [MK0.m,MK0.gl])st(s,{position:'absolute',left:f1(960-W/2)+'px',top:f1(520-H/2)+'px',width:f1(W)+'px',height:f1(H)+'px',overflow:'visible'});
-      st(MK0.wrap,{position:'absolute',inset:'0',opacity:f3(mi),filter:mi<1?`blur(${f2((1-mi)*12)}px)`:'none',transformOrigin:'960px 520px',
-        transform:`perspective(1400px) rotateY(${f2(90*fo)}deg) scale(${f3(0.9+0.1*mi+0.03*P(t,K_MARKIN,K_LOCK))})`});
-      st(MK0.gl,{opacity:f3(0.35+0.65*dec(t,K_MARKIN,K_MARKIN+0.12)*(1-0.6*dec(t,K_MARKIN+0.25,K_MARKIN+1.3))),filter:'blur(26px)'});}
-    // the official lockup: turns in from edge-on, holds, then rises and shrinks to a kicker over the title
-    const lOn=show(OLK,t>=K_LOCK-0.02&&t<K_MORPH+0.6);
-    if(lOn){const fi=1-ez.dec(P(t,K_LOCK,K_LOCK+0.42)), up=io(t,K_TITLE-0.05,K_TITLE+0.55);
-      const s=lerp(1+0.03*P(t,K_LOCK,K_TITLE),0.36,up), y=lerp(520,338,up);
-      st(OLK,{left:f1(960-410)+'px',top:f1(y-111.15)+'px',opacity:f3((1-P(t,K_MORPH+0.1,K_MORPH+0.5))),transform:`perspective(1400px) rotateY(${f2(-90*fi)}deg) scale(${f3(s)})`});}
+  if(on)ribbons(t,1-P(t,K_FLIP+0.2,K_LOGIN+0.3));
+  const u=flipU(t);
+  if(!show(FLIP,t>=K_MARKIN-0.05&&u<0.5))return;
+  st(FLIP,{transformOrigin:`960px ${CY}px`,transform:`perspective(2400px) rotateY(${f2(180*u)}deg) scale(${f3(PUSH(t)*back(u))})`});
+  // NASL's logo blooms on the impact, then turns edge-on (n3.2-4)
+  if(show(NL,t>=K_MARKIN-0.05&&t<K_LOCK)){
+    const mi=dec(t,K_MARKIN-0.04,K_MARKIN+0.45), fo=ez.inC(P(t,K_LOCK-0.3,K_LOCK));
+    st(NL,{opacity:f3(mi),filter:mi<1?`blur(${f2((1-mi)*12)}px)`:'none',transformOrigin:'960px 520px',
+      transform:`perspective(1400px) rotateY(${f2(90*fo)}deg) scale(${f3(0.92+0.08*mi+0.03*P(t,K_MARKIN,K_LOCK))})`});
+    st(NLG,{opacity:f3(0.35+0.65*dec(t,K_MARKIN,K_MARKIN+0.12)*(1-0.6*dec(t,K_MARKIN+0.25,K_MARKIN+1.3))),filter:'blur(26px)'});
   }
-  // the title: ROBOTAT | ERP and its line, then it fades into the card as the card grows into the app
-  const tOn=show(TTL,t>=K_TITLE&&t<K_LOGIN+0.1);if(!tOn)return;
-  const L=LK1.layout(), out=P(t,K_MORPH+0.1,K_MORPH+0.75);
-  for(const s of [LK1.mark.m,LK1.mark.gl])st(s,{position:'absolute',left:f1(L.mx)+'px',top:f1(L.my)+'px',width:f1(LK1.MW)+'px',height:f1(LK1.MH)+'px',overflow:'visible'});
-  const mk=dec(t,K_TITLE+0.15,K_TITLE+0.6);st(LK1.mark.m,{opacity:f3(mk)});st(LK1.mark.gl,{opacity:f3(0.4*mk),filter:'blur(22px)'});
-  st(LK1.word.s,{position:'absolute',left:f1(L.wx)+'px',top:f1(L.wy)+'px',width:f1(LK1.WW)+'px',height:f1(LK1.WH)+'px',overflow:'visible'});
-  LK1.word.paths.forEach((p,i)=>{const a=K_TITLE+0.2+i*0.045,u=dec(t,a,a+0.55);p.setAttribute('transform',`translate(${f2(70*(1-u))} 0)`);p.style.opacity=f3(u);});
-  const dv=dec(t,K_TITLE+0.55,K_TITLE+0.95);st(LK1.dv,{left:f1(L.dx)+'px',top:f1(520-46)+'px',height:'92px',transform:`scaleY(${f3(dv)})`,opacity:f3(dv)});
-  const ep=dec(t,K_TITLE+0.65,K_TITLE+1.2);st(LK1.erp,{left:f1(L.ex)+'px',top:f1(L.ey)+'px',opacity:f3(ep),filter:ep<1?`blur(${f2((1-ep)*10)}px)`:'none',transform:`translateX(${f1((1-ep)*24)}px)`});
-  const sp=dec(t,K_TITLE+0.9,K_TITLE+1.45);st(SUB1,{opacity:f3(sp),filter:sp<1?`blur(${f2((1-sp)*8)}px)`:'none',transform:`translateY(${f1((1-sp)*10)}px)`});
-  st(TTL,{opacity:f3(1-ez.inC(out)),filter:out>0?`blur(${f2(8*out)}px)`:'none',transformOrigin:'960px 520px',transform:`scale(${f3(1+0.02*P(t,K_TITLE,K_MORPH)+0.12*ez.inC(out))})`});
+  // ROBOTAT turns in from edge-on (n4), "introduces" comes in under it (n6), the pair rises to a kicker by n8
+  if(show(RI,t>=K_LOCK-0.02)){
+    const fi=ez.dec(P(t,K_LOCK,K_LOCK+0.42)), c=io(t,K_INTRO-0.1,K_INTRO+0.4), up=io(t,K_TITLE-0.35,K_TITLE+0.3);
+    const s=lerp(1+0.03*P(t,K_LOCK,K_TITLE),0.48,up), dy=lerp(-40*c,-212,up), fl=fi<1?`perspective(1400px) rotateY(${f2(-90*(1-fi))}deg)`:'none';
+    st(RI,{transformOrigin:'960px 520px',transform:`translateY(${f1(dy)}px) scale(${f3(s)})`});
+    for(const w of [RIW,RIG])st(w.s,{transformOrigin:'50% 50%',transform:fl});
+    st(RIG.s,{opacity:f3((0.35+0.65*dec(t,K_LOCK+0.25,K_LOCK+0.4)*(1-0.6*dec(t,K_LOCK+0.55,K_LOCK+1.5)))*(1-0.7*up)),filter:'blur(24px)'});
+    RIL.forEach((e,i)=>{const a=K_INTRO-0.1+i*0.03,v=dec(t,a,a+0.45);st(e,{opacity:f3(v),transform:`translateY(${f1(16*(1-v))}px)`});});
+  }
+  // the title: Farms ERP, its line, مساعد المزارع; on n12 a light crosses it
+  if(!show(TTL,t>=K_TITLE-0.2))return;
+  slideIn(FTW,dec(t,K_TITLE-0.15,K_TITLE+0.35),60,10);
+  slideIn(FTE,dec(t,K_TITLE+0.05,K_TITLE+0.55),40,10);
+  const ln=dec(t,K_TITLE+0.15,K_TITLE+0.65);st(FLN,{opacity:f3(ln),transform:`scaleX(${f3(ln)})`});
+  const sp=dec(t,K_TITLE+0.3,K_TITLE+0.8);st(FAR,{opacity:f3(sp),filter:sp<1?`blur(${f2((1-sp)*8)}px)`:'none',transform:`translateY(${f1((1-sp)*10)}px)`});
+  const gu=P(t,K_GLINT,K_GLINT+1.1);                                           // a 360 px band, its centre 430 -> 1490 px
+  if(show(FTG,gu>0&&gu<1)){const mp=`${f1(lerp(430,1490,ez.ioC(gu))-180)}px 0`;st(FTG,{opacity:f3(Math.sin(Math.PI*gu)),maskPosition:mp,webkitMaskPosition:mp});}
 });
 
-/* ================= k12.5-20 the card becomes the sign-in page; the cursor signs in ================= */
+/* ================= n16-22 the card: it forms behind the title, then turns over into the sign-in page ================= */
 const WL=Win(['login_filled']);
-const OV=el('div','rb-ov',null,WL.w);                                          // the card's face, over the page until it grows
+const OV=el('div','rb-ov',null,WL.w);                                          // the card's face, over the page until it turns
+const SHADOW='0 50px 120px rgba(4,0,12,.7),0 10px 30px rgba(4,0,12,.5)';
 M.track(t=>{
-  if(!WL.on(t>=K_MORPH-0.4&&t<K_DASH+0.4))return;
-  const u=io(t,K_MORPH,K_LOGIN), z0=1160/1440;
-  const c=camAt([[K_LOGIN,720,450,1.08,960,590],[B(18.9),1094,520,1.36,1040,600]],t);
-  const z=t<K_LOGIN?lerp(z0,1.08,u):c[2], sx=t<K_LOGIN?960:c[3], sy=t<K_LOGIN?lerp(520,590,u):c[4];
-  const fx=t<K_LOGIN?720:c[0], fy=t<K_LOGIN?450:c[1];
-  const tr=zout(t,B(19.3),0.72);
-  WL.place(fx,fy,z*tr[0],sx,sy,dec(t,K_MORPH-0.4,K_MORPH)*tr[2]);
-  OV.style.opacity=f3(1-dec(t,K_MORPH+0.25,K_LOGIN+0.05));show(OV,t<K_LOGIN+0.1);
+  if(!WL.on(t>=K_CARD-0.05&&t<K_DASH+0.4))return;
+  if(t<K_LOGIN){
+    const u=flipU(t), ci=dec(t,K_CARD,K_CARD+0.7), z0=1160/1440;
+    let z,sy,rot;
+    if(u<0.5){z=z0*PUSH(t)*(1+0.05*(1-ci))*back(u);sy=CY;rot=180*u;}
+    else{const v=2*(u-0.5);z=lerp(z0*PUSH(K_FLIP)*0.9,1.08,v);sy=lerp(CY,590,v);rot=180*u-180;}
+    WL.place(720,450,z,960,sy,ci);
+    // a light runs round the rim as the card forms
+    const rim=dec(t,K_CARD+0.1,K_CARD+0.45)*(1-dec(t,K_CARD+0.6,K_CARD+1.6))*(u<0.5?1:0);
+    st(WL.w,{transformOrigin:'50% 50%',transform:`rotateY(${f2(rot)}deg)`,
+      boxShadow:`0 0 0 ${f2(1+1.5*rim)}px rgba(205,179,238,${f3(0.16+0.6*rim)}),0 0 ${f1(60*rim)}px ${f1(6*rim)}px rgba(169,112,255,${f3(0.45*rim)}),${SHADOW}`});
+    show(OV,u<0.5);
+  }else{
+    const c=camAt([[K_LOGIN,720,450,1.08,960,590],[B(18.9),1094,520,1.36,1040,600]],t), tr=zout(t,B(19.3),0.72);
+    WL.place(c[0],c[1],c[2]*tr[0],c[3],c[4],tr[2]);
+    st(WL.w,{transform:'none',boxShadow:''});show(OV,false);
+  }
 });
 
 /* ================= k20-28 the operations overview ================= */
@@ -310,7 +357,7 @@ const GL=[['Availability','التوفر'],['Equipment','المعدات'],['Batte
   .map(([en,ar],i)=>{const e=el('div','rb-gl',`<div class="en">${en}</div><div class="ar">${ar}</div>`,GT);st(e,{left:GX[i]+'px',top:'232px'});return e;});
 const TOK=Array.from({length:6},(_,i)=>{const fail=i===5, f0=45+0.5*i, y=505+i*49;
   const xStop=fail?GX[0]-26:X1, a=B(f0), end=B(f0+2.4*(xStop-X0)/(X1-X0));
-  return {i,fail,a,y,xStop,dur:end-a,end,lab:el('div','rb-tok',`MAX-T 0${i+1}`,GT)};});
+  return {i,fail,a,y,xStop,dur:end-a,end,lab:el('div','rb-tok',`Shaddad 0${i+1}`,GT)};});
 const STATS=el('div','rb-stats',`<div class="rb-stat"><div class="n">0</div><div class="l">CHECKED</div><div class="la">فُحصت</div></div>`+
   `<div class="rb-stat ok"><div class="n">0</div><div class="l">READY</div><div class="la">جاهزة</div></div>`+
   `<div class="rb-stat warn"><div class="n">0</div><div class="l">NEEDS ATTENTION</div><div class="la">بحاجة إلى انتباه</div></div>`,GT);
@@ -426,22 +473,19 @@ M.track(t=>{
   WAR.place(c[0],c[1],c[2]*tr[0],c[3],c[4],tr[2]);
 });
 
-/* ================= k76-80 the end: the mark with light rays, ROBOTAT | ERP, the app's line, the URL ================= */
+/* ================= 42.95 s the end: light rays, ROBOTAT | Farms ERP, the app's line, the URL ================= */
 const END=el('div',null,null,SCN);st(END,{position:'absolute',inset:'0'});
-const LK2=Lockup(END,440);
+const LK2=Lockup(END,440,'Farms <span class="rb-g">ERP</span>');
 const TAGL=el('div','rb-big',null,END);TAGL.style.top='586px';
 TAGL.innerHTML='<div class="en" style="font-size:46px;font-weight:600">Make every hectare <span class="rb-g">count.</span></div><div class="ar" style="font-size:34px;margin-top:10px">اجعل كل هكتار <span class="rb-g">ذا قيمة.</span></div>';
 const URLE=el('div','rb-url','nasl-tech.com',END);URLE.style.top='842px';
 M.track(t=>{
   if(!show(END,t>=K_END))return;
   const L=LK2.layout();
-  for(const s of [LK2.mark.m,LK2.mark.gl])st(s,{position:'absolute',left:f1(L.mx)+'px',top:f1(L.my)+'px',width:f1(LK2.MW)+'px',height:f1(LK2.MH)+'px',overflow:'visible'});
-  const gl=0.35+0.65*dec(t,K_END,K_END+0.1)*(1-0.6*dec(t,K_END+0.25,K_END+1.6));st(LK2.mark.gl,{opacity:f3(gl),filter:`blur(${f1(18+12*gl)}px)`});
-  st(LK2.mark.m,{opacity:f3(dec(t,K_END,K_END+0.2))});
   st(LK2.word.s,{position:'absolute',left:f1(L.wx)+'px',top:f1(L.wy)+'px',width:f1(LK2.WW)+'px',height:f1(LK2.WH)+'px',overflow:'visible'});
-  LK2.word.paths.forEach((p,i)=>{const a=K_END+0.06+i*0.04,u=dec(t,a,a+0.5);p.setAttribute('transform',`translate(${f2(60*(1-u))} 0)`);p.style.opacity=f3(u);});
-  const dv=dec(t,K_END+0.35,K_END+0.8);st(LK2.dv,{left:f1(L.dx)+'px',top:'394px',height:'92px',transform:`scaleY(${f3(dv)})`,opacity:f3(dv)});
-  const ep=dec(t,K_END+0.45,K_END+1.0);st(LK2.erp,{left:f1(L.dx+47)+'px',top:f1(440-48)+'px',opacity:f3(ep),filter:ep<1?`blur(${f2((1-ep)*10)}px)`:'none'});
+  LK2.word.paths.forEach((p,i)=>{const a=K_END+0.02+i*0.04,u=dec(t,a,a+0.45);p.setAttribute('transform',`translate(${f2(60*(1-u))} 0)`);p.style.opacity=f3(u);});
+  const dv=dec(t,K_END+0.3,K_END+0.75);st(LK2.dv,{left:f1(L.dx)+'px',top:'394px',height:'92px',transform:`scaleY(${f3(dv)})`,opacity:f3(dv)});
+  slideIn(LK2.erp,dec(t,K_END+0.4,K_END+0.95),24,10);st(LK2.erp,{left:f1(L.ex)+'px',top:f1(L.ey)+'px'});
   const tp=dec(t,K_END+0.75,K_END+1.4);st(TAGL,{opacity:f3(tp),filter:tp<1?`blur(${f2((1-tp)*8)}px)`:'none',transform:`translateY(${f1((1-tp)*12)}px)`});
   const up=dec(t,K_END+1.2,K_END+1.8);st(URLE,{opacity:f3(up)});
   st(END,{transform:`scale(${f3(1+0.02*P(t,K_END,M.DUR))})`,transformOrigin:'960px 520px'});
