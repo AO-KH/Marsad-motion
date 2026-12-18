@@ -4,9 +4,10 @@
    and a launch video "for inspiration" (a 54 s software launch: scattered tools pulled into one, the logo with a
    montage, the real UI in close-ups with a cursor, an abstract "gates" visual with counters, result cards, a bright
    "Live now." and the logo with light rays). This film follows that structure in Robotat's own look.
-   Music: SoundSurfer "Product Video" (fit/product-video.mp3, Pixabay), 88 BPM, from its build (track beat 88) to its
-   end: B(k) = k x 0.6818 s. The build under the hook, the drop on k12 (track k100) for the logo, the groove for the
-   product, the track's last hit on k76 for the end card.
+   Music: "Robotat ERP — One Clear View" (fit/robotat-erp-theme.mp3), an original track written to these cuts by
+   tools/make_robotat_theme.py, 88 BPM: B(k) = k x 0.6818 s. The build under the hook, the drop and its impact on k12
+   for the logo, the groove for the product (it lifts on the gates' flash, k44), a breakdown under "One clear view."
+   (k72) and the last hit on k76 for the end card. (The first cut used SoundSurfer's "Product Video".)
      k0-12   hook      the field's records scattered in depth (a run log, a paper checklist, chats, weather, a sticky
                        note, a photo, an email, a calendar), pulled into the centre where the mark assembles
      k12-14  drop      the mark ignites, ROBOTAT | ERP, "Operations workspace"

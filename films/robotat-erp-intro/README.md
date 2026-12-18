@@ -7,7 +7,7 @@ different brand from Marsad, kept here because it is built with this repo's engi
   graph", with the ERP's front end (`ROBOTAT-FRONTEND-main.zip`), its feature report (`FRONTEND_FEATURES.pdf`) and a
   software launch video "for inspiration".
 - **Delivered**: `Videos/Robotat/Robotat ERP - Introduction Film (54s, 16x9).mp4`, 1080p with motion blur.
-- **Build**: `./build_demo.sh robotat-erp-intro`, then `python3 tools/fast_ranges.py robotat-erp-intro --run` (16
+- **Build**: `python3 tools/make_robotat_theme.py` (the music, once), `./build_demo.sh robotat-erp-intro`, then `python3 tools/fast_ranges.py robotat-erp-intro --run` (16
   sub-frames on the whips and zoom-throughs). Out: `out/robotat-erp-intro-16x9.mp4`.
 
 ## The film
@@ -31,9 +31,12 @@ The reference's structure in Robotat's own look: a purple-black stage with the b
 | k72–76 | 49.1–51.8 s | A flash: "One clear view. · عرض واحد واضح." on the app's light colour. |
 | k76–80 | 51.8–54.5 s | On the track's last hit: the mark with light rays, ROBOTAT \| ERP, "Make every hectare count. · اجعل كل هكتار ذا قيمة.", nasl-tech.com. |
 
-Music: SoundSurfer "Product Video" (`fit/product-video.mp3`, Pixabay Content License), 88 BPM, from its build (track
-beat 88, 60.016 s) to its end: the build under the hook, the drop on k12, the groove for the product, the track's
-last hit on k76. Sound effects: whooshes on the transitions, the client's mouse click on each press (`film.json`).
+Music: "Robotat ERP — One Clear View" (`fit/robotat-erp-theme.mp3`), an original track written to the film's cuts by
+`tools/make_robotat_theme.py` (88 BPM, E minor, nothing sampled): a drone, a clock tick and a far-away arpeggio under
+the hook, a build whose last beat drops out (the dim mark), an impact and the groove on the logo (k12), a lift with a
+glass-bell melody on the gates' flash (k44), a breakdown under "One clear view." (k72) and the last hit on the end card
+(k76). The client asked to change the first cut's track, SoundSurfer's "Product Video" (2026-12-18). Sound effects:
+whooshes on the transitions, the client's mouse click on each press (`film.json`); the track carries the impacts.
 
 ## Truth
 
