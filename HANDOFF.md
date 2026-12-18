@@ -13,7 +13,7 @@ This file covers the two finished ads. For new product demo videos, see [`DEMOS.
 
 ## 1. Where things stand
 
-- **Latest delivered cut: v7** (2026-10-12, "apply this to all other videos", §18; in `Videos/Campaigns/` as
+- **Latest delivered cut: v7** (2026-10-12, "apply this to all other videos", §18; in `Videos/Marsad/Campaigns/` as
   "Marsad Platform - Campaign Film, Website Style (63s, 16x9).mp4"): 63.0 s, 1920×1080, 30 fps, motion blur,
   H.264 + AAC 320k, QA PASS, −14.6 LUFS / −1.2 dBTP, 25.0 MB. The app window (S6/S7) and the assistant (S9) are the
   real app's screens from the client's new bilingual front end in dark mode, with sample data labelled; the
@@ -313,7 +313,7 @@ In order:
 | `marsad-film-final-v4.mp4` | Rhythm lock (had beat pulsing). |
 | `marsad-film-final-v5.mp4` | Rhythm lock without pulsing. |
 | `marsad-film-final-v6.mp4` | Glass source tiles and chips, as in the 54 s film. |
-| v7 (`Videos/Campaigns/`, 2026-10-12) | The real app's screens on the new front end, the catalogue's lines and sources, the calm rules, effects on the transitions only, motion blur. **Current.** |
+| v7 (`Videos/Marsad/Campaigns/`, 2026-10-12) | The real app's screens on the new front end, the catalogue's lines and sources, the calm rules, effects on the transitions only, motion blur. **Current.** |
 
 Earlier explorations (a dark-glass style pass, four synthesized music samples) are superseded.
 
@@ -457,6 +457,9 @@ campaign skill's line bank:
 The client then asked to "put the demo and campaign in separate folder and name each one based on the feature and
 purpose". **`Videos/`** holds the current version of every finished video, in `Videos/Demos/` and
 `Videos/Campaigns/`, named "Feature - Purpose (length, format).mp4". It is the only place MP4s are committed.
+Since 2026-12-18 it has one folder per brand ("put Robotat's motion graphics in one folder and Marsad's in another"):
+Marsad's two folders are `Videos/Marsad/Demos/` and `Videos/Marsad/Campaigns/`, Robotat's films are in
+`Videos/Robotat/`.
 `Videos/README.md` indexes them and gives each one's check against the catalogue: Ready, or what to change before
 use.
 

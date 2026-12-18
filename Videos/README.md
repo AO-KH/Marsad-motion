@@ -1,9 +1,11 @@
-# Marsad videos
+# Videos
 
-Every finished video, in two folders:
+One folder per brand:
 
-- **`Demos/`** show how a feature works, step by step, on the app's screens.
-- **`Campaigns/`** are brand, launch and social films.
+- **`Marsad/`**: Marsad's videos, in two folders:
+  - **`Marsad/Demos/`** show how a feature works, step by step, on the app's screens.
+  - **`Marsad/Campaigns/`** are brand, launch and social films.
+- **`Robotat/`**: Robotat's motion graphics (a different brand; see [Robotat](#robotat) below).
 
 Each file is named **Feature - Purpose (length, format)**, so a folder sorts by feature. The projects that build the
 videos stay in `demos/` and `films/`. A rebuild writes to `out/`; copy the new file here under the same name.
@@ -16,7 +18,7 @@ from now on:
 
 The videos made before the catalogue arrived are copied as they are.
 
-## Demos
+## Marsad: Demos (`Marsad/Demos/`)
 
 | File | Feature | Purpose | Project | Catalogue check |
 |---|---|---|---|---|
@@ -25,7 +27,7 @@ The videos made before the catalogue arrived are copied as they are.
 | Search - Walkthrough Demo (41s, 16x9) and (41s, 9x16) | Search across all your data | Walkthrough: one search across every source | `demos/search-walkthrough` | **Ready.** Remade on 11 October 2026 on the real screens of the new bilingual front end (its Arabic interface, dark mode, MARSAD × Fusion look), 1080p: the header search the catalogue films (Ctrl K), «فاتورة» typed, and the Search page's results from Odoo, WhatsApp, an uploaded spreadsheet (its row, with the file it came from) and Google Drive. The data is labelled sample data. |
 | Business Pulse - Short Demo (30s, 16x9) and (30s, 9x16) | Business Pulse | Short feature demo | `demos/pulse-short` | **Ready.** Remade on 11 October 2026 on the real screens of the new bilingual front end (its Arabic interface, dark mode, MARSAD × Fusion look), 1080p: «توليد توصيات», the three recommendations, the first opened with the numbers it was built on, and its «مبني على بياناتك» pill ("Computed from your data. Nothing made up." is the page's own claim). No daily advisor (switched off) and no "as it happens". The data is labelled sample data. |
 
-## Campaigns
+## Marsad: Campaigns (`Marsad/Campaigns/`)
 
 | File | Feature | Purpose | Project | Catalogue check |
 |---|---|---|---|---|
@@ -43,12 +45,20 @@ The videos made before the catalogue arrived are copied as they are.
 
 ## Robotat
 
+In `Robotat/`.
+
 Videos for Robotat (روبوتات, Robotat by NASL), a different brand from Marsad, made with the same engine and tools.
 Marsad's feature catalogue does not apply to them; each project's README lists its sources and what it claims.
 
 | File | Feature | Purpose | Project | Check |
 |---|---|---|---|---|
 | Robotat ERP - Introduction Film (54s, 16x9) | The Robotat ERP (operations workspace): sign in, the operations overview, planning a run, a run's KPIs and its 13-item checklist, robot readiness, field alerts, baselines, report share links, Arabic and English | Introduction film, made on 18 December 2026 after the client's launch-video reference: the field's scattered records pulled into one workspace, the logo on the drop, the real screens with a cursor, the readiness checks as light gates, "One clear view." and the end card | `films/robotat-erp-intro` | The app's real screens (the client's ROBOTAT front end) with sample data, labelled. Music: an original track written to its cuts (the client asked to change the first cut's "Product Video"). Lines quote the app where they can ("Make every hectare count.", "one clear view", "Ready for dispatch"). The captions and the sample data are drafts to approve. |
+
+The Robotat film here is its **first version**, from before the client's notes of 2026-12-18 (its sample robots are
+MAX-T, its opening has the ROBOTAT BY NASL lockup). The **second version** (`films/robotat-erp-intro-2`, 56 s: NASL's
+mark alone, "Robotat introduces Farmers Assistant", مساعد المزارع, the Shaddad fleet, the card flip into the app, a
+slower app tour) was sent in chat as a **review copy** and is not in this folder: its music is the client's reference
+clip's, not licensed. Its README says how to rebuild it.
 
 ## Older versions (not copied here)
 

@@ -41,9 +41,11 @@ Playwright and muxed with ffmpeg.
   ERP's introduction film (2026-12-18), on the ERP's real screens (the client's ROBOTAT front end with sample data,
   `app/mock.js`). Its README holds its brief, sources and claims. Marsad's rules and catalogue don't apply to it; its
   final is in `Videos/Robotat/`.
-- **`Videos/`**: the finished videos the client keeps, the current version of each: `Videos/Demos/` and
-  `Videos/Campaigns/` ("put the demo and campaign in separate folder and name each one based on the feature and
-  purpose", 2026-10-01), each named "Feature - Purpose (length, format).mp4". `Videos/README.md` indexes them,
+- **`Videos/`**: the finished videos the client keeps, the current version of each, one folder per brand ("put
+  Robotat's motion graphics in one folder and Marsad's in another", 2026-12-18): Marsad's in `Videos/Marsad/Demos/`
+  and `Videos/Marsad/Campaigns/` ("put the demo and campaign in separate folder and name each one based on the feature
+  and purpose", 2026-10-01), Robotat's in `Videos/Robotat/`, each named "Feature - Purpose (length, format).mp4".
+  `Videos/README.md` indexes them,
   with each one's check against the feature catalogue. They are the only MP4s in git (`.gitignore`).
 
 ## The client's rules (each one was an explicit correction; apply them everywhere)
@@ -115,7 +117,8 @@ Playwright and muxed with ffmpeg.
   at the contact sheet in `style_audit/`.
 - Deliver MP4s in chat (under 30 MB each: the builds start at crf 20 and raise it until the file fits; AAC 192k,
   -14 LUFS). Build outputs (`build/`, `frames*/`, `out/`, `style_audit/`) are gitignored. Copy each delivered
-  final into `Videos/Demos/` or `Videos/Campaigns/` under its "Feature - Purpose (length, format)" name (replacing
+  final into `Videos/Marsad/Demos/` or `Videos/Marsad/Campaigns/` (a Robotat film: `Videos/Robotat/`) under its
+  "Feature - Purpose (length, format)" name (replacing
   the older version) and update `Videos/README.md`.
 - Commit to `main` of AO-KH/Marsad-motion and push. The client pulls into `C:\Users\aomar\Desktop\Marsad motion`
   on Windows (Git Bash: `PYTHON=python bash build_demo.sh <slug>`).
