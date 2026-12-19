@@ -48,24 +48,29 @@
 .ra-push .nw{position:absolute;font:400 12.5px/1 'Inter';color:rgba(255,255,255,.55);}
 .ra-push .ti{position:absolute;font:600 15.5px/1.2 'Inter';}
 .ra-push .bd{position:absolute;font:400 14.5px/1.3 'Inter';color:rgba(255,255,255,.88);}
+.ra-push .a{font-family:'PlexAR';direction:rtl;text-align:right;}
+.ra-push .ti.a{font-size:16px;line-height:1.3;}
+.ra-push .bd.a{font-size:15px;line-height:1.4;}
+.ra-push .nw.a{font-size:13px;}
 
-/* the lines beside the phone */
-.ra-cap{position:absolute;left:150px;width:860px;}
-.ra-cap .en{font:600 64px/1.1 'Inter';color:#fff;letter-spacing:-.022em;}
-.ra-cap .en span{display:inline-block;}
+/* the lines beside the phone: Arabic first, large and right to left, set against the block's right edge (the phone's
+   side); the English under them, then the sub line, Arabic first */
+.ra-cap{position:absolute;left:150px;width:860px;text-align:right;}
+.ra-cap .ar{font:600 70px/1.3 'PlexAR';color:#fff;direction:rtl;}
+.ra-cap .ar span{display:inline-block;}
 .ra-cap .acc{color:#c084fc;}
-.ra-cap .ar{margin-top:20px;font:600 36px/1.5 'PlexAR';color:#e3d6fa;direction:rtl;text-align:left;}
-.ra-cap .sub{margin-top:14px;font:400 22px/1.5 'Inter';color:#a99fbd;}
-.ra-cap .sub .a{font-family:'PlexAR';direction:rtl;unicode-bidi:isolate;}
-.ra-sample{position:absolute;right:46px;bottom:34px;font:500 15px/1 'Inter';color:rgba(233,222,250,.62);letter-spacing:.02em;}
+.ra-cap .en{margin-top:16px;font:600 30px/1.35 'Inter';color:#e3d6fa;letter-spacing:-.01em;direction:ltr;}
+.ra-cap .sub{margin-top:14px;font:400 24px/1.6 'PlexAR';color:#a99fbd;direction:rtl;}
+.ra-cap .sub .e{font-family:'Inter';font-size:21px;direction:ltr;unicode-bidi:isolate;}
+.ra-sample{position:absolute;right:46px;bottom:34px;font:500 15px/1 'Inter';color:rgba(233,222,250,.62);letter-spacing:.02em;direction:rtl;}
 .ra-sample .a{font-family:'PlexAR';}
 
 /* the end card */
 .ra-end{position:absolute;inset:0;}
 .ra-end .wm{position:absolute;left:50%;transform:translateX(-50%);overflow:visible;}
 .ra-end .t{position:absolute;left:0;width:1920px;text-align:center;}
-.ra-end .t1{font:500 30px/1.3 'Inter';color:#e3d6fa;}
-.ra-end .t2{font:600 30px/1.5 'PlexAR';color:#cdb3ee;direction:rtl;}
+.ra-end .t1{font:600 34px/1.5 'PlexAR';color:#e3d6fa;direction:rtl;}
+.ra-end .t2{font:500 26px/1.3 'Inter';color:#cdb3ee;}
 .ra-end .t3{font:500 24px/1 'Inter';color:#a99fbd;letter-spacing:.06em;}
 /* the engine fades to white (Marsad's light films); this dark film fades to black */
 #fade{background:#000;}

@@ -29,18 +29,34 @@ function writePages(shots) {
     'window.RA = ' + JSON.stringify({ states: shots.states, WORD: box.window.RB_WORD }) + ';\n');
 }
 
-const USER = { id: 7, name: 'Faisal Al-Otaibi', email: 'faisal@sample-farm.sa', role: 'customer', createdAt: '2026-11-30T09:12:00.000Z', emailVerified: true };
-const A = (id, status, created, extra = {}) => ({ id, userId: 7, name: USER.name, email: USER.email, phone: '+966 55 000 0000',
-  company: 'Al-Waha Farms', landSize: '40 hectares', location: 'Al-Kharj', message: 'Date palm orchard, drip irrigation.',
-  status, locale: 'en', scheduledAt: null, createdAt: created, ...extra });
-const state = { list: [
-  A(12, 'pending', '2026-12-18T07:40:00.000Z'),
-  A(11, 'scheduled', '2026-12-15T10:05:00.000Z', { scheduledAt: '2026-12-22T06:00:00.000Z', company: 'Al-Waha Farms', landSize: '25 hectares', location: 'Al-Ahsa', message: 'Greenhouse block, 6 aisles.' }),
-  A(9, 'completed', '2026-12-02T08:20:00.000Z', { scheduledAt: '2026-12-07T05:30:00.000Z', landSize: '60 hectares', location: 'Qassim', message: 'Wheat fields, centre pivots.' }),
-], created: null };
+// The sample user and bookings, in the screen's language: an Arabic-speaking farmer types Arabic. The Arabic phone is
+// digits only: typed into the right-to-left form, "+966 55 000 0000" reads backwards ("0000 000 55 966+"). The Arabic
+// land sizes are bare numbers, as the field asks ("e.g. 50"): the app adds " ha" itself
+const SAMPLE = {
+  en: { name: 'Faisal Al-Otaibi', phone: '+966 55 000 0000', company: 'Al-Waha Farms',
+    lands: [['40 hectares', 'Al-Kharj', 'Date palm orchard, drip irrigation.'], ['25 hectares', 'Al-Ahsa', 'Greenhouse block, 6 aisles.'],
+      ['60 hectares', 'Qassim', 'Wheat fields, centre pivots.']] },
+  ar: { name: 'فيصل العتيبي', phone: '0550000000', company: 'مزارع الواحة',
+    lands: [['40', 'الخرج', 'بستان نخيل، ري بالتنقيط.'], ['25', 'الأحساء', 'بيوت محمية، 6 ممرات.'],
+      ['60', 'القصيم', 'حقول قمح، ري محوري.']] },
+};
+const EMAIL = 'faisal@sample-farm.sa';
+function sample(lang) {
+  const S = SAMPLE[lang], land = i => ({ landSize: S.lands[i][0], location: S.lands[i][1], message: S.lands[i][2] });
+  const A = (id, status, created, extra = {}) => ({ id, userId: 7, name: S.name, email: EMAIL, phone: S.phone, company: S.company,
+    ...land(0), status, locale: lang, scheduledAt: null, createdAt: created, ...extra });
+  return { A, S, user: { id: 7, name: S.name, email: EMAIL, role: 'customer', createdAt: '2026-11-30T09:12:00.000Z', emailVerified: true },
+    list: [
+      A(12, 'pending', '2026-12-18T07:40:00.000Z'),
+      A(11, 'scheduled', '2026-12-15T10:05:00.000Z', { scheduledAt: '2026-12-22T06:00:00.000Z', ...land(1) }),
+      A(9, 'completed', '2026-12-02T08:20:00.000Z', { scheduledAt: '2026-12-07T05:30:00.000Z', ...land(2) }),
+    ], created: null };
+}
+const DATA = { en: sample('en'), ar: sample('ar') };
 
-function api(method, p, body) {
-  if (p === '/api/auth/me') return [200, USER];
+function api(lang, method, p, body) {
+  const state = DATA[lang], A = state.A;
+  if (p === '/api/auth/me') return [200, state.user];
   if (p === '/api/products') return [200, PRODUCTS];
   if (p === '/api/assessments' && method === 'GET') return [200, state.list];
   if (p === '/api/assessments' && method === 'POST') {
@@ -64,30 +80,45 @@ const field = n => `form [name="${n}"]`;
 const CHROME_BOXES = { header: 'header.fixed', tabbar: 'nav.fixed' };
 const scrolling = (key, url, lang, boxes = {}, fullBoxes = {}) => [{ key, url, lang, boxes: { ...CHROME_BOXES, ...boxes } },
   { key: key + '_full', url, lang, full: true, hideFixed: true, boxes: fullBoxes }];
+// the app's own labels (client/src/i18n/en.ts, ar.ts) that the flows click and box
+const LABEL = { en: { book: 'Book a site assessment', email: 'Email', done: 'Done', mine: 'My assessments' },
+  ar: { book: 'احجز تقييماً للموقع', email: 'البريد', done: 'تم', mine: 'تقييماتي' } };
+// the booking, the dashboard and a booking's page in one language; the Arabic keys end in _ar
+function flows(lang) {
+  const L = LABEL[lang], S = SAMPLE[lang], k = key => lang === 'en' ? key : key + '_' + lang;
+  const toForm = async p => { await openBooking(p, lang); await p.locator('[role="dialog"] button', { hasText: L.email }).first().click(); await p.waitForTimeout(500); };
+  const fillAll = async p => { await toForm(p);
+    await p.fill(field('name'), S.name); await p.fill(field('phone'), S.phone); await p.fill(field('email'), EMAIL);
+    await p.fill(field('landSize'), S.lands[0][0]); await p.fill(field('location'), S.lands[0][1]); await p.fill('form textarea', S.lands[0][2]); };
+  return [
+    { key: k('book_choose'), url: '/', lang, run: async p => { await openBooking(p, lang); },
+      boxes: { email: `[role="dialog"] button:has-text("${L.email}")`, dialog: '[role="dialog"]' } },
+    { key: k('book_form'), url: '/', lang, run: toForm,
+      boxes: { name: field('name'), phone: field('phone'), email: field('email'), landSize: field('landSize'), location: field('location'),
+        message: 'form textarea', submit: 'form button[type="submit"]', dialog: '[role="dialog"]' } },
+    // a signed-in user's name and email come filled in: what they type is the phone, the land and where it is
+    ...(lang === 'en' ? [] : [{ key: k('book_blank'), url: '/', lang, run: toForm, css: '::placeholder{color:transparent!important}', boxes: {} }]),
+    { key: k('book_filled'), url: '/', lang, run: fillAll, typed: lang === 'en' ? ['name', 'phone', 'email'] : ['phone', 'landSize', 'location'],
+      boxes: { submit: 'form button[type="submit"]', dialog: '[role="dialog"]' } },
+    { key: k('book_filled_end'), url: '/', lang, run: async p => { await fillAll(p);
+        await p.locator('form button[type="submit"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(300); },
+      boxes: { submit: 'form button[type="submit"]', dialog: '[role="dialog"]' } },
+    { key: k('book_sent'), url: '/', lang, run: async p => { await toForm(p);
+        await p.fill(field('name'), S.name); await p.fill(field('email'), EMAIL); await p.locator('form button[type="submit"]').click(); await p.waitForTimeout(1200); },
+      boxes: { dialog: '[role="dialog"]', done: `[role="dialog"] button:has-text("${L.done}")` } },
+    ...scrolling(k('dashboard'), '/dashboard', lang, {}, { a11: 'a[href="/assessments/11"]', list: `text=${L.mine}` }),
+    { key: k('detail'), url: '/assessments/11', lang, boxes: { ...CHROME_BOXES, stepper: 'main ol, main [role="list"]' } },
+  ];
+}
+const TABS = { tabHome: 'nav.fixed a[href="/"]', tabFleet: 'nav.fixed a[href="/fleet"]' };
 const STATES = [
-  ...scrolling('home', '/', 'en', { book: 'text=Book a site assessment' }), ...scrolling('home_ar', '/', 'ar'),
-  ...scrolling('fleet', '/fleet'),
-  { key: 'book_choose', url: '/', run: async p => { await openBooking(p); }, boxes: { email: '[role="dialog"] button:has-text("Email")', dialog: '[role="dialog"]' } },
-  { key: 'book_form', url: '/', run: async p => { await openBooking(p); await p.getByRole('button', { name: /Email/ }).first().click(); await p.waitForTimeout(500); },
-    boxes: { name: field('name'), phone: field('phone'), email: field('email'), landSize: field('landSize'), location: field('location'),
-      message: 'form textarea', submit: 'form button[type="submit"]', dialog: '[role="dialog"]' } },
-  { key: 'book_filled', url: '/', run: async p => { await openBooking(p); await p.getByRole('button', { name: /Email/ }).first().click(); await p.waitForTimeout(500);
-      await p.fill(field('name'), USER.name); await p.fill(field('phone'), '+966 55 000 0000'); await p.fill(field('email'), USER.email);
-      await p.fill(field('landSize'), '40 hectares'); await p.fill(field('location'), 'Al-Kharj'); await p.fill('form textarea', 'Date palm orchard, drip irrigation.'); },
-    boxes: { submit: 'form button[type="submit"]', dialog: '[role="dialog"]' } },
-  { key: 'book_filled_end', url: '/', run: async p => { await openBooking(p); await p.getByRole('button', { name: /Email/ }).first().click(); await p.waitForTimeout(500);
-      await p.fill(field('name'), USER.name); await p.fill(field('phone'), '+966 55 000 0000'); await p.fill(field('email'), USER.email);
-      await p.fill(field('landSize'), '40 hectares'); await p.fill(field('location'), 'Al-Kharj'); await p.fill('form textarea', 'Date palm orchard, drip irrigation.');
-      await p.locator('form button[type="submit"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(300); },
-    boxes: { submit: 'form button[type="submit"]', dialog: '[role="dialog"]' } },
-  { key: 'book_sent', url: '/', run: async p => { await openBooking(p); await p.getByRole('button', { name: /Email/ }).first().click(); await p.waitForTimeout(500);
-      await p.fill(field('name'), USER.name); await p.fill(field('email'), USER.email); await p.locator('form button[type="submit"]').click(); await p.waitForTimeout(1200); },
-    boxes: { dialog: '[role="dialog"]', done: '[role="dialog"] button:has-text("Done")' } },
-  ...scrolling('dashboard', '/dashboard', 'en', {}, { a11: 'a[href="/assessments/11"]', list: 'text=My assessments' }),
-  { key: 'detail', url: '/assessments/11', boxes: { ...CHROME_BOXES, stepper: 'main ol, main [role="list"]' } },
+  ...scrolling('home', '/', 'en', { book: 'text=Book a site assessment' }),
+  ...scrolling('home_ar', '/', 'ar', { book: 'text=احجز تقييماً للموقع', ...TABS }),
+  ...scrolling('fleet', '/fleet'), ...scrolling('fleet_ar', '/fleet', 'ar'),
+  ...flows('en'), ...flows('ar'),
 ];
-async function openBooking(p) {
-  await p.getByRole('button', { name: /Book a site assessment/i }).first().click();
+async function openBooking(p, lang = 'en') {
+  await p.getByRole('button', { name: new RegExp(LABEL[lang].book, 'i') }).first().click();
   await p.waitForTimeout(700);
 }
 
@@ -107,7 +138,7 @@ async function openBooking(p) {
       const req = route.request(), u = new URL(req.url());
       if (!u.href.startsWith(BASE)) return route.abort();
       if (u.pathname.startsWith('/api/')) {
-        const r = api(req.method(), u.pathname, req.postData());
+        const r = api(s.lang || 'en', req.method(), u.pathname, req.postData());
         if (!r) missing.add(`${req.method()} ${u.pathname}`);
         return route.fulfill({ status: r ? r[0] : 404, contentType: 'application/json', body: JSON.stringify(r ? r[1] : { message: 'no sample data' }) });
       }
@@ -124,7 +155,7 @@ async function openBooking(p) {
     // (ROBOTAT / BY / NASL); only its ROBOTAT line (the top 36.4%) shows, centred where the whole image was
     await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}' +
       'img[alt="ROBOTAT by NASL"]{clip-path:inset(0 0 63.6% 0);transform:translateY(12.7px)}' +
-      (s.hideFixed ? 'header.fixed,nav.fixed{display:none!important}' : '') });
+      (s.hideFixed ? 'header.fixed,nav.fixed{display:none!important}' : '') + (s.css || '') });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
     const file = path.join(OUT, `${s.key}.png`);
@@ -136,6 +167,20 @@ async function openBooking(p) {
       if (b) boxes[name] = { x: +b.x.toFixed(1), y: +b.y.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1) };
       else console.log(`  ${s.key}: no box for ${name}`);
     }
+    // where a typed field's text sits (the film types it by revealing these pixels): the text's width in the input's own
+    // font, against the side the input aligns it to; rtl when the text is Arabic (it grows leftward as it is typed)
+    if (s.typed) Object.assign(boxes, Object.fromEntries(await page.evaluate(names => names.map(n => {
+      const e = document.querySelector(`form [name="${n}"]`), cs = getComputedStyle(e), r = e.getBoundingClientRect();
+      const c = document.createElement('canvas').getContext('2d');
+      c.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const w = c.measureText(e.value).width, px = v => parseFloat(v) || 0;
+      const lo = r.left + px(cs.paddingLeft) + px(cs.borderLeftWidth), hi = r.right - px(cs.paddingRight) - px(cs.borderRightWidth);
+      const rtl = cs.direction === 'rtl', al = cs.textAlign;
+      const right = al === 'right' || (al === 'end' && !rtl) || (al === 'start' && rtl);
+      const x0 = right ? hi - w : lo;
+      return [n + '_text', { x: +x0.toFixed(1), y: +r.top.toFixed(1), w: +w.toFixed(1), h: +r.height.toFixed(1),
+        rtl: /[\u0600-\u06FF]/.test(e.value), right }];
+    }), s.typed)));
     shots.states[s.key] = { width: W, height: s.full ? size[1] : H, lang: s.lang || 'en', boxes };
     console.log(`${s.key}: ${W}x${shots.states[s.key].height} @${DPR}x${missing.size ? '  no sample data for: ' + [...missing].join(', ') : ''}`);
     await ctx.close();

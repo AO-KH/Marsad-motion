@@ -10,9 +10,13 @@
      5.50      home      a cut: the icon glowing on the home screen; the camera pulls back fast to the phone, at the right
      6.40      line      "Meet the ROBOTAT app.", line by line; 7.83 the phone and the line leave upward
      8.03      app       the phone rises again, in the app, at the centre; 8.57-9.30 it slides right; the hero line at 9.06
-     12.23 ...           the features: F2 products, F3 booking (14.96), F4 tracking (19.73), F5 Arabic (23.14), the end (27.23)
-   Music: the reference clip's own audio (fit/robotat-app-reference.wav, NOT licensed: a review copy; see README); its hits
-   are the reference's scene changes (5.41, 8.82, 12.23, 14.96, 19.73, 23.14, 27.23 s).
+     12.23 ...           the features: F2 products, F3 booking (14.96), F4 tracking (19.73), F5 English (23.14), the end (27.23)
+   Arabic first (the client, 2026-12-19: "make Arabic the base"): the phone is an Arabic iPhone, the app is in Arabic with
+   Arabic sample data, the lines lead in Arabic with English under them, and the language scene turns the app into English.
+   Music: the second reference clip's track with its voices taken out (the client: "only the music, not people's voices"),
+   fitted to these cuts by app/music.py (fit/robotat-app-music.wav, NOT licensed: a review copy; see README): its biggest
+   intro hit on the cut at 4.57, its groove's downbeat on the pull-back's beat (5.41), its strongest downbeat on the end
+   card (27.23), every scene change on its beat (8.82, 12.23, 14.96, 19.73, 23.14 s).
    The macro shots are WebGL (a camera over the screen's plane, a thin lens's depth of field, the glass's reflection of a few
    soft lights; see "the macro shots"); everything else is DOM.
    Truth: every screen is the app's own (app/shoot.js, its built client); the products are its seed data; the user and
@@ -52,12 +56,13 @@ const PS=1.04, SW=393*PS, SHH=852*PS, FR=13, PW=SW+2*FR, PH=SHH+2*FR, SBH=59*PS,
 const ICW=62*PS, COLX=[28,113,197,282].map(x=>x*PS), ROWY=[78,172,266,360,454,548].map(y=>y*PS);
 const ROB={c:1,r:2}, RIX=COLX[ROB.c], RIY=ROWY[ROB.r], IRAD=ICW*0.2237;   // the ROBOTAT icon's cell; iOS's corner
 const HK=5, HSC=document.createElement('canvas');HSC.width=Math.round(SW*HK);HSC.height=Math.round(SHH*HK);
-// generic apps: two colours, a plain white shape, a plain word (no real app's icon or name)
+// generic apps: two colours, a plain white shape, a plain word (no real app's icon or name), in Arabic: an Arabic iPhone
 const PAL=[['#fdba74','#f97316'],['#93c5fd','#2563eb'],['#99f6e4','#14b8a6'],['#fef08a','#eab308'],['#fbcfe8','#ec4899'],
   ['#bbf7d0','#22c55e'],['#fecaca','#ef4444'],['#ffffff','#ece7f4'],['#c7d2fe','#6366f1'],['#a5f3fc','#06b6d4'],['#ddd6fe','#8b5cf6']];
 const SHAPES=['ring','dots','wave','bars','play','plus','star','grid','chev','square','drop'];
-const WORDS=['Weather','Notes','Clock','Maps','Camera','Photos','Music','Mail','Files','Calendar','Tasks','Radio','News',
-  'Fitness','Travel','Games','Tools','Chat','Docs','Compass','Translate','Voice','Home'];
+const WORDS=['الطقس','الملاحظات','الساعة','الخرائط','الكاميرا','الصور','الموسيقى','البريد','الملفات','التقويم','المهام','الراديو',
+  'الأخبار','اللياقة','السفر','الألعاب','الأدوات','الدردشة','المستندات','البوصلة','الترجمة','الصوت','المنزل'];
+const AR_FONT="500 12.5px PlexAR";document.fonts.load(AR_FONT);      // the canvas's names: load the face before drawing
 function drawHome(){
   const c=HSC.getContext('2d');c.setTransform(HK,0,0,HK,0,0);
   // the wallpaper: a light orchid, warmer at the top right, deeper lilac low down
@@ -84,7 +89,7 @@ function drawHome(){
     else if(shape==='square'){c.lineWidth=s*0.09;c.beginPath();c.roundRect(cx-s*0.19,cy-s*0.19,s*0.38,s*0.38,s*0.08);c.stroke();}
     else{c.beginPath();c.moveTo(cx,cy-s*0.24);c.bezierCurveTo(cx+s*0.2,cy-s*0.02,cx+s*0.2,cy+s*0.2,cx,cy+s*0.2);c.bezierCurveTo(cx-s*0.2,cy+s*0.2,cx-s*0.2,cy-s*0.02,cx,cy-s*0.24);c.fill();}
   };
-  const word=(x,y,txt)=>{c.save();c.font="500 12.5px Inter";c.textAlign='center';c.textBaseline='top';c.fillStyle='#fff';
+  const word=(x,y,txt)=>{c.save();c.font=/[\u0600-\u06FF]/.test(txt)?AR_FONT:"500 12.5px Inter";c.textAlign='center';c.textBaseline='top';c.fillStyle='#fff';
     c.shadowColor='rgba(60,20,100,0.45)';c.shadowBlur=3;c.fillText(txt,x,y);c.restore();};
   for(let ri=0;ri<ROWY.length;ri++)for(let ci=0;ci<4;ci++){
     const x=COLX[ci], y=ROWY[ri];
@@ -92,8 +97,10 @@ function drawHome(){
     icon(x,y,PAL[(n*7+3)%PAL.length],SHAPES[(n*5+r()*3|0)%SHAPES.length]);word(x+ICW/2,y+ICW+8*PS,WORDS[n%WORDS.length]);n++;}
   // the search pill and the dock
   c.fillStyle='rgba(255,255,255,0.3)';c.beginPath();c.roundRect(SW/2-44,700*PS,88,28,14);c.fill();
-  c.save();c.font="500 12.5px Inter";c.textBaseline='middle';c.fillStyle='rgba(255,255,255,0.95)';c.fillText('Search',SW/2-14,700*PS+14.5);
-  c.strokeStyle='rgba(255,255,255,0.95)';c.lineWidth=1.6;c.beginPath();c.arc(SW/2-24,700*PS+13,4.2,0,7);c.moveTo(SW/2-21,700*PS+16);c.lineTo(SW/2-18,700*PS+19);c.stroke();c.restore();
+  // the search pill, right to left: the glass, then the word to its left
+  c.save();c.font=AR_FONT;c.textBaseline='middle';c.fillStyle='rgba(255,255,255,0.95)';
+  const sw=c.measureText('بحث').width, gx=SW/2-(sw+14)/2, ix=gx+sw+9;c.fillText('بحث',gx,700*PS+14.5);
+  c.strokeStyle='rgba(255,255,255,0.95)';c.lineWidth=1.6;c.beginPath();c.arc(ix,700*PS+13,4.2,0,7);c.moveTo(ix+3,700*PS+16);c.lineTo(ix+6,700*PS+19);c.stroke();c.restore();
   c.fillStyle='rgba(255,255,255,0.26)';c.beginPath();c.roundRect(12*PS,744*PS,369*PS,92*PS,34);c.fill();
   for(let ci=0;ci<4;ci++)icon(COLX[ci],759*PS,PAL[[1,5,0,4][ci]],['wave','chat','grid','play'][ci]);
 }
@@ -301,7 +308,7 @@ function glFrame(t){
 }
 M.track(t=>{
   // the home screen is drawn once the fonts are in (its names), and again if a frame needed it before
-  const ok=document.fonts.status==='loaded';
+  const ok=document.fonts.status==='loaded'&&document.fonts.check(AR_FONT);
   if(homeDrawn===0||(homeDrawn===1&&ok)){const again=homeDrawn===1;drawHome();homeDrawn=ok?2:1;if(again)GLX.hsDirty=true;}
   if(!show(MGL,t<C4))return;
   glFrame(t);
@@ -324,7 +331,7 @@ SB.innerHTML='<div class="tm">9:41</div>'+
   `<svg style="left:${f1(SW-62)}px" width="28" height="13" viewBox="0 0 28 13"><rect x="0.5" y="0.5" width="24" height="12" rx="3.5" fill="none" stroke="rgba(255,255,255,.4)"/><rect x="2" y="2" width="21" height="9" rx="2.2" fill="#fff"/><path d="M26 4.3v4.4a2.2 2.2 0 0 0 0-4.4z" fill="rgba(255,255,255,.45)"/></svg>`;
 const ISL=el('div','ra-island',null,SCR);st(ISL,{left:f1(SW/2-63*PS)+'px',top:f1(11*PS)+'px',width:f1(126*PS)+'px',height:f1(37*PS)+'px'});
 const HIND=el('div','ra-home-ind',null,SCR);st(HIND,{left:f1(SW/2-67*PS)+'px',top:f1(SHH-8*PS-5)+'px',width:f1(134*PS)+'px'});
-const SAMPLE=el('div','ra-sample','Sample data · <span class="a">بيانات تجريبية</span>',TXT);
+const SAMPLE=el('div','ra-sample','<span class="a">بيانات تجريبية</span> · Sample data',TXT);
 
 // the phone on the stage: its centre at (cx, cy), scale z, turned ry degrees, tipped rx; op its opacity, bl a blur
 function placePhone(cx,cy,z,ry=0,rx=0,op=1,bl=0){
@@ -354,12 +361,17 @@ function Page(k){
   return {e,k,scroll(y){st(body,{top:f1(-clamp(y,0,maxY)*PS)+'px'});}};
 }
 function Shot(k){const e=el('div','ra-lay',null,WV);img(e,k);return {e,k};}
-const PG={home:Page('home'),fleet:Page('fleet'),dash:Page('dashboard'),homeAr:Page('home_ar')};
-const SHOT={choose:Shot('book_choose'),form:Shot('book_form'),filledEnd:Shot('book_filled_end'),sent:Shot('book_sent'),detail:Shot('detail')};
-// typing: the filled form's own pixels revealed field by field, left to right, with a caret at the edge
-const TYPE=['name','phone','email'].map((n,i)=>{const b=SH.book_form.boxes[n], tw=[112,116,168][i];
-  const c=el('div','ra-clip',null,SHOT.form.e);img(c,'book_filled');const car=el('div','ra-caret',null,SHOT.form.e);
-  return {n,b,tw,c,car,a:[16.25,16.85,17.3][i],d:[0.5,0.38,0.5][i]};});
+// the app in Arabic (app/shoot.js: Arabic sample data); the language scene turns it into the English home
+const PG={home:Page('home_ar'),fleet:Page('fleet_ar'),dash:Page('dashboard_ar'),homeEn:Page('home')};
+const SHOT={choose:Shot('book_choose_ar'),form:Shot('book_form_ar'),filledEnd:Shot('book_filled_end_ar'),sent:Shot('book_sent_ar'),detail:Shot('detail_ar')};
+// typing: a signed-in user's name and email come filled in, so they type the phone, the land's size and where it is.
+// Each field: its placeholder goes (the form's pixels with no placeholders), then the filled form's own pixels come in
+// against the field's right edge, with a caret. The Arabic place name grows leftward letter by letter, its first letters
+// at the right; the phone and the size (left-to-right digits set against the right edge) grow leftward as a whole
+const TYPE=['phone','landSize','location'].map((n,i)=>{const b=SH.book_form_ar.boxes[n], x=SH.book_filled_ar.boxes[n+'_text'];
+  const k=el('div','ra-clip',null,SHOT.form.e);img(k,'book_blank_ar');
+  const c=el('div','ra-clip',null,SHOT.form.e);img(c,'book_filled_ar');const car=el('div','ra-caret',null,SHOT.form.e);
+  return {n,b,x,k,c,car,a:[16.25,16.95,17.3][i],d:[0.55,0.22,0.45][i],m:[10,2,5][i]};});   // m: its characters, one a step
 const TAP=el('div','ra-tap',null,WV);
 // what the webview shows at t: [layer, opacity] pairs; each scene crossfades into the next
 function wvState(t){
@@ -373,29 +385,40 @@ function wvState(t){
   else if(t<H5)L.push([SHOT.sent,1]);
   else if(t<21.95)L.push([PG.dash,1]);
   else if(t<23.6)L.push([SHOT.detail,1]);
-  else L.push([PG.homeAr,1]);
+  else L.push([PG.homeEn,1]);
   return L;
 }
 const LAYERS=[...Object.values(PG),...Object.values(SHOT)];
 // a tap: a soft disc that lands and lifts (x, y in the app's CSS px, webview coordinates)
-const TAPS=[[11.72,149,726],[14.42,55,726],[15.08,196.5,477],[15.86,277.5,443],[18.5,196.5,671.7],[21.72,196.5,39]];
+// (the Arabic screens' own boxes: the tab bar runs right to left, the booking's choices too)
+const BX=SH.home_ar.boxes, ctr=(b,dy=0)=>[b.x+b.w/2,b.y+b.h/2+dy], CH=SH.book_choose_ar.boxes.email, SUB=SH.book_filled_end_ar.boxes.submit;
+const TAPS=[[11.72,ctr(BX.tabFleet,-1)[0],726],[14.42,ctr(BX.tabHome,-1)[0],726],[15.08,...ctr(BX.book)],[15.86,...ctr(CH)],
+  [18.5,...ctr(SUB)]];   // the tap on the push is drawn on the push itself (the webview is under it)
 M.track(t=>{
   show(HS,t<UP1);
   if(!show(WV,t>=UP1))return;
   const vis=wvState(t);
   for(const l of LAYERS){const v=vis.find(x=>x[0]===l);show(l.e,!!v);if(v)st(l.e,{opacity:f3(v[1])});}
   // scrolls
-  PG.home.scroll(t<12?io(t,9.35,11.6)*1180:0);
+  PG.home.scroll(t<12?io(t,9.35,11.6)*1100:0);        // to the same section the English home's 1180 px reach
   PG.fleet.scroll(io(t,12.45,14.3)*1040);
   PG.dash.scroll(io(t,19.95,20.6)*470);
-  PG.homeAr.scroll(io(t,24.25,26.4)*1100);
+  PG.homeEn.scroll(io(t,24.25,26.4)*1180);
   // typing
-  for(const f of TYPE){const u=P(t,f.a,f.a+f.d), steps=Math.floor(u*16)/16, w=f.b.w*PS, edge=(16+f.tw*steps)*PS;
-    // the text runs from the field's 16 px padding; the reveal follows it, then opens to the whole field
-    st(f.c,{left:f1(f.b.x*PS)+'px',top:f1(f.b.y*PS)+'px',width:f1(u>=1?w:Math.min(w,edge))+'px',height:f1(f.b.h*PS)+'px'});
-    st(f.c.firstChild,{left:f1(-f.b.x*PS)+'px',top:f1(-f.b.y*PS)+'px'});
+  for(const f of TYPE){const u=P(t,f.a,f.a+f.d), steps=Math.floor(u*f.m)/f.m, x0=f.x.x, x1=f.x.x+f.x.w, wp=f.x.w*steps;
+    // the field empties as its typing starts (no placeholder under the text)
+    const blank=t>=f.a-0.05;show(f.k,blank);
+    if(blank){st(f.k,{left:f1((f.b.x+2)*PS)+'px',top:f1((f.b.y+2)*PS)+'px',width:f1((f.b.w-4)*PS)+'px',height:f1((f.b.h-4)*PS)+'px'});
+      st(f.k.firstChild,{left:f1(-(f.b.x+2)*PS)+'px',top:f1(-(f.b.y+2)*PS)+'px'});}
+    // the typed part sits against the text's right end (x1); it shows the text's first part: its right end for the Arabic
+    // name of the place, its left end for the digits. Done, it opens to the whole field
+    const cl=u>=1?f.b.x:x1-wp, cw=u>=1?f.b.w:wp, src=u>=1?f.b.x:(f.x.rtl?x1-wp:x0);
+    st(f.c,{left:f1(cl*PS)+'px',top:f1(f.b.y*PS)+'px',width:f1(cw*PS)+'px',height:f1(f.b.h*PS)+'px'});
+    st(f.c.firstChild,{left:f1(-src*PS)+'px',top:f1(-f.b.y*PS)+'px'});
     const on=t>=f.a-0.05&&t<f.a+f.d+0.25;show(f.car,on);
-    if(on)st(f.car,{left:f1(f.b.x*PS+Math.min(w-12*PS,edge+1))+'px',top:f1((f.b.y+15)*PS)+'px',height:f1(20*PS)+'px',opacity:f3(Math.floor(t*3)%2||u<1?1:0)});}
+    // the caret: left of the Arabic letters (where the next one goes), right of the digits (they grow leftward from it)
+    const cx=f.x.rtl?x1-wp-3:x1+1;
+    if(on)st(f.car,{left:f1(cx*PS)+'px',top:f1((f.b.y+15)*PS)+'px',height:f1(20*PS)+'px',opacity:f3(Math.floor(t*3)%2||u<1?1:0)});}
   // taps
   let tp=null;for(const [a,x,y] of TAPS)if(x!==null&&t>=a-0.16&&t<a+0.34)tp=[a,x,y];
   if(show(TAP,!!tp)){const [a,x,y]=tp, s=40*PS, inn=dec(t,a-0.16,a), out=dec(t,a+0.05,a+0.34);
@@ -403,16 +426,24 @@ M.track(t=>{
 });
 
 /* ---------------- the push: the app's own wording for a scheduled visit ---------------- */
-{const ic=flatIcon(PUSH,38*PS);ic.className='ra-app ic';st(ic,{left:f1(14*PS)+'px',top:f1(14*PS)+'px'});
+// in Arabic, right to left: the icon at the right, the time at the left; the date as the server writes it in Arabic
+// (ar-SA, Gregorian, Latin digits, Asia/Riyadh)
+{const ic=flatIcon(PUSH,38*PS);ic.className='ra-app ic';st(ic,{right:f1(14*PS)+'px',top:f1(14*PS)+'px'});
   const add=(c,h,s)=>{const e=el('div',c,h,PUSH);st(e,s);return e;};
-  add('ap','ROBOTAT',{left:f1(62*PS)+'px',top:f1(16*PS)+'px'});add('nw','now',{right:f1(16*PS)+'px',top:f1(16*PS)+'px'});
-  add('ti','Site assessment scheduled',{left:f1(62*PS)+'px',top:f1(34*PS)+'px'});
-  add('bd','#11 is booked for December 22, 2026 at 9:00 AM.',{left:f1(62*PS)+'px',top:f1(54*PS)+'px',width:f1(300*PS)+'px'});}
+  add('ap','ROBOTAT',{right:f1(62*PS)+'px',top:f1(16*PS)+'px'});add('nw a','الآن',{left:f1(16*PS)+'px',top:f1(13*PS)+'px'});
+  add('ti a','تم تحديد موعد الزيارة',{right:f1(62*PS)+'px',top:f1(31*PS)+'px'});
+  add('bd a','#11 محدد في 22 ديسمبر 2026 في 9:00 ص.',{right:f1(62*PS)+'px',top:f1(53*PS)+'px',width:f1(300*PS)+'px'});}
 st(PUSH,{left:f1(9*PS)+'px',width:f1(375*PS)+'px',height:f1(96*PS)+'px'});
+const PTAP=el('div','ra-tap',null,PUSH);
 M.track(t=>{
   if(!show(PUSH,t>=20.62&&t<22.25))return;
   const d=dec(t,20.62,21.02), up=inC(t,21.86,22.2);
   st(PUSH,{top:f1(lerp(-110*PS,50*PS,d)-160*PS*up)+'px',transform:`scale(${f3(1-0.03*dec(t,21.66,21.74)*(1-dec(t,21.74,21.86)))})`});
+  // the tap that opens it, the same press as the webview's taps, at the middle of the banner
+  const a=21.72;
+  if(show(PTAP,t>=a-0.16&&t<a+0.34)){const s=40*PS, inn=dec(t,a-0.16,a), out=dec(t,a+0.05,a+0.34);
+    st(PTAP,{left:f1(187.5*PS-s/2)+'px',top:f1(52*PS-s/2)+'px',width:f1(s)+'px',height:f1(s)+'px',opacity:f3(inn*(1-out)),
+      transform:`scale(${f3(1.25-0.25*inn-0.1*dec(t,a,a+0.12)+0.3*out)})`});}
 });
 
 /* ---------------- where the phone is ---------------- */
@@ -453,10 +484,10 @@ M.track(t=>{
   show(PBLUR,false);
   if(t<26.5){
     // the app: it rises at the centre, then slides beside the lines and drifts; a push-in while the form is typed; the turn
-    // into Arabic
+    // into English
     const rise=1-(1-P(t,UP1,8.42))**4, m=io(t,8.57,9.30), cx=lerp(960,1330,m), ry0=lerp(0,-12,m);
     const pin=io(t,15.6,16.2)*(1-io(t,18.2,18.8));
-    // the turn: 0 to 90 degrees on the English screen, then -90 to 0 on the Arabic one (wvState swaps them at 23.6)
+    // the turn: 0 to 90 degrees on the Arabic screen, then -90 to 0 on the English one (wvState swaps them at 23.6)
     const turn=P(t,23.25,23.95), tu=ez.ioC(turn);
     let ry=ry0+drift+4*P(t,9.30,26.5);
     if(turn>0&&turn<1)ry+=tu<0.5?180*tu:180*tu-180;
@@ -469,21 +500,24 @@ M.track(t=>{
 });
 
 /* ---------------- the lines beside the phone ---------------- */
-function Cap(en,ar,sub,top=360){
+function Cap(ar,en,sub,top=360){
   const c=el('div','ra-cap',null,TXT);st(c,{top:top+'px'});
-  const e=el('div','en',null,c);const lines=en.map(l=>{const s=el('span',l[1]?'acc':null,l[0],e);el('br',null,null,e);return s;});
-  const a=el('div','ar',ar,c), s=el('div','sub',sub,c);
+  const e=el('div','ar',null,c);const lines=ar.map(l=>{const s=el('span',l[1]?'acc':null,l[0],e);el('br',null,null,e);return s;});
+  const a=el('div','en',en,c), s=el('div','sub',sub,c);
   return {c,lines,a,s};
 }
 // [caption, in, out, opts]: opts.at the lines' own times, then the Arabic's and the sub line's; opts.blur the reference's
 // reveal (each line sharpens in place); opts.up the time the line leaves upward with the phone
+// the Arabic lines are the app's own (client/src/i18n/ar.ts) and its Arabic App Store listing's (docs/APP_STORE.md); the
+// language scene's sub line says where the switch is on a phone: in the menu (components/layout/Navigation.tsx)
+const SEP='&nbsp;&nbsp;·&nbsp;&nbsp;', EN=h=>`<span class="e">${h}</span>`;
 const CAPS=[
-  [Cap([['Meet the',0],['ROBOTAT app.',1]],'تطبيق ROBOTAT','Autonomous farm robots&nbsp;&nbsp;·&nbsp;&nbsp;<span class="a">روبوتات زراعية ذاتية القيادة</span>',390),6.40,UP1,{at:[6.40,6.56,6.73,6.90],blur:1,up:UP0}],
-  [Cap([['Autonomous robots',0],['that work your land,',0],['every hour.',1]],'روبوتات ذاتية القيادة تعمل في أرضك، كل ساعة','',330),9.06,H3-0.28,{at:[9.06,9.23,9.40,9.57,9.73],blur:1}],
-  [Cap([['One robot.',0],['Every environment.',1]],'روبوت واحد لكل بيئة','One platform. Unlimited attachments.&nbsp;&nbsp;<span class="a">منصّة واحدة. ملحقات بلا حدود.</span>',380),H3,H4-0.28,{}],
-  [Cap([['Book a site assessment',0],['in about a minute.',1]],'احجز تقييماً للموقع في دقيقة تقريباً','Free, with no commitment.&nbsp;&nbsp;<span class="a">مجاني وبلا أي التزام.</span>',380),H4,H5-0.28,{}],
-  [Cap([['Track it',0],['from your phone.',1]],'تابع الحجز من هاتفك','From received, to scheduled, to completed.<br><span class="a">من الاستلام إلى الجدولة إلى الإنجاز.</span>',380),H5,H6-0.28,{}],
-  [Cap([['In Arabic',0],['and English.',1]],'بالعربية والإنجليزية','Right-to-left included.&nbsp;&nbsp;<span class="a">بما في ذلك التخطيط من اليمين إلى اليسار.</span>',380),H6,26.55,{}],
+  [Cap([['تعرّف على',0],['تطبيق ROBOTAT.',1]],'Meet the ROBOTAT app.','روبوتات زراعية ذاتية القيادة'+SEP+EN('Autonomous farm robots'),380),6.40,UP1,{at:[6.40,6.56,6.73,6.90],blur:1,up:UP0}],
+  [Cap([['روبوتات ذاتية القيادة',0],['تعمل في أرضك،',0],['كل ساعة.',1]],'Autonomous robots that work your land, every hour.','',300),9.06,H3-0.28,{at:[9.06,9.23,9.40,9.57,9.73],blur:1}],
+  [Cap([['روبوت واحد',0],['لكل بيئة.',1]],'One robot. Every environment.','منصّة واحدة. ملحقات بلا حدود.'+SEP+EN('One platform. Unlimited attachments.'),370),H3,H4-0.28,{}],
+  [Cap([['احجز تقييماً للموقع',0],['في دقيقة تقريباً.',1]],'Book a site assessment in about a minute.','مجاني وبلا أي التزام.'+SEP+EN('Free, with no commitment.'),370),H4,H5-0.28,{}],
+  [Cap([['تابع الحجز',0],['من هاتفك.',1]],'Track it from your phone.','من الاستلام إلى الجدولة إلى الإنجاز.<br>'+EN('From received, to scheduled, to completed.'),370),H5,H6-0.28,{}],
+  [Cap([['بالعربية',0],['والإنجليزية.',1]],'In Arabic and English.','غيّر اللغة من القائمة.'+SEP+EN('Switch it from the menu.'),370),H6,26.55,{}],
 ];
 M.track(t=>{
   for(const [cp,a,b,o] of CAPS){
@@ -509,8 +543,8 @@ const ECAM=el('div','ra-cam',null,END), EIC=Icon3D(ECAM,250);
 const EWM=document.createElementNS(SVGNS,'svg');EWM.setAttribute('viewBox','0 0 631.806 61.946');EWM.setAttribute('class','wm');
 EWM.innerHTML=window.RA.WORD.map(d=>`<path d="${d}" fill="#fff"/>`).join('');END.appendChild(EWM);
 st(EWM,{top:'628px',width:'440px',height:f1(440*61.946/631.806)+'px'});
-const ET1=el('div','t t1','Autonomous farm robots',END);st(ET1,{top:'712px'});
-const ET2=el('div','t t2','روبوتات زراعية ذاتية القيادة',END);st(ET2,{top:'754px'});
+const ET1=el('div','t t1','روبوتات زراعية ذاتية القيادة',END);st(ET1,{top:'706px'});
+const ET2=el('div','t t2','Autonomous farm robots',END);st(ET2,{top:'766px'});
 const ET3=el('div','t t3','www.robotat.sa',END);st(ET3,{top:'838px'});
 M.track(t=>{
   if(!show(END,t>=27.0))return;
