@@ -18,20 +18,26 @@
    beats later, k >= 48 24 beats later). Its impact on n0 (1.42 s), its stop at 44.2-46.4 s, the last hit at 51.95 s.
    Then: "slow the pace a bit after the intro": one more phrase of the same groove (16 beats, 6 s) in the app's music,
    and each app scene about a fifth longer (MAPN).
+   Then (2026-12-19): "make Arabic the base". Every line is Arabic first and large, the English smaller under it; the
+   title is مساعد المزارع with "Farmers Assistant" under it, and "introduces" is تقدّم; the app's screens are its Arabic
+   pages with Arabic sample data (the ar_* captures, app/mock_ar.js). The Arabic pages are the English ones mirrored, so
+   every camera key and cursor path takes the mirrored page x (MX) and, where the frame sat off-centre, the mirrored
+   stage x (SX); whips run the other way, the readiness gates run right to left, and the language scene now switches
+   the overview from Arabic to English.
      0-1.4 s   ribbons   violet-white light ribbons draw on across the black, a flare in the middle
      n0        NASL      on the impact, NASL's logo blooms: its N mark alone, without the words
      n4        ROBOTAT   it turns edge-on and the ROBOTAT wordmark turns in
-     n6        introduces  "introduces" comes in under it
-     n8        title     the pair rises to a kicker; "Farmers Assistant", a line under it, مساعد المزارع
+     n6        تقدّم      "تقدّم" ("introduces") comes in under it, wiped on from the right
+     n8        title     the pair rises to a kicker; مساعد المزارع, a line under it, "Farmers Assistant"
      n12       glint     a light crosses the title
      n16       card      a dark card forms behind the title, a light runs round its rim
      n20-22    flip      the card turns over; its back is the sign-in page, which grows to fill the frame
      n22-114   the app   sign in, overview, plan, run, checklist, the readiness gates, the robot, alerts, baselines,
                          a report's share link (the first version's scenes, B() maps its beats onto this music)
      n114-120  the stop  "One clear view." on the app's light colour, in the music's silence
-     n120-127  Arabic    the music comes back; the overview switches to Arabic
-     n127-     finale    the camera pulls back to the whole Arabic overview
-     51.95 s   end       on the last hit: light rays, ROBOTAT | Farmers Assistant, "Make every hectare count.", nasl-tech.com,
+     n120-127  English   the music comes back; the Arabic overview switches to English
+     n127-     finale    the camera pulls back to the whole overview
+     51.95 s   end       on the last hit: light rays, ROBOTAT | مساعد المزارع (Farmers Assistant), اجعل كل هكتار ذا قيمة., nasl-tech.com,
                          held 2 s past the music so the URL reads before the fade
    Truth: as in the first version (its README): the app's real screens with labelled sample data, the app's own lines,
    the app's vector wordmark. No robot photos (the client had them taken out). */
@@ -41,10 +47,16 @@ const dec=(t,a,b)=>ez.dec(P(t,a,b)), io=(t,a,b)=>ez.ioC(P(t,a,b)), inC=(t,a,b)=>
 const show=(e,v)=>{e.style.display=v?'':'none';return v;};
 const DIR='films/robotat-erp-intro/', SH=window.RB_SHOTS.states;          // the first version's screens and assets
 const box=(k,n)=>SH[k].boxes[n], mid=b=>[b.x+b.w/2,b.y+b.h/2];
+// Arabic first: the ar_* pages are the English pages mirrored (same y, x -> 1440 - x), so a camera key or cursor point
+// set on the English page takes MX(x); a frame that sat off-centre takes the mirrored stage x, SX(x)
+const MX=x=>1440-x, SX=x=>1920-x;
+// the pages this film shows: the Arabic ones and, for the language switch, the English overview
+const USED=['ar_login_filled','ar_dash','ar_new_0','ar_new_1','ar_new_2','ar_new_3','ar_run','ar_check_0','ar_check_13','ar_robot','ar_alerts',
+  'ar_baselines','ar_report_dialog','ar_report_shared','dash'];
 // every still, loaded before the first frame (the renderers wait for <img> elements), so no page appears blank the
 // first time its window shows it
 {const pre=el('div',null,null,document.body);st(pre,{position:'absolute',left:'0',top:'0',width:'1px',height:'1px',overflow:'hidden',opacity:'0.01'});
-  for(const k of Object.keys(SH))el('img',null,null,pre).src=DIR+'pages/'+k+'.png';}
+  for(const k of USED)el('img',null,null,pre).src=DIR+'pages/'+k+'.png';}
 const BEAT=60/160, K0=1.411;
 const TN=n=>K0+BEAT*n;                                                  // the film's beat n -> seconds
 // the track's beat k -> seconds. film.json's music "edit" plays k8-k12 twice more after k12 (8 beats: the opening holds
@@ -131,24 +143,28 @@ function camAt(keys,t){
   return keys[keys.length-1].slice(1);
 }
 // transitions: a zoom-through (in: arrives from closer, fading in; out: dives on, fading out) and a whip (slides in from
-// the right, out to the left); each returns [z multiplier, x offset, opacity]
+// one side, out to the other); each returns [z multiplier, x offset, opacity]
 const zin=(t,a,d=0.6)=>{const u=dec(t,a,a+d);return [1+0.45*(1-u),0,ez.dec(P(t,a,a+d*0.7))];};
 const zout=(t,a,d=0.7)=>{const u=P(t,a,a+d);return [1+1.5*ez.inC(u),0,1-ez.inC(P(u,0.25,1))];};
-const whipIn=(t,a)=>[1,1700*(1-ez.outC(P(t,a-0.28,a+0.22))),1];
-const whipOut=(t,b)=>[1,-1700*ez.inC(P(t,b-0.22,b+0.28)),1];
+// the run page arrives from behind instead (grows into place), so the dive into the form's save button carries on in
+// one direction: arriving from closer right after that dive reversed the motion on screen (QA shake at 22.4 s)
+const zinFwd=(t,a,d=0.6)=>{const u=dec(t,a,a+d);return [1-0.2*(1-u),0,ez.dec(P(t,a,a+d*0.7))];};
+const WHIP=-1700;                                   // right to left in the Arabic film: in from the left, out to the right
+const whipIn=(t,a)=>[1,WHIP*(1-ez.outC(P(t,a-0.28,a+0.22))),1];
+const whipOut=(t,b)=>[1,-WHIP*ez.inC(P(t,b-0.22,b+0.28)),1];
 const mix=(...xs)=>xs.reduce((a,x)=>[a[0]*x[0],a[1]+x[1],a[2]*x[2]],[1,0,1]);
 
 /* ---------------- type ---------------- */
 const CAPS=[];
 function words(parent,text,cls='w'){return text.split(' ').map((w,i,a)=>el('span',cls,w+(i<a.length-1?' ':''),parent));}
-function cap(at,out,en,ar){                              // a caption: top centre, English blurs in word by word, the Arabic under it
-  const e=el('div','rb-cap',null,TXT), enE=el('div','en',null,e), ws=words(enE,en), arE=el('div','ar',ar,e);
+function cap(at,out,ar,en){                              // a caption: top centre, the Arabic blurs in word by word, the English under it
+  const e=el('div','rb-cap',null,TXT), arE=el('div','ar',null,e), ws=words(arE,ar), enE=el('div','en',en,e);
   CAPS.push([at,out]);
   M.track(t=>{
     if(!show(e,t>=at-0.01&&t<out+0.45))return;
     const x=P(t,out,out+0.45);e.style.opacity=f3(1-ez.inC(x));e.style.filter=x>0?`blur(${f2(7*x)}px)`:'none';
-    ws.forEach((s,i)=>{const p=dec(t,at+i*0.055,at+i*0.055+0.5);st(s,{opacity:f3(p),filter:p<1?`blur(${f2((1-p)*10)}px)`:'none',transform:`translateY(${f1((1-p)*14)}px)`});});
-    const pa=dec(t,at+0.22,at+0.8);st(arE,{opacity:f3(pa),filter:pa<1?`blur(${f2((1-pa)*8)}px)`:'none',transform:`translateY(${f1((1-pa)*10)}px)`});
+    ws.forEach((s,i)=>{const p=dec(t,at+i*0.06,at+i*0.06+0.5);st(s,{opacity:f3(p),filter:p<1?`blur(${f2((1-p)*10)}px)`:'none',transform:`translateY(${f1((1-p)*14)}px)`});});
+    const pe=dec(t,at+0.25,at+0.85);st(enE,{opacity:f3(pe),filter:pe<1?`blur(${f2((1-pe)*8)}px)`:'none',transform:`translateY(${f1((1-pe)*10)}px)`});
   });
 }
 function big(at,out,en,ar,y,cls='rb-big'){            // a big centred line (the hook)
@@ -164,7 +180,7 @@ function big(at,out,en,ar,y,cls='rb-big'){            // a big centred line (the
 const scrim=el('div','rb-scrim',null,TXT);TXT.insertBefore(scrim,TXT.firstChild);
 M.track(t=>{let a=0;for(const [at,out] of CAPS)a=Math.max(a,dec(t,at-0.2,at+0.3)*(1-P(t,out,out+0.45)));
   if(t>=K_GATES&&t<K_RPAGE)a*=0.35;scrim.style.opacity=f3(a);show(scrim,a>0.001);});   // the gates' own stage needs little
-const SAMPLE=el('div','rb-sample','Sample data&nbsp;&nbsp;·&nbsp;&nbsp;<span class="ar">بيانات تجريبية</span>',TXT);
+const SAMPLE=el('div','rb-sample','<span class="ar">بيانات تجريبية</span>&nbsp;&nbsp;·&nbsp;&nbsp;<span class="en">Sample data</span>',TXT);
 M.track(t=>{const a=Math.max(dec(t,K_LOGIN+0.3,K_LOGIN+0.9)*(1-P(t,K_GATES-0.3,K_GATES)),dec(t,K_RPAGE+0.3,K_RPAGE+0.9)*(1-P(t,K_CLEAR-0.3,K_CLEAR)),
     dec(t,K_AR+0.2,K_AR+0.6)*(1-P(t,K_END-0.3,K_END)));
   SAMPLE.style.opacity=f3(a);show(SAMPLE,a>0.001);});
@@ -185,14 +201,17 @@ function makeWord(parent){
 }
 // the lockup: ROBOTAT | <label>, centred on (960, cy); the wordmark WH px tall, the label FS px. NASL's N mark no longer
 // stands beside the wordmark (the client's notes of 2026-12-18)
-function Lockup(parent,cy,label,WH=72,FS=86){
+// rtl: read right to left, ROBOTAT first: the label on the left, the wordmark on the right; the label block (its
+// lines) centred on cy, the divider as tall as the block
+function Lockup(parent,cy,label,WH=72,FS=86,rtl=false){
   const g0=el('div',null,null,parent);st(g0,{position:'absolute',inset:'0'});
-  const word=makeWord(g0), dv=el('div','rb-div',null,g0), erp=el('div','rb-erp',label,g0);erp.style.fontSize=FS+'px';
+  const word=makeWord(g0), dv=el('div','rb-div',null,g0), erp=el('div','rb-erp'+(rtl?' ar':''),label,g0);erp.style.fontSize=FS+'px';
   const WW=WH*631.806/61.946, GAP=44;
-  let EW=null;
+  let EW=null,EH=null;
   return {g0,word,dv,erp,WH,WW,
-    layout(){if(EW===null)EW=erp.offsetWidth||520;const total=WW+GAP+3+GAP+EW, x0=960-total/2;
-      return {wx:x0,wy:cy-WH/2,dx:x0+WW+GAP,ex:x0+WW+GAP+3+GAP,ey:cy-0.56*FS};}};
+    layout(){if(EW===null){EW=erp.offsetWidth||520;EH=erp.offsetHeight||FS;}const total=WW+GAP+3+GAP+EW, x0=960-total/2;
+      if(rtl){const dh=Math.max(EH,92);return {ex:x0,ey:cy-EH/2,dx:x0+EW+GAP,wx:x0+EW+GAP+3+GAP,wy:cy-WH/2,dy:cy-dh/2,dh};}
+      return {wx:x0,wy:cy-WH/2,dx:x0+WW+GAP,ex:x0+WW+GAP+3+GAP,ey:cy-0.56*FS,dy:cy-46,dh:92};}};
 }
 
 /* ================= 0-6.7 s the opening (the first reference clip's): ribbons, ROBOTAT on the impact, "introduces", the title ================= */
@@ -245,14 +264,15 @@ const RI=el('div','rb-ri',null,FLIP);
 const RIG=makeWord(RI), RIW=makeWord(RI);
 RIG.paths.forEach(p=>p.setAttribute('fill','#a970ff'));
 {const H=84, W=H*631.806/61.946;for(const w of [RIG,RIW])st(w.s,{left:f1(960-W/2)+'px',top:f1(520-H/2)+'px',width:f1(W)+'px',height:H+'px'});}
-const RIT=el('div','rb-intro',[...'introduces'].map(c=>`<span>${c}</span>`).join(''),RI);RIT.style.top='590px';
-const RIL=[...RIT.children];
+// "introduces" in Arabic: تقدّم, one word (its letters join, so it is wiped on from the right, not set letter by letter)
+const RIT=el('div','rb-intro ar','<span>تقدّم</span>',RI);RIT.style.top='572px';
+const RIW2=RIT.firstChild;
 const TTL=el('div','rb-title',null,FLIP);
-const FT=el('div','rb-ft','<span class="w">Farmers</span> <span class="rb-g erp">Assistant</span>',TTL);FT.style.top='437px';
+const FT=el('div','rb-ft ar','<span class="w">مساعد</span> <span class="rb-g erp">المزارع</span>',TTL);FT.style.top='396px';
 const FTW=FT.querySelector('.w'), FTE=FT.querySelector('.erp');
-const FTG=el('div','rb-ft rb-glint','Farmers Assistant',TTL);FTG.style.top='397px';      // the light that crosses the title
+const FTG=el('div','rb-ft ar rb-glint','مساعد المزارع',TTL);FTG.style.top='356px';      // the light that crosses the title
 const FLN=el('div','rb-line',null,TTL);
-const FAR=el('div','rb-ftar','مساعد المزارع',TTL);FAR.style.top='604px';
+const FAR=el('div','rb-ftar en','Farmers Assistant',TTL);FAR.style.top='606px';
 const slideIn=(e,u,dx,b)=>st(e,{opacity:f3(u),filter:u<1?`blur(${f2((1-u)*b)}px)`:'none',transform:`translateX(${f1((1-u)*dx)}px)`});
 // the flip: u 0-1 over n20-22, eased; the face (the title on the dark card) turns away until edge-on at u 0.5, then
 // the back (the sign-in page) turns in. The card backs off 10% as it turns. PUSH: the slow push on the title and the
@@ -278,20 +298,22 @@ M.track(t=>{
     st(RI,{transformOrigin:'960px 520px',transform:`translateY(${f1(dy)}px) scale(${f3(s)})`});
     for(const w of [RIW,RIG])st(w.s,{transformOrigin:'50% 50%',transform:fl});
     st(RIG.s,{opacity:f3((0.35+0.65*dec(t,K_LOCK+0.25,K_LOCK+0.4)*(1-0.6*dec(t,K_LOCK+0.55,K_LOCK+1.5)))*(1-0.7*up)),filter:'blur(24px)'});
-    RIL.forEach((e,i)=>{const a=K_INTRO-0.1+i*0.03,v=dec(t,a,a+0.45);st(e,{opacity:f3(v),transform:`translateY(${f1(16*(1-v))}px)`});});
+    {const v=dec(t,K_INTRO-0.1,K_INTRO+0.5);st(RIW2,{opacity:f3(Math.min(1,v*1.6)),clipPath:`inset(-20% 0 -20% ${f1(100*(1-v))}%)`,
+      filter:v<1?`blur(${f2((1-v)*6)}px)`:'none'});}
   }
-  // the title: Farmers Assistant, its line, مساعد المزارع; on n12 a light crosses it
+  // the title: مساعد المزارع (its words come in from the left, the way Arabic runs), its line, "Farmers Assistant";
+  // on n12 a light crosses it, right to left
   if(!show(TTL,t>=K_TITLE-0.2))return;
-  slideIn(FTW,dec(t,K_TITLE-0.15,K_TITLE+0.35),60,10);
-  slideIn(FTE,dec(t,K_TITLE+0.05,K_TITLE+0.55),40,10);
+  slideIn(FTW,dec(t,K_TITLE-0.15,K_TITLE+0.35),-60,10);
+  slideIn(FTE,dec(t,K_TITLE+0.05,K_TITLE+0.55),-40,10);
   const ln=dec(t,K_TITLE+0.15,K_TITLE+0.65);st(FLN,{opacity:f3(ln),transform:`scaleX(${f3(ln)})`});
   const sp=dec(t,K_TITLE+0.3,K_TITLE+0.8);st(FAR,{opacity:f3(sp),filter:sp<1?`blur(${f2((1-sp)*8)}px)`:'none',transform:`translateY(${f1((1-sp)*10)}px)`});
   const gu=P(t,K_GLINT,K_GLINT+1.1);                                           // a 360 px band, its centre 430 -> 1490 px
-  if(show(FTG,gu>0&&gu<1)){const mp=`${f1(lerp(430,1490,ez.ioC(gu))-180)}px 0`;st(FTG,{opacity:f3(Math.sin(Math.PI*gu)),maskPosition:mp,webkitMaskPosition:mp});}
+  if(show(FTG,gu>0&&gu<1)){const mp=`${f1(lerp(1490,430,ez.ioC(gu))-180)}px 0`;st(FTG,{opacity:f3(Math.sin(Math.PI*gu)),maskPosition:mp,webkitMaskPosition:mp});}
 });
 
 /* ================= n16-22 the card: it forms behind the title, then turns over into the sign-in page ================= */
-const WL=Win(['login_filled']);
+const WL=Win(['ar_login_filled']);
 const OV=el('div','rb-ov',null,WL.w);                                          // the card's face, over the page until it turns
 const SHADOW='0 50px 120px rgba(4,0,12,.7),0 10px 30px rgba(4,0,12,.5)';
 M.track(t=>{
@@ -308,20 +330,20 @@ M.track(t=>{
       boxShadow:`0 0 0 ${f2(1+1.5*rim)}px rgba(205,179,238,${f3(0.16+0.6*rim)}),0 0 ${f1(60*rim)}px ${f1(6*rim)}px rgba(169,112,255,${f3(0.45*rim)}),${SHADOW}`});
     show(OV,u<0.5);
   }else{
-    const c=camAt([[K_LOGIN,720,450,1.08,960,590],[B(18.9),1094,520,1.36,1040,600]],t), tr=zout(t,B(19.3),0.72);
+    const c=camAt([[K_LOGIN,720,450,1.08,960,590],[B(18.9),MX(1094),520,1.36,SX(1040),600]],t), tr=zout(t,B(19.3),0.72);
     WL.place(c[0],c[1],c[2]*tr[0],c[3],c[4],tr[2]);
     st(WL.w,{transform:'none',boxShadow:''});show(OV,false);
   }
 });
 
 /* ================= k20-28 the operations overview ================= */
-const WD=Win(['dash']);
-const DK=['k1','k2','k3','k4'].map(n=>WD.part('dash',box('dash',n)));
-const DCOV=WD.part(null,{x:305,y:503,w:600,h:224.5},{cover:true,r:0});   // over the pulse's bars until they grow
+const WD=Win(['ar_dash']);
+const DK=['k1','k2','k3','k4'].map(n=>WD.part('ar_dash',box('ar_dash',n)));
+const DCOV=WD.part(null,{x:MX(905),y:503,w:600,h:224.5},{cover:true,r:0});   // over the pulse's bars until they grow
 M.track(t=>{
   if(!WD.on(t>=B(19.3)&&t<K_PLAN+0.45))return;
-  const c=camAt([[B(19.3),560,235,1.5,960,610],[B(20.6),560,235,1.42,960,600],[B(22.5),844,331,1.2,960,640],[B(24.5),606,617,1.3,960,650],
-    [B(26.25),720,470,1.0,960,640],[B(27.4),1150,250,1.28,960,600]],t);
+  const c=camAt([[B(19.3),MX(560),235,1.5,960,610],[B(20.6),MX(560),235,1.42,960,600],[B(22.5),MX(844),331,1.2,960,640],[B(24.5),MX(606),617,1.3,960,650],
+    [B(26.25),720,470,1.0,960,640],[B(27.4),MX(1150),250,1.28,960,600]],t);
   const tr=mix(zin(t,B(19.45),0.65),zout(t,B(27.7),0.72));
   WD.place(c[0],c[1],c[2]*tr[0],c[3],c[4],tr[2]);
   DK.forEach((p,i)=>{const a=B(21.5+0.25*i);lift(p,dec(t,a,a+0.45)*(1-io(t,B(23.5),B(24.1))));});
@@ -329,28 +351,28 @@ M.track(t=>{
 });
 
 /* ================= k28-34 plan a run: site, plot, task, Save ================= */
-const WF=Win(['new_0','new_1','new_2','new_3']);
+const WF=Win(['ar_new_0','ar_new_1','ar_new_2','ar_new_3']);
 M.track(t=>{
   if(!WF.on(t>=B(27.7)&&t<K_RUN+0.45))return;
-  WF.set(t<B(29)?'new_0':t<B(30)?'new_1':t<B(31)?'new_2':'new_3');
-  const c=camAt([[B(27.7),844,410,1.55,960,620],[B(28.8),844,410,1.5,960,620],[B(31.4),844,450,1.45,960,640],[B(32.5),930,880,1.35,960,640],[B(33.4),1000,950,1.45,960,640]],t);
+  WF.set(t<B(29)?'ar_new_0':t<B(30)?'ar_new_1':t<B(31)?'ar_new_2':'ar_new_3');
+  const c=camAt([[B(27.7),MX(844),390,1.55,960,620],[B(28.8),MX(844),390,1.5,960,620],[B(31.4),MX(844),430,1.45,960,640],[B(32.5),MX(930),860,1.35,960,640],[B(33.4),MX(1000),930,1.45,960,640]],t);
   const tr=mix(zin(t,B(27.9),0.65),zout(t,B(33.6),0.72));
   WF.place(c[0],c[1],c[2]*tr[0],c[3],c[4],tr[2]);
 });
 
 /* ================= k34-44 the run: its KPIs, then the checklist's 13 items turn Pass ================= */
-const WR=Win(['run','check_0']);
-const RK=['k1','k2','k3','k4'].map(n=>WR.part('run',box('run',n)));
+const WR=Win(['ar_run','ar_check_0']);
+const RK=['k1','k2','k3','k4'].map(n=>WR.part('ar_run',box('ar_run',n)));
 const CODES=['PRE_01','PRE_02','PRE_03','PRE_04','PRE_05','PRE_06','PRE_07','POST_01','POST_02','POST_03','POST_04','POST_05','POST_06'];
-const CK=CODES.map(c=>WR.part('check_13',box('check_0',c),{r:10}));
-const CNT=WR.part('check_13',box('check_0','count'),{pad:3,r:2});
+const CK=CODES.map(c=>WR.part('ar_check_13',box('ar_check_0',c),{r:10}));
+const CNT=WR.part('ar_check_13',box('ar_check_0','count'),{pad:3,r:2});
 M.track(t=>{
   if(!WR.on(t>=B(33.6)&&t<K_GATES))return;
-  const chk=t>=K_CHECK;WR.set(chk?'check_0':'run');
+  const chk=t>=K_CHECK;WR.set(chk?'ar_check_0':'ar_run');
   RK.forEach(p=>show(p.e,!chk));CK.forEach(p=>show(p.e,chk));show(CNT.e,chk);
-  const c=camAt([[B(33.6),560,190,1.6,860,600],[B(34.5),560,190,1.55,860,600],[B(35.6),844,389,1.22,960,650],[B(37.3),846,470,1.3,960,640],
-    [B(38.6),844,720,1.32,960,640],[B(43.6),844,1420,1.32,960,640]],t);
-  const tr=zin(t,B(33.8),0.65);
+  const c=camAt([[B(33.6),MX(560),190,1.6,SX(860),600],[B(34.5),MX(560),190,1.55,SX(860),600],[B(35.6),MX(844),389,1.22,960,650],[B(37.3),660,470,1.3,960,640],
+    [B(38.6),MX(844),720,1.32,960,640],[B(43.6),MX(844),1363,1.32,960,640]],t);
+  const tr=zinFwd(t,B(33.8),0.65);
   WR.place(c[0],c[1],c[2]*tr[0],c[3],c[4],tr[2]);
   RK.forEach((p,i)=>{const a=B(35.75+0.25*i);lift(p,dec(t,a,a+0.45)*(1-io(t,B(37.4),B(37.95))));});
   CK.forEach((p,i)=>{const a=B(38.75+0.3*i), v=dec(t,a,a+0.2);p.e.style.opacity=f3(v);lift(p,v*(1-dec(t,a+0.25,a+0.85)),{c:'60,190,130',s:0.012});});
@@ -361,14 +383,16 @@ M.track(t=>{
 const GT=el('div',null,null,SCN);st(GT,{position:'absolute',inset:'0'});
 const gc=el('canvas',null,null,GT);gc.width=1920;gc.height=1080;const G=gc.getContext('2d');
 const GX=[600,880,1160,1440], GTOP=318, GBASE=842, X0=150, X1=1790;
+// the canvas is drawn mirrored (G's transform below), so the robots run right to left and meet Availability first, on
+// the right, as the app's Arabic readiness card reads; the labels sit at the mirrored x
 const GL=[['Availability','التوفر'],['Equipment','المعدات'],['Battery','البطارية'],['Calibration','المعايرة']]
-  .map(([en,ar],i)=>{const e=el('div','rb-gl',`<div class="en">${en}</div><div class="ar">${ar}</div>`,GT);st(e,{left:GX[i]+'px',top:'232px'});return e;});
+  .map(([en,ar],i)=>{const e=el('div','rb-gl',`<div class="ar">${ar}</div><div class="en">${en}</div>`,GT);st(e,{left:(1920-GX[i])+'px',top:'226px'});return e;});
 const TOK=Array.from({length:6},(_,i)=>{const fail=i===5, f0=45+0.5*i, y=505+i*49;
   const xStop=fail?GX[0]-26:X1, a=B(f0), end=B(f0+2.4*(xStop-X0)/(X1-X0));
-  return {i,fail,a,y,xStop,dur:end-a,end,lab:el('div','rb-tok',`Shaddad 0${i+1}`,GT)};});
-const STATS=el('div','rb-stats',`<div class="rb-stat"><div class="n">0</div><div class="l">CHECKED</div><div class="la">فُحصت</div></div>`+
-  `<div class="rb-stat ok"><div class="n">0</div><div class="l">READY</div><div class="la">جاهزة</div></div>`+
-  `<div class="rb-stat warn"><div class="n">0</div><div class="l">NEEDS ATTENTION</div><div class="la">بحاجة إلى انتباه</div></div>`,GT);
+  return {i,fail,a,y,xStop,dur:end-a,end,lab:el('div','rb-tok',`شداد 0${i+1}`,GT)};});
+const STATS=el('div','rb-stats',`<div class="rb-stat"><div class="n">0</div><div class="la">فُحصت</div><div class="l">CHECKED</div></div>`+
+  `<div class="rb-stat ok"><div class="n">0</div><div class="la">جاهزة</div><div class="l">READY</div></div>`+
+  `<div class="rb-stat warn"><div class="n">0</div><div class="la">بحاجة إلى انتباه</div><div class="l">NEEDS ATTENTION</div></div>`,GT);
 const SN=[...STATS.querySelectorAll('.n')];
 function pillar(x,a,col,flash){                         // a gate: a light column from the floor, its glow and its reflection
   const top=GBASE-(GBASE-GTOP)*a;if(a<=0.001)return;
@@ -382,10 +406,10 @@ function pillar(x,a,col,flash){                         // a gate: a light colum
 }
 M.track(t=>{
   if(!show(GT,t>=K_GATES&&t<K_RPAGE+0.5))return;
-  G.setTransform(1,0,0,1,0,0);G.clearRect(0,0,1920,1080);
-  // the camera: a slow push, then a dive onto the ready robots' exit
+  G.setTransform(1,0,0,1,0,0);G.clearRect(0,0,1920,1080);G.setTransform(-1,0,0,1,1920,0);   // mirrored: right to left
+  // the camera: a slow push, then a dive onto the ready robots' exit (on the left)
   const dv=ez.inC(P(t,B(51.6),K_RPAGE+0.45)), s=(1+0.04*P(t,K_GATES,B(51.6)))*(1+1.6*dv);
-  st(GT,{transformOrigin:'0 0',transform:`translate(960px,560px) scale(${f3(s)}) translate(${f1(-lerp(960,1700,dv))}px,${f1(-lerp(560,600,dv))}px)`,
+  st(GT,{transformOrigin:'0 0',transform:`translate(960px,560px) scale(${f3(s)}) translate(${f1(-lerp(960,220,dv))}px,${f1(-lerp(560,600,dv))}px)`,
     opacity:f3(1-ez.inC(P(dv,0.35,1)))});
   // the floor: faint lines into the distance
   G.strokeStyle='rgba(180,140,255,0.07)';G.lineWidth=1;for(let i=-10;i<=10;i++){G.beginPath();G.moveTo(960+i*60,GBASE);G.lineTo(960+i*260,1180);G.stroke();}
@@ -403,7 +427,7 @@ M.track(t=>{
   for(const k of TOK){
     const u=P(t,k.a,k.end), x=lerp(X0,k.xStop,k.fail?ez.dec(u):u), done=t>=k.end;
     if(done){checked++;if(k.fail)warn++;else ready++;}
-    const la=dec(t,k.a-0.35,k.a+0.1);st(k.lab,{opacity:f3(la*(1-dv)),left:'38px',top:f1(k.y-9)+'px',color:k.fail&&done?'#ffc46b':'#e9defa'});
+    const la=dec(t,k.a-0.35,k.a+0.1);st(k.lab,{opacity:f3(la*(1-dv)),left:'auto',right:'38px',top:f1(k.y-13)+'px',color:k.fail&&done?'#ffc46b':'#e9defa'});
     if(t<k.a)continue;
     const col=done?(k.fail?'255,190,100':'126,226,176'):'205,170,255';
     const tr=G.createLinearGradient(Math.max(X0,x-520),0,x,0);tr.addColorStop(0,`rgba(${col},0)`);tr.addColorStop(1,`rgba(${col},0.8)`);
@@ -417,40 +441,40 @@ M.track(t=>{
 });
 
 /* ================= k52-56 the robot: Ready, its four checks ================= */
-const WB=Win(['robot']);
-const RR=['ready','r1','r2','r3','r4'].map(n=>WB.part('robot',box('robot',n),{r:n==='ready'?14:9}));
+const WB=Win(['ar_robot']);
+const RR=['ready','r1','r2','r3','r4'].map(n=>WB.part('ar_robot',box('ar_robot',n),{r:n==='ready'?14:9}));
 M.track(t=>{
   if(!WB.on(t>=B(51.8)&&t<K_ALERT+0.35))return;
-  const c=camAt([[B(51.8),420,382,1.6,960,620],[B(52.6),520,382,1.5,960,640],[B(54.1),844,560,1.32,960,640],[B(56),844,560,1.38,960,640]],t);
+  const c=camAt([[B(51.8),MX(420),382,1.6,960,620],[B(52.6),MX(520),382,1.5,960,640],[B(54.1),MX(844),560,1.32,960,640],[B(56),MX(844),560,1.38,960,640]],t);
   const tr=mix(zin(t,K_RPAGE-0.1,0.7),whipOut(t,K_ALERT));
   WB.place(c[0],c[1],c[2]*tr[0],c[3]+tr[1],c[4],tr[2]);
   RR.forEach((p,i)=>{const a=i===0?B(52.6):B(53.2+0.25*(i-1));lift(p,dec(t,a,a+0.45)*(1-io(t,B(55.2),B(55.8))),{c:'60,190,130',s:i?0.05:0.035});});
 });
 
 /* ================= k56-68 watch and prove: field alerts, baselines, a report's share link ================= */
-const WA=Win(['alerts']);
-const AL=['a1','a2','a3'].map(n=>WA.part('alerts',box('alerts',n)));
+const WA=Win(['ar_alerts']);
+const AL=['a1','a2','a3'].map(n=>WA.part('ar_alerts',box('ar_alerts',n)));
 M.track(t=>{
   if(!WA.on(t>=K_ALERT-0.3&&t<K_BASE+0.3))return;
-  const c=camAt([[K_ALERT,844,420,1.45,960,650],[K_BASE,844,425,1.58,960,650]],t);
+  const c=camAt([[K_ALERT,MX(844),420,1.45,960,650],[K_BASE,MX(844),425,1.58,960,650]],t);
   const tr=mix(whipIn(t,K_ALERT),whipOut(t,K_BASE));
   WA.place(c[0],c[1],c[2],c[3]+tr[1],c[4]);
   AL.forEach((p,i)=>{const a=B(56.75+0.5*i);lift(p,dec(t,a,a+0.45)*(1-io(t,B(59.2),B(59.8))),{c:i===0?'255,165,70':'150,92,240',s:0.02});});
 });
-const WS=Win(['baselines']);
-const BR=WS.part('baselines',box('baselines','row1'),{r:8});
+const WS=Win(['ar_baselines']);
+const BR=WS.part('ar_baselines',box('ar_baselines','row1'),{r:8});
 M.track(t=>{
   if(!WS.on(t>=K_BASE-0.3&&t<K_REP+0.3))return;
-  const c=camAt([[K_BASE,690,363,1.85,960,650],[K_REP,1000,363,1.85,960,650]],t);
+  const c=camAt([[K_BASE,MX(690),363,1.85,960,650],[K_REP,MX(1000),363,1.85,960,650]],t);
   const tr=mix(whipIn(t,K_BASE),whipOut(t,K_REP));
   WS.place(c[0],c[1],c[2],c[3]+tr[1],c[4]);
   lift(BR,dec(t,B(60.9),B(60.9)+0.5)*(1-io(t,B(63.1),B(63.7))),{s:0.015});
 });
-const WP=Win(['report_dialog','report_shared']);
-const DOCS=WP.part('report_dialog',box('report_dialog','docs'),{r:12}), SURL=WP.part('report_shared',box('report_shared','url'),{pad:6,r:12});
+const WP=Win(['ar_report_dialog','ar_report_shared']);
+const DOCS=WP.part('ar_report_dialog',box('ar_report_dialog','docs'),{r:12}), SURL=WP.part('ar_report_shared',box('ar_report_shared','url'),{pad:6,r:12});
 M.track(t=>{
   if(!WP.on(t>=K_REP-0.3&&t<K_CLEAR))return;
-  const sh=t>=B(66.15);WP.set(sh?'report_shared':'report_dialog');show(DOCS.e,!sh);show(SURL.e,sh);
+  const sh=t>=B(66.15);WP.set(sh?'ar_report_shared':'ar_report_dialog');show(DOCS.e,!sh);show(SURL.e,sh);
   const c=camAt([[K_REP,720,430,1.4,960,650],[B(65.9),720,520,1.42,960,640],[B(66.4),720,430,1.5,960,640],[K_CLEAR,720,430,1.58,960,640]],t);
   const tr=whipIn(t,K_REP);
   WP.place(c[0],c[1],c[2],c[3]+tr[1],c[4]);
@@ -461,7 +485,7 @@ M.track(t=>{
 /* ================= k90-96 "One clear view." on the app's light colour, in the music's stop ================= */
 const LIGHT=el('div','rb-light',null,SCN);
 const CLEAR=el('div','rb-clear',null,SCN);CLEAR.style.top='378px';
-const CEN=el('div','en',null,CLEAR), CW=words(CEN,'One clear view.'), CAR=el('div','ar','عرض واحد واضح.',CLEAR);
+const CAR0=el('div','ar',null,CLEAR), CW=words(CAR0,'عرض واحد واضح.'), CAR=el('div','en','One clear view.',CLEAR);
 M.track(t=>{
   const on=t>=K_CLEAR&&t<K_AR;show(LIGHT,on);show(CLEAR,on);if(!on)return;
   CW.forEach((s,i)=>{const a=K_CLEAR+0.06+i*0.16, p=dec(t,a,a+0.45);st(s,{opacity:f3(p),filter:p<1?`blur(${f2((1-p)*14)}px)`:'none',transform:`translateY(${f1((1-p)*18)}px)`});});
@@ -469,30 +493,30 @@ M.track(t=>{
   st(CLEAR,{transform:`scale(${f3(1+0.035*P(t,K_CLEAR,K_AR))})`,transformOrigin:'960px 520px'});
 });
 
-/* ================= k96-103 the music returns: the overview switches to Arabic; then the camera pulls back to all of it ================= */
-const WAR=Win(['dash','dash_ar']);
+/* ================= k96-103 the music returns: the Arabic overview switches to English; then the camera pulls back to all of it ================= */
+const WAR=Win(['ar_dash','dash']);
 M.track(t=>{
   if(!WAR.on(t>=K_AR&&t<K_END))return;
-  const v=dec(t,T(97.7),T(97.7)+0.32);WAR.set(v<0.5?'dash':'dash_ar',v>0&&v<1?(v<0.5?'dash_ar':'dash'):undefined);
-  WAR.imgs.dash_ar.style.opacity=f3(v<0.5?v*2:1);WAR.imgs.dash.style.opacity=f3(v<0.5?1:2-v*2);
-  const c=camAt([[K_AR,600,230,1.38,960,650],[T(97.5),640,230,1.4,960,650],[T(99.6),930,230,1.42,960,650],[K_FIN,960,280,1.32,960,640],
+  const v=dec(t,T(97.7),T(97.7)+0.32);WAR.set(v<0.5?'ar_dash':'dash',v>0&&v<1?(v<0.5?'dash':'ar_dash'):undefined);
+  WAR.imgs.dash.style.opacity=f3(v<0.5?v*2:1);WAR.imgs.ar_dash.style.opacity=f3(v<0.5?1:2-v*2);
+  const c=camAt([[K_AR,MX(600),230,1.38,960,650],[T(97.5),MX(640),230,1.4,960,650],[T(99.6),MX(930),230,1.42,960,650],[K_FIN,MX(960),280,1.32,960,640],
     [T(109.5),720,590,0.62,960,560],[K_END,720,590,0.6,960,560]],t);
   const tr=zin(t,K_AR,0.45);
   WAR.place(c[0],c[1],c[2]*tr[0],c[3],c[4],tr[2]);
 });
 
-/* ================= 45.95 s the end: light rays, ROBOTAT | Farmers Assistant, the app's line, the URL ================= */
+/* ================= the end: light rays, ROBOTAT | مساعد المزارع (Farmers Assistant), the app's line, the URL ================= */
 const END=el('div',null,null,SCN);st(END,{position:'absolute',inset:'0'});
-const LK2=Lockup(END,440,'Farmers <span class="rb-g">Assistant</span>',72,62);
-const TAGL=el('div','rb-big',null,END);TAGL.style.top='586px';
-TAGL.innerHTML='<div class="en" style="font-size:46px;font-weight:600">Make every hectare <span class="rb-g">count.</span></div><div class="ar" style="font-size:34px;margin-top:10px">اجعل كل هكتار <span class="rb-g">ذا قيمة.</span></div>';
+const LK2=Lockup(END,440,'<span class="m">مساعد <span class="rb-g">المزارع</span></span><span class="sub">Farmers Assistant</span>',72,64,true);
+const TAGL=el('div','rb-big rb-tagl',null,END);TAGL.style.top='584px';
+TAGL.innerHTML='<div class="ar">اجعل كل هكتار <span class="rb-g">ذا قيمة.</span></div><div class="en">Make every hectare <span class="rb-g">count.</span></div>';
 const URLE=el('div','rb-url','nasl-tech.com',END);URLE.style.top='842px';
 M.track(t=>{
   if(!show(END,t>=K_END))return;
   const L=LK2.layout();
   st(LK2.word.s,{position:'absolute',left:f1(L.wx)+'px',top:f1(L.wy)+'px',width:f1(LK2.WW)+'px',height:f1(LK2.WH)+'px',overflow:'visible'});
   LK2.word.paths.forEach((p,i)=>{const a=K_END+0.02+i*0.04,u=dec(t,a,a+0.45);p.setAttribute('transform',`translate(${f2(60*(1-u))} 0)`);p.style.opacity=f3(u);});
-  const dv=dec(t,K_END+0.3,K_END+0.75);st(LK2.dv,{left:f1(L.dx)+'px',top:'394px',height:'92px',transform:`scaleY(${f3(dv)})`,opacity:f3(dv)});
+  const dv=dec(t,K_END+0.3,K_END+0.75);st(LK2.dv,{left:f1(L.dx)+'px',top:f1(L.dy)+'px',height:f1(L.dh)+'px',transform:`scaleY(${f3(dv)})`,opacity:f3(dv)});
   slideIn(LK2.erp,dec(t,K_END+0.4,K_END+0.95),24,10);st(LK2.erp,{left:f1(L.ex)+'px',top:f1(L.ey)+'px'});
   const tp=dec(t,K_END+0.75,K_END+1.4);st(TAGL,{opacity:f3(tp),filter:tp<1?`blur(${f2((1-tp)*8)}px)`:'none',transform:`translateY(${f1((1-tp)*12)}px)`});
   const up=dec(t,K_END+1.2,K_END+1.8);st(URLE,{opacity:f3(up)});
@@ -503,12 +527,13 @@ M.track(t=>{
 const CUR=el('div','rb-cur','<svg viewBox="0 0 28 40" width="30" height="43"><path d="M2 2 L2 30 L9.5 24 L14 36 L19 34 L14.5 22 L24 22 Z" fill="#fff" stroke="#1a1426" stroke-width="2.2" stroke-linejoin="round"/></svg>',CURL);
 const RIP=el('div','rb-rip',null,CURL);
 const CT=[   // [window, from, to, path [[t, page x, page y], ...], presses]
-  [WL,B(17.2),B(19.6),[[B(17.2),1320,820],[B(18.7),1094,560]],[B(19)]],
-  [WD,B(26.4),B(27.85),[[B(26.4),1010,680],[B(27.2),1343,186]],[B(27.5)]],
-  [WF,B(28.3),B(33.75),[[B(28.3),1120,640],[B(28.8),905,314],[B(29.45),930,330],[B(29.8),905,392],[B(30.45),930,410],[B(30.8),905,470],[B(31.6),980,560],[B(32.4),1066,1003]],[B(29),B(30),B(31),B(33)]],
-  [WR,B(36.9),B(38.7),[[B(36.9),1120,690],[B(37.75),847,527]],[B(38)]],
-  [WP,B(64.8),B(66.6),[[B(64.8),980,760],[B(65.75),720,617]],[B(66)]],
-  [WAR,K_AR+0.05,T(98.4),[[K_AR+0.05,1030,330],[T(97.15),1198,37]],[T(97.5)]],
+  [WL,B(17.2),B(19.6),[[B(17.2),MX(1320),820],[B(18.7),...mid(box('ar_login_filled','signin'))]],[B(19)]],
+  [WD,B(26.4),B(27.85),[[B(26.4),MX(1010),680],[B(27.2),...mid(box('ar_dash','newrun'))]],[B(27.5)]],
+  [WF,B(28.3),B(33.75),[[B(28.3),MX(1120),620],[B(28.8),MX(905),294],[B(29.45),MX(930),310],[B(29.8),MX(905),372],[B(30.45),MX(930),390],[B(30.8),MX(905),450],
+    [B(31.6),MX(980),540],[B(32.4),...mid(box('ar_new_3','create'))]],[B(29),B(30),B(31),B(33)]],
+  [WR,B(36.9),B(38.7),[[B(36.9),MX(1120),690],[B(37.75),...mid(box('ar_run','checklist'))]],[B(38)]],
+  [WP,B(64.8),B(66.6),[[B(64.8),MX(980),760],[B(65.75),...mid(box('ar_report_dialog','share'))]],[B(66)]],
+  [WAR,K_AR+0.05,T(98.4),[[K_AR+0.05,MX(1030),330],[T(97.15),...mid(box('ar_dash','lang'))]],[T(97.5)]],
 ];
 function along(path,t){
   if(t<=path[0][0])return path[0].slice(1);
@@ -527,16 +552,16 @@ M.track(t=>{
 });
 
 /* ---------------- captions ---------------- */
-cap(B(20.6),B(26.6),'Every site, run and robot. One view.','كل موقع وتشغيل وروبوت… في عرض واحد.');
-cap(B(28.6),B(33.5),'Plan every run.','خطّط كل تشغيل.');
-cap(B(34.5),B(37.6),'Every run, measured.','كل تشغيل… بالأرقام.');
-cap(B(38.4),B(43.5),'13 checks, before and after.','13 بنداً قبل التشغيل وبعده.');
-cap(B(44.6),B(51.3),'Every robot checked before it runs.','كل روبوت يُفحص قبل أن يعمل.');
-cap(B(52.6),B(55.6),'Ready for dispatch.','جاهز للإرسال.');
-cap(TA(74.3),TA(78.2),'Weather alerts for every site.','تنبيهات الطقس لكل موقع.');
-cap(TA(79.5),TA(83.2),'Robot vs traditional, side by side.','الروبوت مقابل الطريقة التقليدية، جنباً إلى جنب.');
-cap(TA(84.5),TA(89.4),'Reports, ready to share.','تقارير جاهزة للمشاركة.');
-cap(T(96.4),T(102.6),'In Arabic and English.','بالعربية والإنجليزية.');
+cap(B(20.6),B(26.6),'كل موقع وعملية وروبوت… في عرض واحد.','Every site, run and robot. One view.');
+cap(B(28.6),B(33.5),'خطّط كل عملية.','Plan every run.');
+cap(B(34.5),B(37.6),'كل عملية… بالأرقام.','Every run, measured.');
+cap(B(38.4),B(43.5),'13 بنداً قبل التشغيل وبعده.','13 checks, before and after.');
+cap(B(44.6),B(51.3),'كل روبوت يُفحص قبل أن يعمل.','Every robot checked before it runs.');
+cap(B(52.6),B(55.6),'جاهز للإرسال.','Ready for dispatch.');
+cap(TA(74.3),TA(78.2),'تنبيهات الطقس لكل موقع.','Weather alerts for every site.');
+cap(TA(79.5),TA(83.2),'الروبوت مقابل الطريقة التقليدية، جنباً إلى جنب.','Robot vs traditional, side by side.');
+cap(TA(84.5),TA(89.4),'تقارير جاهزة للمشاركة.','Reports, ready to share.');
+cap(T(96.4),T(102.6),'بالعربية والإنجليزية.','In Arabic and English.');
 
 /* ---------------- flashes and the final fade ---------------- */
 const FL=el('div','rb-flash',null,TOP), BK=el('div','rb-black',null,TOP);

@@ -20,12 +20,12 @@
 .rb-rip{position:absolute;left:0;top:0;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;
   border:3px solid rgba(124,63,212,.95);box-shadow:0 0 24px rgba(226,86,200,.65);}
 
-/* captions: top centre, English then Arabic; a scrim keeps them legible over a close-up */
+/* captions: top centre, Arabic first and large, the English under it; a scrim keeps them legible over a close-up */
 .rb-scrim{position:absolute;left:0;top:0;width:1920px;height:340px;
   background:linear-gradient(to bottom,rgba(11,5,22,.94) 0,rgba(11,5,22,.8) 150px,rgba(11,5,22,.35) 250px,rgba(11,5,22,0) 340px);}
 .rb-cap{position:absolute;left:0;top:52px;width:1920px;text-align:center;}
-.rb-cap .en{font:600 54px/1.15 'Inter';color:#fff;letter-spacing:-.012em;}
-.rb-cap .ar{font:600 36px/1.5 'PlexAR';color:#d9c6f5;direction:rtl;margin-top:8px;}
+.rb-cap .ar{font:700 60px/1.35 'PlexAR';color:#fff;direction:rtl;}
+.rb-cap .en{font:500 28px/1.3 'Inter';color:#d9c6f5;letter-spacing:.005em;margin-top:4px;}
 .rb-cap .w{display:inline-block;white-space:pre;}
 .rb-big{position:absolute;left:0;width:1920px;text-align:center;}
 .rb-big .en{font:700 76px/1.1 'Inter';color:#fff;letter-spacing:-.02em;}
@@ -33,8 +33,8 @@
 .rb-big .w{display:inline-block;white-space:pre;}
 .rb-g{background:linear-gradient(90deg,#b07cf2,#e256c8);-webkit-background-clip:text;background-clip:text;color:transparent;}
 
-.rb-sample{position:absolute;left:40px;bottom:34px;padding:9px 18px;border-radius:999px;background:rgba(205,179,238,.12);
-  border:1px solid rgba(205,179,238,.22);font:500 19px/1 'Inter';color:#d9c6f5;letter-spacing:.01em;}
+.rb-sample{position:absolute;right:40px;bottom:34px;direction:rtl;padding:9px 18px;border-radius:999px;background:rgba(20,8,40,.78);
+  border:1px solid rgba(205,179,238,.28);font:500 19px/1 'Inter';color:#d9c6f5;letter-spacing:.01em;}
 .rb-sample .ar{font-family:'PlexAR';font-weight:500;}
 
 /* the hook: the field's records, scattered */
@@ -73,28 +73,34 @@
 /* the logo */
 .rb-mark,.rb-word{position:absolute;left:0;top:0;overflow:visible;}
 .rb-erp{position:absolute;left:0;top:0;font:600 86px/1 'Inter';letter-spacing:.06em;white-space:nowrap;color:#fff;}
+/* the Arabic-first lockup's label: مساعد المزارع, "Farmers Assistant" under it, both against the divider */
+.rb-erp.ar{font-family:'PlexAR';font-weight:700;letter-spacing:0;line-height:1.2;direction:rtl;}
+.rb-erp .m,.rb-erp .sub{display:block;}
+.rb-erp .sub{font:500 25px/1.2 'Inter';letter-spacing:.03em;color:#cdb3ee;direction:ltr;text-align:right;margin-top:4px;}
 .rb-div{position:absolute;left:0;top:0;width:3px;background:linear-gradient(#7930d6,#e256c8);border-radius:2px;}
 .rb-sub{position:absolute;left:0;width:1920px;text-align:center;font:500 30px/1.3 'Inter';color:#d9c6f5;letter-spacing:.02em;}
 .rb-sub .ar{font-family:'PlexAR';}
 
 /* the readiness gates */
 .rb-gl{position:absolute;left:0;top:0;text-align:center;white-space:nowrap;transform:translateX(-50%);}
-.rb-gl .en{font:600 26px/1.2 'Inter';color:#fff;}
-.rb-gl .ar{font:600 22px/1.4 'PlexAR';color:#cdb3ee;}
-.rb-tok{position:absolute;left:0;top:0;font:600 17px/1 'Inter';color:#e9defa;white-space:nowrap;letter-spacing:.02em;}
-.rb-stats{position:absolute;left:0;top:884px;width:1920px;display:flex;justify-content:center;gap:130px;}
+.rb-gl .ar{font:700 30px/1.3 'PlexAR';color:#fff;direction:rtl;}
+.rb-gl .en{font:600 17px/1.3 'Inter';color:#cdb3ee;letter-spacing:.04em;}
+.rb-tok{position:absolute;left:0;top:0;font:600 20px/1.3 'PlexAR';color:#e9defa;white-space:nowrap;direction:rtl;}
+.rb-stats{position:absolute;left:0;top:884px;width:1920px;display:flex;justify-content:center;gap:130px;direction:rtl;}
 .rb-stat{text-align:center;}
 .rb-stat .n{font:700 64px/1 'Inter';color:#fff;font-variant-numeric:tabular-nums;}
-.rb-stat .l{font:600 17px/1.2 'Inter';color:#cdb3ee;letter-spacing:.16em;margin-top:10px;}
-.rb-stat .la{font:600 19px/1.3 'PlexAR';color:#cdb3ee;}
+.rb-stat .la{font:700 24px/1.35 'PlexAR';color:#e9defa;margin-top:10px;}
+.rb-stat .l{font:600 13px/1.2 'Inter';color:#b9a3dc;letter-spacing:.16em;margin-top:2px;}
 .rb-stat.ok .n{color:#7ee2b0;} .rb-stat.warn .n{color:#ffc46b;}
 
 /* the end */
 .rb-light{position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 45%,#ffffff 0%,#f7f2fc 55%,#e9dcf9 100%);}
 .rb-clear{position:absolute;left:0;width:1920px;text-align:center;}
-.rb-clear .en{font:800 150px/1 'Inter';color:#2a1053;letter-spacing:-.035em;}
-.rb-clear .ar{font:700 84px/1.4 'PlexAR';color:#5f1cb8;direction:rtl;margin-top:26px;}
+.rb-clear .ar{font:700 150px/1.3 'PlexAR';color:#2a1053;direction:rtl;}
+.rb-clear .en{font:700 56px/1.2 'Inter';color:#5f1cb8;letter-spacing:-.01em;margin-top:18px;}
 .rb-clear .w{display:inline-block;white-space:pre;}
+.rb-big.rb-tagl .ar{font:700 54px/1.45 'PlexAR';color:#fff;margin-top:0;}
+.rb-big.rb-tagl .en{font:500 30px/1.2 'Inter';color:#d9c6f5;letter-spacing:0;margin-top:6px;}
 .rb-url{position:absolute;left:0;width:1920px;text-align:center;font:500 26px/1 'Inter';color:#cdb3ee;letter-spacing:.08em;}
 .rb-flash{position:absolute;inset:0;background:#fff;}
 .rb-black{position:absolute;inset:0;background:#000;}
@@ -106,7 +112,7 @@
 .rb-ov{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(160deg,#170c2c,#0d0619);
   box-shadow:inset 0 0 0 1px rgba(205,179,238,.2);border-radius:18px;}
 .rb-title{position:absolute;inset:0;}
-/* the opening: ROBOTAT introduces / Farmers Assistant / مساعد المزارع */
+/* the opening: ROBOTAT تقدّم / مساعد المزارع / Farmers Assistant (Arabic first; the .ar and .en variants below) */
 .rb-flipc,.rb-ri,.rb-nasl{position:absolute;inset:0;}
 .rb-glint{padding:40px 0;color:#fff;text-shadow:0 0 4px rgba(255,255,255,.8),0 0 18px rgba(190,140,255,.95),0 0 40px rgba(170,110,255,.6);
   -webkit-mask-image:linear-gradient(90deg,transparent 8%,#000 50%,transparent 92%);mask-image:linear-gradient(90deg,transparent 8%,#000 50%,transparent 92%);
@@ -116,3 +122,6 @@
 .rb-ft{position:absolute;left:0;width:1920px;text-align:center;font:700 102px/1 'Inter';color:#fff;letter-spacing:-.01em;white-space:nowrap;}
 .rb-line{position:absolute;left:600px;top:580px;width:720px;height:3px;border-radius:2px;background:linear-gradient(90deg,rgba(121,48,214,0),#8f45e0 20%,#e256c8 80%,rgba(226,86,200,0));}
 .rb-ftar{position:absolute;left:0;width:1920px;text-align:center;font:700 80px/1.4 'PlexAR';color:#fff;direction:rtl;}
+.rb-intro.ar{font:500 62px/1.3 'PlexAR';letter-spacing:0;padding-left:0;direction:rtl;}
+.rb-ft.ar{font:700 128px/1.25 'PlexAR';direction:rtl;letter-spacing:0;}
+.rb-ftar.en{font:500 54px/1.2 'Inter';direction:ltr;color:#e3d4fa;letter-spacing:.01em;}

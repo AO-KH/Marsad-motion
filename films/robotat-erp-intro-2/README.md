@@ -33,6 +33,28 @@ The client's second brief (2026-12-18), after the first version (`films/robotat-
   effects are levelled as one stem (`sfx_level`), so it went from -23 to -30 LUFS with them: the mouse clicks stay
   exactly where they were. The loudest whooshes (into "One clear view.", into the readiness gates, the card's
   flip) now sit 10-15 dB under the music instead of 1-6 dB.
+- **Then: "make Arabic the base" (2026-12-19).** The film is Arabic first, like the app intro:
+  - every caption is Arabic and large, with the English smaller under it, in the app's own words (عملية for a run);
+  - the opening reads ROBOTAT **تقدّم** ("introduces", one word wiped on from the right, since its letters join), then
+    the title **مساعد المزارع** with **Farmers Assistant** under it; the light crosses the title right to left;
+  - the app is shown in Arabic: 14 new captures (`ar_*` in `films/robotat-erp-intro/pages`) with Arabic sample data
+    (`films/robotat-erp-intro/app/mock_ar.js`: the same records with Arabic names, the 13 checklist items translated,
+    the task and plot words the app's own Arabic labels; codes such as WC6Q, PLOT_001 and SHADDAD-01 stay as they are);
+  - the Arabic pages are the English ones mirrored (same height, x → 1440 − x), so every camera move and cursor path
+    takes the mirrored x (`MX()`, and `SX()` for a frame that sat off-centre); the camera reads each screen right to
+    left, the whips run the other way, and the readiness gates run right to left (Availability first, on the right, as
+    in the app's Arabic readiness card);
+  - "One clear view." is **عرض واحد واضح.** with the English under it; the language scene now switches the overview
+    from Arabic to English;
+  - the end card reads ROBOTAT | **مساعد المزارع** (Farmers Assistant under it), then **اجعل كل هكتار ذا قيمة.** with
+    "Make every hectare count." under it; the "Sample data" label reads بيانات تجريبية first and sits bottom right, on
+    a dark pill so it reads over the app's white pages too.
+  - One fix in the captures: in the Arabic page the share link's field is right to left, which moves the link's leading
+    "/" to its far end (`api/v1/…/k7Q2mXa9Rt/`). The capture sets that field left to right, still aligned right. For the
+    client: set `dir="ltr"` on the link and token fields.
+  - One fix in the motion: the run page now arrives from behind (it grows into place, `zinFwd`) after the dive into the
+    form's save button. Arriving from closer, as the other scenes do, reversed the motion on screen right after the
+    dive, and QA flagged it as a shake at 22.4 s.
 - **The music is not licensed.** It is the second reference clip's soundtrack (a third party's launch video), so this
   version is a **review copy**: it is not in `Videos/`, and its audio file is not in git. Rebuild it from the clip:
   `ffmpeg -i <clip 2>.mp4 -vn -af "atrim=0:45.0,afade=t=out:st=44.55:d=0.45" -ar 48000 -c:a pcm_s16le
@@ -45,17 +67,17 @@ The client's second brief (2026-12-18), after the first version (`films/robotat-
 | 0–1.4 s | before n0 | The ribbons draw on, a flare. |
 | 1.4 s | n0 | NASL's N mark blooms on the impact, alone. |
 | 2.9 s | n4 | It turns edge-on into ROBOTAT. |
-| 3.7 s | n6 | "introduces" comes in under it. |
-| 4.4 s | n8 | The pair rises to a kicker; the title: Farmers Assistant, a line, مساعد المزارع. |
+| 3.7 s | n6 | تقدّم ("introduces") comes in under it. |
+| 4.4 s | n8 | The pair rises to a kicker; the title: مساعد المزارع, a line, Farmers Assistant. |
 | 5.9 s | n12 | A light crosses the title. |
 | 7.4 s | n16 | A dark card forms behind the title; a light runs round its rim. |
 | 8.9–9.7 s | n20–22 | The card flips over: its back is the sign-in page, which grows to fill the frame. |
-| 9.7–44.2 s | n22–114 | Sign in, the overview, a run planned, its KPIs and checklist, the readiness gates (Shaddad 01–06), Shaddad 01 ready, field alerts, baselines, a report's share link; each scene about a fifth longer than in the 50 s cut. |
-| 44.2–46.4 s | n114–120 | "One clear view." in the music's stop. |
-| 46.4–49 s | n120–127 | The overview switches to Arabic. |
-| 49–52 s | n127– | The camera pulls back to the whole Arabic overview. |
-| 51.95–56 s | the last hit | Light rays, ROBOTAT \| Farmers Assistant, "Make every hectare count.", nasl-tech.com. The track is silent from 53.9 s; the card holds 2 s past the music so nasl-tech.com reads for 1.5 s before the fade to black. |
+| 9.7–44.2 s | n22–114 | In the Arabic app: sign in, the overview, a run planned, its KPIs and checklist, the readiness gates (شداد 01–06), شداد 01 ready, field alerts, baselines, a report's share link; each scene about a fifth longer than in the 50 s cut. |
+| 44.2–46.4 s | n114–120 | عرض واحد واضح. ("One clear view.") in the music's stop. |
+| 46.4–49 s | n120–127 | The overview switches from Arabic to English. |
+| 49–52 s | n127– | The camera pulls back to the whole overview. |
+| 51.95–56 s | the last hit | Light rays, ROBOTAT \| مساعد المزارع (Farmers Assistant), اجعل كل هكتار ذا قيمة. ("Make every hectare count."), nasl-tech.com. The track is silent from 53.9 s; the card holds 2 s past the music so nasl-tech.com reads for 1.5 s before the fade to black. |
 
 Build: `./build_demo.sh robotat-erp-intro-2`, then `python3 tools/fast_ranges.py robotat-erp-intro-2 --run`.
 `pages.js` is a copy of the first version's (its screens' sizes and boxes, the logo's paths): copy it again after
-re-shooting the screens.
+re-shooting the screens (`node films/robotat-erp-intro/app/shoot.js ar_login_filled ar_dash …` for the Arabic ones).
