@@ -4,9 +4,9 @@
   "formats": ["16x9"],
   "music": {"file": "fit/robotat-reference2.wav", "bpm": 160.0, "downbeat": 1.411, "start": 0.0, "edit": [[-3.76266, 12], [8, 12], [8, 12], [12, 48], [32, 48], [48, 200]], "fade_out": 0.3, "true_peak": -2},
   "sfx": [
-    {"type": "air", "beat": 4, "gain": -15, "dur": 0.6, "seed": 61},
-    {"type": "air", "beat": 16, "gain": -18, "dur": 0.7, "width": 0.6, "seed": 60},
-    {"type": "air", "beat": 21, "gain": -12, "dur": 0.9, "width": 0.7, "seed": 62},
+    {"type": "air", "beat": 4, "gain": -24, "dur": 0.6, "seed": 61},
+    {"type": "air", "beat": 16, "gain": -27, "dur": 0.7, "width": 0.6, "seed": 60},
+    {"type": "air", "beat": 21, "gain": -21, "dur": 0.9, "width": 0.7, "seed": 62},
     {"file": "fit/sfx/mouse-click.mp3", "beat": 28.0, "gain": -7},
     {"file": "fit/sfx/mouse-click.mp3", "beat": 43.125, "gain": -7},
     {"file": "fit/sfx/mouse-click.mp3", "beat": 46.0, "gain": -7},
@@ -14,13 +14,13 @@
     {"file": "fit/sfx/mouse-click.mp3", "beat": 50.0, "gain": -7},
     {"file": "fit/sfx/mouse-click.mp3", "beat": 54.0, "gain": -7},
     {"file": "fit/sfx/mouse-click.mp3", "beat": 64.0, "gain": -7},
-    {"type": "swoosh", "beat": 74.0, "gain": -9, "dur": 1.1, "rise": 0.7, "f1": 4200, "body": 0.6, "pan0": 0, "pan1": 0, "width": 0.6, "seed": 63},
-    {"type": "swoosh", "beat": 95.0, "gain": -14, "dur": 0.6, "seed": 65, "pan0": 0.5, "pan1": -0.5},
-    {"type": "swoosh", "beat": 101.0, "gain": -14, "dur": 0.6, "seed": 66, "pan0": -0.5, "pan1": 0.5},
-    {"type": "swoosh", "beat": 107.0, "gain": -14, "dur": 0.6, "seed": 67, "pan0": 0.5, "pan1": -0.5},
+    {"type": "swoosh", "beat": 74.0, "gain": -18, "dur": 1.1, "rise": 0.7, "f1": 4200, "body": 0.6, "pan0": 0, "pan1": 0, "width": 0.6, "seed": 63},
+    {"type": "swoosh", "beat": 95.0, "gain": -23, "dur": 0.6, "seed": 65, "pan0": 0.5, "pan1": -0.5},
+    {"type": "swoosh", "beat": 101.0, "gain": -23, "dur": 0.6, "seed": 66, "pan0": -0.5, "pan1": 0.5},
+    {"type": "swoosh", "beat": 107.0, "gain": -23, "dur": 0.6, "seed": 67, "pan0": 0.5, "pan1": -0.5},
     {"file": "fit/sfx/mouse-click.mp3", "beat": 110.5, "gain": -7},
-    {"type": "swoosh", "beat": 114.0, "gain": -11, "dur": 1.1, "rise": 0.7, "f1": 4200, "body": 0.5, "pan0": 0, "pan1": 0, "width": 0.6, "seed": 64},
+    {"type": "swoosh", "beat": 114.0, "gain": -20, "dur": 1.1, "rise": 0.7, "f1": 4200, "body": 0.5, "pan0": 0, "pan1": 0, "width": 0.6, "seed": 64},
     {"file": "fit/sfx/mouse-click.mp3", "beat": 121.5, "gain": -7}
   ],
-  "sfx_level": -23
+  "sfx_level": -30
 }

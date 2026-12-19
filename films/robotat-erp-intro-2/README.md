@@ -29,6 +29,10 @@ The client's second brief (2026-12-18), after the first version (`films/robotat-
   from 16, 32 and 48 are near twins, so the repeat runs on). Each app scene gets about a fifth more time: `MAPN` in
   `film.js` places the first version's scenes on this film's beats, and `TA()` moves this version's own timings (its
   captions) with them. The opening and the music's stop, return and last hit keep their places in the track.
+- **Then: "lower the whoosh" (2026-12-19).** Every air and swoosh effect is 9 dB quieter (about half as loud). The
+  effects are levelled as one stem (`sfx_level`), so it went from -23 to -30 LUFS with them: the mouse clicks stay
+  exactly where they were. The loudest whooshes (into "One clear view.", into the readiness gates, the card's
+  flip) now sit 10-15 dB under the music instead of 1-6 dB.
 - **The music is not licensed.** It is the second reference clip's soundtrack (a third party's launch video), so this
   version is a **review copy**: it is not in `Videos/`, and its audio file is not in git. Rebuild it from the clip:
   `ffmpeg -i <clip 2>.mp4 -vn -af "atrim=0:45.0,afade=t=out:st=44.55:d=0.45" -ar 48000 -c:a pcm_s16le
