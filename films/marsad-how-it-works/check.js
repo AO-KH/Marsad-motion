@@ -228,6 +228,65 @@ check('c5end', 'the last frame', async page => {                   // Review Foc
   ok(book.filter(v => v >= 0.95).length / 30 >= 2.5);              // quality-bar: the end holds 2.5 s or more
 });
 
+/* ---------------- the step strip and the thread (Task 7) ---------------- */
+const PILLS = [['1', 'Connect', 'الربط'], ['2', 'Watch', 'المراقبة'], ['3', 'Recommend', 'التوصية'], ['4', 'Approve', 'الموافقة'], ['5', 'Seal', 'الختم']];
+const pills = () => [...document.querySelectorAll('#hw-strip .hw-pill')].map(p => ({
+  on: p.classList.contains('on'), past: p.classList.contains('past'), r: p.getBoundingClientRect().toJSON(),
+  t: [p.querySelector('.n').textContent, p.querySelector('.en').textContent, p.querySelector('.ar').textContent],
+  px: [parseFloat(getComputedStyle(p.querySelector('.en')).fontSize), parseFloat(getComputedStyle(p.querySelector('.ar')).fontSize)] }));
+check('strip', 'words and sizes', async page => {
+  const p = await at(page, B(36), pills); eq(p.map(x => x.t), PILLS); ok(p.every(x => x.px[1] >= x.px[0]));
+});
+check('strip', 'when it shows', async page => {
+  const v = (t) => at(page, t, () => __vis(document.querySelector('#hw-strip')));
+  ok(await v(B(27.9)) < 0.02); ok(await v(B(36)) >= 0.95); ok(await v(B(98) + 0.05) < 0.02);
+});
+check('strip', 'the turn: lit one per 8th, then into the foot', async page => {
+  for (let i = 0; i < 5; i++) { ok(!(await at(page, B(28 + 0.5 * i) - 0.05, pills))[i].on); ok((await at(page, B(28 + 0.5 * i) + 0.05, pills))[i].on); }
+  const s = await at(page, B(32) + 0.05, () => document.querySelector('#hw-strip').getBoundingClientRect().toJSON());
+  ok(s.bottom <= 1026 + 1 && s.bottom >= 960 && Math.abs((s.left + s.right) / 2 - 960) <= 4 && s.left >= 54 && s.right <= 1866);
+  const u = await at(page, B(30.2), () => document.querySelector('#hw-strip').getBoundingClientRect().toJSON());
+  ok(u.left >= 54 && u.right <= 1866 && u.top >= 780, 'turn state off the safe area or over the hero');
+});
+check('strip', 'the current step per chapter', async page => {
+  const ch = (await page.evaluate(() => window.TIMING.ch));
+  for (const c of ch) { const p = await at(page, B((c.k0 + c.k1) / 2), pills);
+    p.forEach((x, i) => { eq(x.on, i === c.n - 1); eq(x.past, i < c.n - 1); }); }
+  ok((await at(page, B(96.5), pills)).every(x => x.on));
+});
+check('strip', 'the light runs only in each chapter\'s last beat', async page => {
+  for (const k of [44, 56, 70, 84]) { const lt = (t) => at(page, t, () => __vis(document.querySelector('#hw-strip .lt')));
+    ok(await lt(B(k - 0.5)) >= 0.5); ok(await lt(B(k - 3)) < 0.05); }
+});
+check('thread', 'on its targets, one way', async page => {      // Review Focus 4
+  const ch = await page.evaluate(() => window.TIMING.ch);
+  const headAnd = ([sel, i]) => { const hd = document.querySelector('#hw-thread-head'), h = hd.getBoundingClientRect();
+    const t = sel ? document.querySelectorAll(sel)[i].getBoundingClientRect().toJSON() : null;
+    return { x: (h.left + h.right) / 2, y: (h.top + h.bottom) / 2, v: __vis(hd), t }; };
+  const inside = (p, m) => p.x >= p.t.left - m && p.x <= p.t.right + m && p.y >= p.t.top - m && p.y <= p.t.bottom + m;
+  for (const c of ch) {
+    ok(inside(await at(page, B(c.arrive), headAnd, [`[data-thread-in="${c.n}"]`, 0]), 24), `head off target ${c.n}`);
+    ok(inside(await at(page, B(c.out + 1), headAnd, ['#hw-strip .hw-pill', c.n - 1]), 12), `head off pill ${c.n}`);
+    const up = (await sweep(page, B(c.k0) + 0.02, B(c.arrive), 1 / 30, headAnd, [null])).filter(h => h.v > 0.5);
+    const down = (await sweep(page, B(c.out), B(c.out + 1), 1 / 30, headAnd, [null])).filter(h => h.v > 0.5);
+    ok(up.every((h, i) => i === 0 || h.y <= up[i - 1].y + 0.5), `rise ${c.n} not one way`);
+    ok(down.every((h, i) => i === 0 || h.y >= down[i - 1].y - 0.5), `descent ${c.n} not one way`);
+    ok((await at(page, B(c.arrive + 2), headAnd, [null])).v < 0.05, `thread lingers ${c.n}`);
+  }
+});
+check('layout', 'lines clear of the label and the strip, inside the safe area', async page => {   // Review Focus 1
+  const bad = await sweep(page, 0, 60.5, 0.1, () => {
+    const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const shown = s => [...document.querySelectorAll(s)].filter(e => __vis(e) > 0.05).map(e => e.getBoundingClientRect());
+    const tr = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };  // the text, not its block
+    const lines = [...document.querySelectorAll('.jt .en .w, .jt .ar, .jh .big.m, .jh .sm, .jh .ar')]
+      .filter(e => __vis(e) > 0.05).map(tr);
+    const others = [...shown('.rx-label'), ...shown('#hw-strip')];
+    return lines.filter(l => l.left < 54 || l.right > 1866 || others.some(o => hit(l, o))).length;
+  });
+  ok(bad.every(n => n === 0));
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const args = process.argv.slice(2);

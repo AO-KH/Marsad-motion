@@ -512,4 +512,83 @@ M.track(t=>{                              // on the hit a wide capsule blooms ro
 });
 M.punch(K_END,{amp:0.015});
 
+/* ================= k28-98 the step strip and the thread: what joins the chapters ================= */
+// The strip: the five steps as small pills (number, English, Arabic) joined by a thin line, read left to right; no heading,
+// the pills' own words only (spec 5.5). They light one per 8th under the hero (k28-30) and glide to the foot (k30.5-32),
+// the four ahead dimming as they go; through the chapters the current step is filled, the past ones keep a lit edge, the
+// rest are grey. In each chapter's last beat a light runs along the line to the next pill, which lights on the cut. All
+// five light on k96; the strip leaves k97-98. It sits in the camera like everything else: at the foot its bottom is at
+// y 1021, which the camera's slow 1.2 % push carries to the frame's 1022.6 at k32 and 1025.8 at k96, inside the 54 px margin.
+const STEPS=[['1','Connect','الربط'],['2','Watch','المراقبة'],['3','Recommend','التوصية'],['4','Approve','الموافقة'],['5','Seal','الختم']];
+const STRIP=M.el('div',null,STEPS.map(([n,en,ar],i)=>(i?'<i class="sg"></i>':'')+
+  `<span class="hw-pill"><b class="f"></b><span class="n">${n}</span><span class="en">${en}</span><span class="ar">${ar}</span></span>`).join('')+'<i class="lt"></i>',STR);
+STRIP.id='hw-strip';
+const PILL=[...STRIP.querySelectorAll('.hw-pill')], PFILL=PILL.map(p=>p.querySelector('.f')), SLT=STRIP.querySelector('.lt');
+const TU=TM.turn, BR=TM.breath, PH=25;                       // PH: half a pill's height
+const UNDER={y:840,s:1.25}, FOOT={y:1021-PH,s:1};            // the strip's centre y and scale: under the hero, at the foot
+const chapterAt=t=>TM.ch.find(c=>t>=T(c.k0)&&t<T(c.k1));
+let SW=0, PX=null;                                           // the strip's width and each pill's [left, right] in it, measured once shown
+M.track(t=>{
+  const g=ez.sin(P(t,T(TU.shrink[0]),T(TU.shrink[1])));      // the glide to the foot (ez.sin: a gentle peak speed, quality-bar)
+  // each pill: on / past (the classes), and how lit it shows (the fill's opacity; the text whitens with it), set at every t
+  const c=chapterAt(t), lit=k=>dec(t,T(k),T(k)+0.3);
+  PILL.forEach((p,i)=>{
+    let on,past=false,f;
+    if(t<T(TM.ch[0].k0)){const ahead=i>0?1-g:1;                 // the turn: lit one per 8th; the four ahead dim as the strip glides down
+      on=t>=T(TU.pills[i])&&ahead>=0.5;f=lit(TU.pills[i])*ahead;}
+    else if(c){const n=c.n-1;on=i===n;past=i<n;              // a chapter: its step lights on the cut, the one before keeps its edge
+      f=i===n?(n===0?1:lit(c.k0)):i===n-1?1-lit(c.k0):0;}
+    else{on=true;f=i===4?1:lit(BR.pillsLit);}                // the breath: all five lit
+    p.classList.toggle('on',on);p.classList.toggle('past',past);
+    PFILL[i].style.opacity=f3(f);p.style.color=`rgba(244,241,250,${f3(lerp(past?0.82:0.42,1,f))})`;
+  });
+  if(!show(STRIP,inShot(t,T(TU.pills[0]),T(BR.stripOut[1]))))return;
+  if(!SW){SW=STRIP.offsetWidth;PX=PILL.map(p=>[p.offsetLeft,p.offsetLeft+p.offsetWidth]);}
+  const y=lerp(UNDER.y,FOOT.y,g), s=lerp(UNDER.s,FOOT.s,g);
+  const pin=dec(t,T(TU.pills[0]),T(TU.pills[0])+0.4), out=io(t,T(BR.stripOut[0]),T(BR.stripOut[1]));
+  st(STRIP,{opacity:f3(pin*(1-out)),filter:out>0?`blur(${f2(6*out)}px)`:'none',
+    transform:`translate(${f1(960-SW/2)}px,${f1(y-PH+16*(1-pin))}px) scale(${f3(s)})`});
+  // the light: from pill n's right edge to pill n+1's left edge in chapter n's last beat (n = 1-4), arriving on the cut
+  const lc=TM.ch.find(h=>h.n<5&&t>=T(h.k1-1)&&t<T(h.k1));
+  if(lc){const u=P(t,T(lc.k1-1),T(lc.k1));
+    st(SLT,{display:'block',opacity:f3(Math.sin(Math.PI*u)),transform:`translate(${f1(lerp(PX[lc.n-1][1],PX[lc.n][0],ez.ioC(u)))}px,${PH}px)`});}
+  else SLT.style.display='none';
+});
+
+// The thread: a glowing line in the gradient words' colours with a bright head. In each chapter's first beat it rises
+// from the lit pill into the part the chapter lifts, and its tail catches up within the next beat; in its last beats it
+// runs down from the chapter's result into the pill, and in chapters 1-4 the strip's light carries it on to the next pill.
+// It moves one way: up, down, along.
+// Each frame it reads where the pill and the part are, relative to its own layer, so the camera's drift and punches cancel
+// (this track is registered after every shot's track, so the parts are already placed for this frame).
+const TSV=svgLayer(THR);TSV.classList.add('hw-thread');
+TSV.innerHTML=`<defs><linearGradient id="hw-tg" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#DE0DFF"/>`+
+  `<stop offset="0.55" stop-color="#F29BFF"/><stop offset="1" stop-color="#FFD9FA"/></linearGradient><radialGradient id="hw-th">`+
+  `<stop offset="0" stop-color="#FFF6FD"/><stop offset="0.35" stop-color="#FFD9FA" stop-opacity="0.8"/><stop offset="1" stop-color="#DE0DFF" stop-opacity="0"/>`+
+  `</radialGradient>${GLOW}</defs><path id="hw-thread" stroke="url(#hw-tg)" filter="url(#jglw)"/>`+
+  `<g id="hw-thread-head"><circle r="16" fill="url(#hw-th)"/><circle r="4.5" fill="#FFFFFF" filter="url(#jglw)"/></g>`;
+const THD=TSV.querySelector('#hw-thread'), THH=TSV.querySelector('#hw-thread-head'), TGR=TSV.querySelector('#hw-tg');
+M.track(t=>{
+  const c=chapterAt(t), ph=!c?null:t<T(c.arrive+1)?'up':t>=T(c.out)&&t<T(c.out+1.75)?'down':null;
+  if(!show(TSV,!!ph))return;
+  const L=THR.getBoundingClientRect(), K=1920/L.width;
+  const where=(e,top)=>{const r=e.getBoundingClientRect();return {x:((r.left+r.right)/2-L.left)*K,y:((top?r.top:(r.top+r.bottom)/2)-L.top)*K};};
+  const pill=where(PILL[c.n-1],true);
+  let A,Z,p,q,o;                                              // from A to Z; head and tail as fractions of the path; the head's opacity
+  const sn=(a,b)=>ez.sin(P(t,a,b));                           // the descent and the tails: ez.sin, a gentle peak speed (quality-bar)
+  // the rise eases in and arrives at 0.6x its average speed (2.4s^2 - 1.4s^3): the parts of chapters 1-3 are still settling
+  // downward at `arrive` (2-5 px a frame), and a head that came to rest on them would sink with them; this one keeps rising
+  const rise=s=>s*s*(2.4-1.4*s);
+  if(ph==='up'){A=pill;Z=where(document.querySelector(`[data-thread-in="${c.n}"]`));
+    p=rise(P(t,T(c.k0),T(c.arrive)));q=sn(T(c.arrive),T(c.arrive+1));o=dec(t,T(c.k0),T(c.k0)+0.15)*(1-io(t,T(c.arrive)+0.1,T(c.arrive+1)));}
+  else{A=where(document.querySelector(`[data-thread-out="${c.n}"]`));Z=pill;
+    p=sn(T(c.out),T(c.out+1));q=sn(T(c.out+1),T(c.out+1.75));o=dec(t,T(c.out),T(c.out)+0.15)*(1-io(t,T(c.out+1),T(c.out+1.6)));}
+  const my=(A.y+Z.y)/2;                                       // leaves A and meets Z vertically: y and x both run one way along it
+  THD.setAttribute('d',`M${f1(A.x)} ${f1(A.y)} C${f1(A.x)} ${f1(my)} ${f1(Z.x)} ${f1(my)} ${f1(Z.x)} ${f1(Z.y)}`);
+  const len=THD.getTotalLength(), hd=THD.getPointAtLength(p*len), tl=THD.getPointAtLength(q*len);
+  st(THD,{strokeDasharray:`${f1((p-q)*len)} ${f1(2*len+10)}`,strokeDashoffset:f1(-q*len),opacity:f3(Math.min(1,o*4))});
+  [['x1',tl.x],['y1',tl.y],['x2',hd.x],['y2',hd.y]].forEach(([a,v])=>TGR.setAttribute(a,f1(v)));
+  THH.setAttribute('transform',`translate(${f1(hd.x)} ${f1(hd.y)})`);THH.style.opacity=f3(o);
+});
+
 M.start();
