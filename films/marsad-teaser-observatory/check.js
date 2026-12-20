@@ -138,6 +138,32 @@ check('blink', 'the odd light blinks off the beat, then holds steady', async pag
 });
 lineChecks('l1');
 
+/* ---------------- the ring, the constellation, line 2 (Task 3) ---------------- */
+check('ring', 'glides in and comes to rest around the odd light', async page => {   // Review Focus 3
+  const T = SPEC.timing.ring;
+  const s = await sweep(page, B(T.in) - 0.5, B(SPEC.timing.mark.hit), 1 / 30, () => { const S = window.SKY, t = window.__t, r = S.ringAt(t), o = S.lightAt(S.ODD, t);
+    return [t, r.a, Math.hypot(r.x - o.x, r.y - o.y), r.r, r.x, r.y]; });
+  ok(s.filter(([t]) => t < B(T.in)).every(([, a]) => a < 0.01), 'visible before its beat');
+  const glide = s.filter(([t]) => t >= B(T.in) && t <= B(T.rest));
+  glide.slice(1).forEach((x, i) => { ok(x[2] <= glide[i][2] + 1e-6, 'distance one way'); ok(x[3] <= glide[i][3] + 1e-6, 'radius one way'); });
+  const [p, q] = glide.slice(-2);
+  ok(q[2] < 1, 'not on the light'); ok(Math.hypot(q[4] - p[4], q[5] - p[5]) <= 1, 'still moving when it arrives');
+  const rest = s.filter(([t]) => t >= B(T.rest) && t < B(SPEC.timing.mark.hit));
+  ok(rest.every(x => x[3] === rest[0][3] && x[4] === rest[0][4] && x[5] === rest[0][5]), 'creeps after rest');
+});
+check('constellation', 'five lines from the odd light, one after another, clear of the text', async (page, fmt) => {   // Review Focus 4
+  const T = SPEC.timing.con, t0 = B(T.at) - 0.5, [y0, y1] = LAYOUT[fmt].conBand;
+  const s = await sweep(page, t0, B(SPEC.timing.mark.hit), 1 / 30, () => { const S = window.SKY, t = window.__t;
+    return S.linesAt(t).map(({ i, j, p }) => [i === S.ODD && S.CON.includes(j), p, S.lightAt(j, t).y]); });
+  ok(s.every(f => f.length === 5 && f.every(([own]) => own)), 'five lines from the odd light to the constellation');
+  const first = [0, 1, 2, 3, 4].map(n => s.findIndex(f => f[n][1] > 0));
+  first.slice(1).forEach((x, i) => ok(x > first[i], 'drawn one after another'));
+  first.forEach((x, n) => ok(Math.abs(t0 + x / 30 - B(T.at + T.step * n)) <= 1 / 30 + 1e-6, 'line ' + n + ' starts late or early'));
+  ok(s[Math.ceil((B(T.at + T.step * 4 + T.each) - t0) * 30)].every(([, p]) => p === 1), 'not all drawn');
+  ok(s.flat().every(([, , y]) => y >= y0 && y <= y1), 'a constellation light leaves its band');
+});
+lineChecks('l2');
+
 /* ---------------- runner ---------------- */
 (async () => {
   const args = process.argv.slice(2);

@@ -118,13 +118,23 @@ const SKY=(()=>{
   const env=d=>d<-0.08||d>0.35?0:d<0?ez.sin((d+0.08)/0.08):1-ez.dec(d/0.35);
   const blink=t=>Math.max(0,...PEAKS.map(p=>env(t-p)));
   const base=z=>0.16+0.62*(z-0.3)/0.7;
+  // the constellation: line n draws from the odd light to CON[n] over its own beats; lineA is the lines' fade
+  const lineP=(n,t)=>{const k=TM.con.at+TM.con.step*n;return ez.ioC(P(t,B(k),B(k+TM.con.each)));};
+  const lineA=t=>1;
   function lightAt(i,t){
-    const L=LIGHTS[i], x=L.x+L.vx*(t-L.t0), y=L.y+L.vy*(t-L.t0);
-    const b=i===ODD?Math.max(0.55+0.45*blink(t),lerp(0.55,1,ez.dec(P(t,B(TM.blink.steady[0]),B(TM.blink.steady[1])))))
+    const L=LIGHTS[i], x=L.x+L.vx*(t-L.t0), y=L.y+L.vy*(t-L.t0), n=i-ODD-1;
+    let b=i===ODD?Math.max(0.55+0.45*blink(t),lerp(0.55,1,ez.dec(P(t,B(TM.blink.steady[0]),B(TM.blink.steady[1])))))
       :base(L.z)*(0.85+0.15*Math.sin(TAU*t/L.pd+L.ph));          // a slow twinkle, 3-7 s, never on the beat
+    if(n>=0)b+=0.3*P(lineP(n,t),0.8,1)*lineA(t);                   // a constellation light brightens as its line arrives
     return {x,y,b:Math.min(1,b*ramp(t))};
   }
-  return {LIGHTS,ODD,CON,lightAt};
+  // the ring glides in with the second swell, its radius easing from 1.5x to 1x, and comes to rest on the odd light
+  function ringAt(t){
+    const [mx,my]=LAY.MK, [dx,dy]=LAY.ringStart, p=P(t,B(TM.ring.in),B(TM.ring.rest)), e=ez.sin(p);
+    return {x:lerp(mx+dx,mx,e),y:lerp(my+dy,my,e),r:lerp(1.5*LAY.ringR,LAY.ringR,ez.dec(p)),a:dec(t,B(TM.ring.in),B(TM.ring.in+1))};
+  }
+  const linesAt=t=>CON.map((j,n)=>({i:ODD,j,p:lineP(n,t),a:lineA(t)}));
+  return {LIGHTS,ODD,CON,lightAt,ringAt,linesAt};
 })();
 window.SKY=SKY;
 const C_FAR=[242,155,255];                        // far lights lean to #F29BFF, near ones to white
@@ -149,5 +159,27 @@ paint(-1.5,34,drawSky);
 /* ================= k5.5–13: line 1, over the blinks ================= */
 jt({at:B(TM.line1.at),out:B(TM.line1.out),fade:[B(TM.line1.out)-0.6,B(TM.line1.out)],y:LAY.lineY,size:LAY.en,arSize:LAY.ar,
   words:['Something','just','changed.'],ar:'شيء تغيّر للتو.'});
+
+/* ================= k10–24: the ring glides in and rests; in the silence five lines draw out, a constellation ================= */
+// each line runs from just outside the ring to just short of its light, in the brand gradient with a soft glow; it is
+// drawn between the two lights' current positions every frame, so it follows them as they drift
+function drawLines(t){
+  for(const {i,j,p,a} of SKY.linesAt(t)){
+    if(p<=0||a<=0.002)continue;
+    const o=SKY.lightAt(i,t), f=SKY.lightAt(j,t), d=Math.hypot(f.x-o.x,f.y-o.y), ux=(f.x-o.x)/d, uy=(f.y-o.y)/d;
+    const a0=LAY.ringR+8, a1=d-6, e=lerp(a0,a1,p);
+    const gr=g.createLinearGradient(o.x+ux*a0,o.y+uy*a0,o.x+ux*a1,o.y+uy*a1);
+    gr.addColorStop(0,'#DE0DFF');gr.addColorStop(0.7,'#F29BFF');gr.addColorStop(1,'#FFD9FA');
+    g.save();g.globalAlpha=a;g.strokeStyle=gr;g.lineWidth=1.5;g.lineCap='round';g.shadowColor='rgba(222,13,255,0.85)';g.shadowBlur=7;
+    g.beginPath();g.moveTo(o.x+ux*a0,o.y+uy*a0);g.lineTo(o.x+ux*e,o.y+uy*e);g.stroke();
+    if(p<1){g.shadowBlur=0;g.fillStyle=`rgba(255,217,250,${f3(0.9*a)})`;g.beginPath();g.arc(o.x+ux*e,o.y+uy*e,1.8,0,2*Math.PI);g.fill();}
+    g.restore();
+  }
+}
+function drawRing(t){const r=SKY.ringAt(t);if(r.a>0.002)ring(r.x,r.y,r.r,r.a);}
+paint(TM.con.at,34,drawLines);
+paint(TM.ring.in,34,drawRing);
+jt({at:B(TM.line2.at),out:B(TM.line2.out),fade:[B(TM.line2.out)-0.5,B(TM.line2.out)],y:LAY.lineY,size:LAY.en,arSize:LAY.ar,
+  words:['Marsad',{t:'saw',g:1},{t:'it.',g:1}],ar:'مرصد رآه.'});
 
 M.start();
