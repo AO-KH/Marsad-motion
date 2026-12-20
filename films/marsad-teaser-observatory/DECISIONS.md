@@ -4,7 +4,7 @@ The 15 s teaser was built on 2026-12-20 from
 [the plan](../../docs/superpowers/plans/2026-12-20-marsad-teaser-observatory.md) and
 [the design](../../docs/superpowers/specs/2026-12-20-marsad-teaser-observatory-design.md),
 task by task in one session (the client's choice), then reviewed as a whole by
-a fresh reviewer, with one fix wave. Final check suite: 40 PASS on 24e9fee (after decision 25).
+a fresh reviewer, with one fix wave. Final check suite: 48 PASS on e5320a0 (after decision 34).
 
 The plan's music block and timing table describe Lily J's "Other World" at
 140 BPM. The film now runs on the client's clip at 158.66 BPM (decisions
@@ -118,6 +118,47 @@ After delivery, at the client's request:
     footer is a full-width block. If wrong: a star in the footer's row far
     from its text would be flagged, or one near it missed; none is on screen.
 
+Then, at the client's request, no words and the ontology:
+
+27. Every word went («شيل الكلام ابغاها تصير رمزيه»; asked which, «كل الكلام»):
+    both lines, the URL capsule and the footer. The teaser ends on the mark
+    alone, and the link goes in the post's caption. The fonts are no longer
+    loaded, and the no-text check also counts text drawn on the canvas. If
+    wrong: the lines and the end card come back from git (19ec9c8).
+28. The ontology («وابغاك توضح ال ontology والترابط إذا مرصد شاف التغيير») is
+    a web out of the changed light: five links one every half beat from the
+    breakdown (k20), eight more records on the bass return (k24, k24.5), then
+    six links between records (k25, k25.5: three between the five, three
+    between outer records). It is a web, not a tree, so the links between
+    records show how things connect. The records carry no names, since there
+    are no words. If wrong: the counts and beats are in `LAY` and `TM`.
+29. The records are small rings of light in the ring's own palette, each with
+    its light at the heart and a soft halo that blooms as its link arrives.
+    The theme's dark-bodied lens was tried first: at 17-24 px across it read
+    as black holes, worst on the aurora. If wrong: one line in `drawNodes`.
+30. The mark moved from the bass return (k24) to the strongest kick (k28,
+    10.71 s). On it the web draws back into the centre (the outer links over
+    k28-29, the five over k28.5-29.5) instead of fading in place, and the mark
+    holds alone from 11.3 s, 3.7 s to the last frame. The aurora's end dip
+    moved with it (k29-33). If wrong: timing constants only.
+31. The cross now gives way as the first links draw: full to k20.5, gone by
+    k22.5. This also settles open item 7 (ring and cross reading as a
+    crosshair). If wrong: one `TM` entry.
+32. The first-wave links are half a beat apart (was 0.6), so each reaches its
+    record a quarter beat off the beat, and every record's bloom peaks off it;
+    the second wave's slots are on the half beats with 0.75-beat draws for the
+    same reason. If wrong: the blooms move a little.
+33. The eight outer records are lights of their own (their own seed), placed
+    at least 36 px from every other light over the film, so the sky's lights
+    stay exactly where they were; fine stars within 26 px of a record are
+    dimmed, as round the five. In 9:16 the two lower records sit in the dark
+    between the aurora's walls: the first place put one on the brightest pink
+    cloud, where the contrast check failed. The aurora itself is unchanged.
+    If wrong: a few offsets in `LAY.out`.
+34. The glowing stars were re-scattered (same seed) clear of the whole web and
+    no longer kept off the text rows, so their places changed; their number,
+    look and twinkle did not. If wrong: they can be kept off more of the frame.
+
 The reviewer set these aside, and they stand: the unlicensed music (the
 client's choice); whether @klsr.av is the client's own post (unverifiable);
 the fragments' colour fringes against the "glitch" anti-goal (still fringes
@@ -143,13 +184,9 @@ These came from the final review and were left as they are; each is small.
    covers their reach against the real text boxes and the mark.)
 5. The mark comes in in 0.38-0.57 s, quicker than the motion guide's calm
    0.6-1 s.
-6. The 9:16 footer is 17 px at 55 % opacity, about 6 pt on a phone; 22-24 px
-   would read.
-7. From 7.3 to 9.2 s the ring with the held cross reads as a crosshair, close
-   to the design's "no HUD frames"; the cross could fade as the ring settles.
-8. The constellation's five lights are about 1 px; the figure reads as spokes
-   more than a constellation. They could grow as each line arrives. Next to the
-   glowing stars (decision 25) they read smaller still.
-9. The fast-motion scan ignores the cross, assumes 450 frames and stops after
-   one format unless one is named.
+6. (No longer open: the footer is gone, decision 27.)
+7. (No longer open: the cross gives way as the links draw, decision 31.)
+8. (No longer open: the records open as small rings of light, decision 29.)
+9. The fast-motion scan ignores the cross and the records' lenses, assumes 450
+   frames and stops after one format unless one is named.
 10. Nothing in git says where the clip is kept.

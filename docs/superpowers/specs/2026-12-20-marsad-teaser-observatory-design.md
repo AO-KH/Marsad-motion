@@ -128,6 +128,18 @@ Beat times are fitted to the track by the builder; the shape is fixed:
   slowly and glinting a few at a time, off the beat. They are scattered evenly, never in clumps, and keep clear of the
   odd light, the constellation's lights and lines (so none passes for a constellation star), the mark and the type.
   The odd light's cross, the aurora and the stars are unchanged.
+- **No words, and the ontology (the user's changes, 2026-12-20):** «شيل الكلام ابغاها تصير رمزيه» (remove the words,
+  make it symbolic) and, asked which words, «كل الكلام» (all of them): both lines, the URL and the footer are gone, and
+  the teaser ends on the mark alone (the link goes in the post's caption). Then «وابغاك توضح ال ontology والترابط إذا
+  مرصد شاف التغيير» (show the ontology and how things connect once Marsad sees the change). So once the ring holds the
+  changed light (7.3 s) its links draw out on the music: in the breakdown (7.7 s) five links, one every half beat,
+  reach five records, each opening as a small ring of light as its link arrives (off the beat), and the cross gives
+  way to them; on the bass return (9.2 s) links from those five reach eight more records, then the records link to
+  each other (six links, some between the five, some between the outer records): the ontology, whole by 10.1 s. On
+  the strongest kick (10.7 s) the web draws back into the centre, the outer links first, and the ring folds into the
+  mark, which holds alone from 11.3 s to the last frame. The records carry no names (no words). This replaces the
+  film table's rows from 9 s on and its "Line" column, and the layout notes about lines and the URL. The stars, the
+  aurora and the glowing stars stay; the glowing stars keep clear of the whole web.
 
 ## Left to the builder
 
