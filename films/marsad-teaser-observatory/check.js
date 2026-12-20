@@ -164,11 +164,13 @@ const CANVAS_HELPERS = () => {
 check('stars', 'dense and fine like the reference, the odd light still clear', async (page, fmt) => {
   // the reference (scaled to 1080 x 1920): about 2,700-4,000 stars over the sky + 90 and 1,500-3,000 over + 130
   const [mx, my] = LAYOUT[fmt].MK;
+  // the field is counted at 5 s; the odd light's clearing on the first frame from 5 s with its flare off (its own light
+  // would lift the dim stars round it)
   const r = await at(page, 5, ([mx, my]) => { const near = (x, y) => Math.hypot(x - mx, y - my) < 80;
-    const vis = __stars(90);
-    return { vis: vis.length, bright: __stars(130).length,
-      clear: vis.filter(([x, y]) => near(x, y) && Math.hypot(x - mx, y - my) > 10).length,
-      dark0: (window.SEEK(0), __stars(40).length) }; }, [mx, my]);
+    const vis = __stars(90), out = { vis: vis.length, bright: __stars(130).length };
+    let t = 5; while (window.SKY.crossAt(t).a >= 0.01 && t < 14) t += 1 / 30;
+    window.SEEK(t); out.clear = __stars(90).filter(([x, y]) => near(x, y) && Math.hypot(x - mx, y - my) > 10).length;
+    out.dark0 = (window.SEEK(0), __stars(40).length); return out; }, [mx, my]);
   ok(r.vis >= 2000 && r.vis <= 6000, 'stars over +90: ' + r.vis); ok(r.bright >= 800, 'stars over +130: ' + r.bright);
   ok(r.clear === 0, r.clear + ' bright stars crowd the odd light'); ok(r.dark0 === 0, 'stars lit at t = 0');
 });
@@ -191,6 +193,81 @@ check('aurora', 'a purple aurora fades in and flows slowly, never flashes, and k
   }
   const f = await at(page, LAST, () => __behind(document.querySelector('.tz-foot')));
   ok(f <= 40, 'behind the footer: luma ' + f.toFixed(1));
+});
+
+/* ---------------- the data, scattered like the user's second clip (2026-12-20), over the stars, which stay ---------------- */
+const KINDS = ['dash', 'glint', 'chip', 'dot'];
+check('data', 'the stars stay; the data is scattered over them in fragments, a quarter on the odd light\'s axes', async (page, fmt) => {
+  const [mx, my] = LAYOUT[fmt].MK;
+  const r = await page.evaluate(() => { const S = window.SKY;
+    return { lights: S.LIGHTS.length, data: S.DATA.map(d => [d.kind, d.x, d.y, d.ang, d.len]),
+      con: S.CON.map(i => [S.LIGHTS[i].x, S.LIGHTS[i].y]),
+      step: Math.max(...S.DATA.map((_, i) => { const a = S.dataAt(i, 7), b = S.dataAt(i, 7 + 1 / 30); return Math.hypot(b.x - a.x, b.y - a.y); })) }; });
+  ok(r.lights >= 240, 'stars removed: ' + r.lights);
+  const n = r.data.length; ok(n >= 150, 'fragments: ' + n);
+  ok(r.data.every(d => KINDS.includes(d[0])), 'unknown kind'); ok(KINDS.every(k => r.data.some(d => d[0] === k)), 'a kind is missing');
+  const dashes = r.data.filter(d => d[0] === 'dash'); ok(dashes.length >= 0.5 * n, 'dashes: ' + dashes.length);
+  const level = a => { const m = ((a % 90) + 90) % 90; return Math.min(m, 90 - m) <= 3; };
+  ok(dashes.filter(d => level(d[3])).length >= 0.7 * dashes.length, 'too few dashes level or upright');
+  ok(dashes.every(d => d[4] >= 4 && d[4] <= 40), 'a dash outside 4-40 px');
+  const onAxis = r.data.filter(([, x, y]) => Math.abs(y - my) <= 30 || Math.abs(x - mx) <= 24).length;
+  ok(onAxis >= 0.25 * n, 'on the odd light\'s axes: ' + onAxis + ' of ' + n);
+  ok(r.data.every(([, x, y]) => Math.hypot(x - mx, y - my) >= 90), 'a fragment in the odd light\'s clear field');
+  ok(r.data.every(([, x, y]) => r.con.every(([cx, cy]) => Math.hypot(x - cx, y - cy) >= 40)), 'a fragment on a constellation light');
+  ok(r.step <= 0.3, 'drift ' + r.step);
+});
+check('data', 'the fragments glint a few at a time and never flash', async page => {
+  const s = await sweep(page, 0, LAST, 1 / 30, () => { const S = window.SKY; return S.DATA.map((_, i) => S.dataAt(i, window.__t).b); });
+  ok(s[0].every(b => b < 0.02), 'fragments lit at t = 0');
+  const jumps = s.slice(1).map((f, i) => f.filter((b, k) => Math.abs(b - s[i][k]) > 0.15).length);
+  ok(Math.max(...jumps) <= 8, 'up to ' + Math.max(...jumps) + ' fragments jump in one frame');
+  const G = await page.evaluate(() => window.SKY.DATA.map(d => d.glints));
+  ok(G.every(g => g.length <= 2), 'a fragment glints more than twice');
+  const all = G.flat(); ok(all.length >= 40, 'glints: ' + all.length);
+  ok(all.every(t => { const k = (t - PH) / MB; return Math.abs(k - Math.round(k)) >= 0.15; }), 'a glint on the beat');
+});
+check('data', 'glittering shelves and dotted columns of data, as in the clip, clear of the text and the odd light', async (page, fmt) => {
+  const [mx, my] = LAYOUT[fmt].MK, T = SPEC.timing;
+  const cl = await page.evaluate(() => window.SKY.CLUSTERS.map(c => [c.kind, c.x, c.y, c.w, c.h, c.specks.length]));
+  const shelves = cl.filter(c => c[0] === 'shelf'), cols = cl.filter(c => c[0] === 'column');
+  ok(shelves.length >= 10, 'shelves: ' + shelves.length); ok(cols.length >= 4, 'columns: ' + cols.length);
+  ok(cl.every(c => ['shelf', 'column'].includes(c[0])), 'unknown cluster');
+  ok(shelves.every(([, , , w, h, n]) => w >= 2 * h && n >= 30), 'a shelf is not a flat swarm');
+  ok(cols.every(([, , , w, h, n]) => h >= 4 * w && n >= 20), 'a column is not a dotted streak');
+  const box = ([, x, y, w, h]) => [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+  ok(cl.every(c => { const [x0, y0, x1, y1] = box(c); return [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [c[1], c[2]]].every(([px, py]) => Math.hypot(px - mx, py - my) >= 120); }),
+    'a cluster in the odd light\'s clear field');
+  ok(shelves.filter(([, , y]) => Math.abs(y - my) <= 240).length >= 0.4 * shelves.length, 'too few shelves along the odd light\'s level');
+  // clear of every text box (lines at their middles, the URL and footer on the last frame), 10 px round
+  const boxes = [];
+  for (const [key, t] of [['l1', (B(T.line1.at) + B(T.line1.out)) / 2], ['l2', (B(T.line2.at) + B(T.line2.out)) / 2]])
+    boxes.push(...await at(page, t, en => { const e = [...document.querySelectorAll('.jt')].find(j => __words(j) === en), r = document.createRange();
+      return [...e.querySelectorAll('.en, .ar')].map(p => { r.selectNodeContents(p); const b = r.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }); }, SPEC.copy[key].en));
+  boxes.push(...await at(page, LAST, () => ['.tz-url', '.tz-foot'].map(q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; })));
+  const hit = cl.filter(c => { const [x0, y0, x1, y1] = box(c); return boxes.some(([a0, b0, a1, b1]) => x1 > a0 - 10 && x0 < a1 + 10 && y1 > b0 - 10 && y0 < b1 + 10); });
+  eq(hit.map(c => c.slice(0, 3).map(v => typeof v === 'number' ? Math.round(v) : v)), []);
+  // they shimmer, two sets of specks crossing over, without a jump; dark at t = 0; drifting slowly
+  const s = await sweep(page, 0, LAST, 1 / 30, () => window.SKY.CLUSTERS.map((_, i) => { const c = window.SKY.clusterAt(i, window.__t); return [c.a, c.b, c.x, c.y]; }));
+  ok(s[0].every(([a, b]) => a + b < 0.02), 'clusters lit at t = 0');
+  ok(s.slice(1).every((f, i) => f.every(([a, b, x, y], k) => Math.abs(a - s[i][k][0]) <= 0.12 && Math.abs(b - s[i][k][1]) <= 0.12 && Math.hypot(x - s[i][k][2], y - s[i][k][3]) <= 0.3)),
+    'a cluster jumps');
+});
+check('data', 'the odd light flares in a thin cross while it holds, clear of the text, and folds into the mark', async (page, fmt) => {
+  const T = SPEC.timing;
+  const s = await sweep(page, 0, LAST, 1 / 30, () => { const c = window.SKY.crossAt(window.__t); return [window.__t, c.a, c.h, c.v]; });
+  ok(s.filter(([t]) => t < B(T.blink.peaks[0]) - 0.1).every(([, a]) => a < 0.01), 'a cross before the first blink');
+  const held = s.filter(([t]) => t >= B(T.blink.steady[1]) && t < B(T.mark.hit));
+  ok(held.length > 0 && held.every(([, a, h]) => a >= 0.9 && h >= 0.2 * SIZE[fmt][0]), 'no full cross while the light holds');
+  ok(s.filter(([t]) => t >= B(T.mark.hit + 1)).every(([, a]) => a < 0.01), 'the cross outlives the hit');
+  ok(s.slice(1).every((x, i) => Math.abs(x[1] - s[i][1]) <= 0.35), 'the cross jumps');
+  // its upper arm stops 40 px short of line 2's text, which is on screen while it holds
+  const gap = await at(page, B(T.con.at + 1), ([en, my]) => { const e = [...document.querySelectorAll('.jt')].find(j => __words(j) === en);
+    const r = document.createRange(); let bottom = 0;
+    for (const p of e.querySelectorAll('.en, .ar')) { r.selectNodeContents(p); bottom = Math.max(bottom, r.getBoundingClientRect().bottom); }
+    return my - window.SKY.crossAt(window.__t).v - bottom; }, [SPEC.copy.l2.en, LAYOUT[fmt].MK[1]]);
+  ok(gap >= 40, 'the cross reaches the text: gap ' + gap.toFixed(0));
+  const v = await at(page, B(T.con.at + 1), en => __behind([...document.querySelectorAll('.jt')].find(j => __words(j) === en).querySelector('.en')), SPEC.copy.l2.en);
+  ok(v <= 45, 'behind l2 while the cross holds: luma ' + v.toFixed(1));
 });
 
 /* ---------------- the ring, the constellation, line 2 (Task 3) ---------------- */

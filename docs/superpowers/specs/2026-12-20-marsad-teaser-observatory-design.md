@@ -46,7 +46,8 @@ and remember the name and the site. The user did not say what it leads to (a dat
 - Banned in any on-screen text: real time, executed, purchase order, forecast, sovereign, PDPL, unhackable, blockchain,
   certified, "how it works", "step(s)", AI, and their Arabic (الوقت الفعلي، أمر شراء، تنبؤ، سيادي، كيف يعمل، الخطوة،
   الخطوات، الذكاء الاصطناعي).
-- Licensed music only, from `fit/` with its entry in `fit/CREDITS.md`, edited, never stretched. No voice.
+- Music from `fit/` with its entry in `fit/CREDITS.md`, edited, never stretched. No voice. Licensed by default; for this
+  teaser the user waived the licence and chose their own clip's music (2026-12-20, below).
 - One `film.js` renders both formats (the engine's `pick(a16, a916)`), in a new folder `films/marsad-teaser-observatory/`.
 - Final renders with motion blur (`SUB=4`), fast moves again with 16 samples (from a per-frame speed scan, ranges with
   the end excluded); QA prints `RESULT PASS` (pulse ≤ 1.15, shake 0, −14 ± 1.5 LUFS, true peak ≤ −1 dBTP) for each
@@ -93,6 +94,10 @@ Beat times are fitted to the track by the builder; the shape is fixed:
   («غير الموسيقى»، «ابحث اكثر في الانترنت») and chose option 6 of seven previews («6»): Lily J, "Other World"
   (Mixkit, free licence; `fit/lilyj-other-world.mp3`, 140 BPM). It swells and falls silent twice, then hits at 9.19 s,
   so the mark lands there: every moment comes earlier than the table's seconds, and the end card holds from 10.9 s.
+  Then the user sent a TikTok clip: «استخدم هذي واضبط الإيقاع» (use this and set the rhythm). Its music (no voices; no
+  licence, which the user waived: "It is ok there no need to licensed") is the track now: 158.66 BPM, played from 4.44 s
+  with a 1.5 s fade-in, so its breakdown carries "Marsad saw it." and the constellation (7.7 s), the bass's return is
+  the mark's hit (9.20 s, the same second as before) and its next strong kick brings marsadnasl.com (10.7 s).
 - **The lines:** "Something just changed." · «شيء تغيّر للتو.» and "Marsad saw it." · «مرصد رآه.» Both are true of a
   monitoring rule catching a change, a live feature.
 - **No "Book your demo"** on the teaser's end: a teaser makes the name stick; the films ask for the demo.
@@ -104,6 +109,17 @@ Beat times are fitted to the track by the builder; the shape is fixed:
   a channel of open sky down the middle for the type, the odd light, the constellation and the end card. It fades in
   with the sky, rises with the second swell and settles on the end card, drifting and turning slowly (calm, unlike
   the fast-changing clouds of their clip, as the theme asks).
+
+- **The data (the user's change, 2026-12-20):** «وابغاك تاخذ من هذا المقطع كيف ان البيانات مبعثره» with a clip of
+  light debris round a soft cross flare, then «النجوم للحين موجوده لاتشيلها» (the stars stay, don't remove them). So
+  every star stays as it was, and over them the company's data is scattered as in that clip: about 190 fragments of
+  light (short streaks, most of them level or upright, some with a split cyan/pink edge; glints; broken pixels;
+  points) that flicker and glint a few at a time, off the beat; a dozen glittering shelves of tiny iridescent specks
+  with a crisp lower edge, half of them just above or below the odd light's level (the clip's swarms along its cross);
+  and six dotted columns beside its upright axis. The odd light, at the clip's heart, flares in its soft cross (a
+  bloom, wide and thin anamorphic bands, thin bright arms) with each blink, holds it while the ring holds the light
+  (a reticle: the observatory's sight on the change) and folds it into the mark on the hit. All of it keeps clear of
+  the type, and the shelves keep clear of the odd light and the constellation's lights.
 
 ## Left to the builder
 

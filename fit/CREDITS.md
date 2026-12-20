@@ -24,3 +24,12 @@ mixes its audio.
 Not usable as found: the SoundSafari corpus calls itself CC0, but some files' own tags say otherwise (for example,
 John Bartmann's "Tupac Lives" and Marsel Minga's "Kar Designer" are tagged CC BY-NC-ND 4.0). Trust the source page, not
 the collection.
+
+## Not licensed: the user's own choice
+
+Not in the table above, because it may not be used in a paid ad without a licence.
+
+| File | What | Source | Licence |
+|---|---|---|---|
+| `marsad-teaser-music.wav` | The music of a TikTok clip the user sent (@klsr.av), 0–21.70 s (it cuts to silence at 21.7 s; TikTok's sting follows), 158.66 BPM, no voices (Demucs: the vocal stem at -70 LUFS): the Observatory teaser's track since 2026-12-20 («استخدم هذي واضبط الإيقاع») | The user's upload. Git-ignored like all `fit/*.wav`; to rebuild the film, recreate it from the clip: `ffmpeg -i <clip> -vn -t 21.70 -ac 2 -ar 44100 -c:a pcm_s24le fit/marsad-teaser-music.wav` | None. The user waived a licence for the teaser's music ("It is ok there no need to licensed", 2026-12-20) |
+
