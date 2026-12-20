@@ -89,6 +89,55 @@ check('layout', 'text and mark inside the safe area', async (page, fmt) => {   /
   eq(out.flat().filter(([, l, t, r, b]) => l < x0 - 0.5 || t < y0 - 0.5 || r > x1 + 0.5 || b > y1 + 0.5), []);
 });
 
+/* ---------------- lines: one .jt per line; its emphasis; its Arabic; its holds; its window ---------------- */
+function lineChecks(key) {
+  check(key, 'line ' + key, async page => {
+    const L = SPEC.copy[key];
+    const r = await sweep(page, B(L.k0) - 0.5, Math.min(B(L.k1) + 0.5, LAST), 1 / 30, en => {
+      const e = [...document.querySelectorAll('.jt')].find(j => __words(j) === en); if (!e) return null;
+      const ws = [...e.querySelectorAll('.en .w')], ar = e.querySelector('.ar');
+      return { g: ws.filter(w => w.classList.contains('g')).map(w => w.textContent.trim()),
+               d: ws.filter(w => w.classList.contains('dim')).map(w => w.textContent.trim()),
+               ar: ar.textContent, arPx: parseFloat(getComputedStyle(ar).fontSize), arOn: __vis(ar),
+               enMax: __vis(e) * Math.max(...ws.map(w => +getComputedStyle(w).opacity)),
+               enMin: __vis(e) * Math.min(...ws.map(w => +getComputedStyle(w).opacity)) };
+    }, L.en);
+    ok(r.some(Boolean), 'line not found');  const s = r.find(Boolean);
+    eq(s.g, L.g || []); eq(s.d, L.d || []); eq(s.ar, L.ar);
+    ok(L.ar.split(/\s+/).length <= 7); ok(s.arPx >= 36);
+    const times = r.map((x, i) => B(L.k0) - 0.5 + i / 30);
+    const shown = r.map(x => !!x && x.enMax > 0.05), full = r.map(x => !!x && x.enMin >= 0.95), arShown = r.map(x => !!x && x.arOn > 0.05);
+    ok(longestRun(shown) / 30 >= 3.0, 'shown < 3 s'); ok(longestRun(full) / 30 >= 1.0, 'never formed for 1 s');
+    ok(longestRun(arShown) / 30 >= 1.3, 'Arabic < 1.3 s');
+    ok(times.every((t, i) => !(shown[i] || arShown[i]) || (t >= B(L.k0) - 1e-3 && t <= B(L.k1) + 1e-3)), 'outside its segment');
+  });
+}
+
+/* ---------------- the sky, the odd light, line 1 (Task 2) ---------------- */
+check('sky', 'lights fill the frame and drift slowly; the odd light stays put', async (page, fmt) => {
+  const r = await page.evaluate(() => { const S = window.SKY, n = S.LIGHTS.length, step = [], con = [];
+    for (let i = 0; i < n; i++) for (const t of [2, 7, 12]) { const a = S.lightAt(i, t), c = S.lightAt(i, t + 1 / 30);
+      (S.CON.includes(i) ? con : step).push(Math.hypot(c.x - a.x, c.y - a.y)); }
+    const o0 = S.lightAt(S.ODD, 0.5), o1 = S.lightAt(S.ODD, 14.5);
+    return { n, maxStep: Math.max(...step), maxCon: Math.max(...con), odd: [o0.x, o0.y, o1.x, o1.y],
+      dark0: Math.max(...S.LIGHTS.map((_, i) => S.lightAt(i, 0).b)) }; });
+  ok(r.n >= 200); ok(r.maxStep <= 0.3, 'drift ' + r.maxStep); ok(r.maxCon <= 0.05, 'constellation drift ' + r.maxCon);
+  eq(r.odd, [...LAYOUT[fmt].MK, ...LAYOUT[fmt].MK]); ok(r.dark0 < 0.02, 'lit at t = 0');
+});
+check('blink', 'the odd light blinks off the beat, then holds steady', async page => {   // Review Focus 2
+  const T = SPEC.timing.blink, t0 = B(T.peaks[0] - 1);
+  const b = await sweep(page, t0, B(T.steady[1] + 2), 1 / 30, () => window.SKY.lightAt(window.SKY.ODD, window.__t).b);
+  const ts = b.map((_, i) => t0 + i / 30);
+  const peaks = ts.filter((t, i) => i > 0 && i < b.length - 1 && b[i] > b[i - 1] && b[i] >= b[i + 1] && t < B(T.steady[0]));
+  eq(peaks.length, T.peaks.length);
+  peaks.forEach((t, i) => {
+    ok(Math.abs(t - B(T.peaks[i])) <= 1 / 30 + 1e-6, 'peak ' + i + ' at ' + t);
+    const k = (t - PH) / MB; ok(Math.abs(k - Math.round(k)) >= 0.2 - 1 / 30 / MB, 'peak ' + i + ' on the beat');
+  });
+  ok(b.filter((_, i) => ts[i] >= B(T.steady[1])).every(v => Math.abs(v - 1) <= 0.001), 'not steady at 1.0');
+});
+lineChecks('l1');
+
 /* ---------------- runner ---------------- */
 (async () => {
   const args = process.argv.slice(2);

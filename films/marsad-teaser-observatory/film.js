@@ -97,4 +97,57 @@ function jt(o){
 const mark=(parent,w)=>{const e=M.el('div','jmark',`<img class="gl" src="assets_logo_m.png"><img class="m" src="assets_logo_m.png">`,parent);
   st(e,{width:w+'px',height:f1(w*1637/2145)+'px'});return {e,m:e.querySelector('.m'),gl:e.querySelector('.gl')};};
 
+/* ================= the sky (k−1 to the end): the company's data as tiny lights, one of which changes ================= */
+// LIGHTS: the ordinary lights first, then the odd light (ODD, fixed on MK), then the five constellation lights (CON).
+// A light at (x, y) at time t0 drifts at (vx, vy) px/s, faster the nearer it is (z from 0.3, far, to 1, near). The
+// constellation's lights sit exactly on LAY.con while the lines draw (t0 = TC) and drift less than 0.05 px a frame.
+const SKY=(()=>{
+  const r=M.mulberry(2026), [mx,my]=LAY.MK, conP=LAY.con.map(([dx,dy])=>[mx+dx,my+dy]), TAU=2*Math.PI;
+  const TC=B(TM.con.at+2*TM.con.step+TM.con.each/2);
+  const LIGHTS=[];
+  while(LIGHTS.length<234){                       // keep a clear field round the odd light and the constellation's lights
+    const x=r()*W, y=r()*H, u=r(), z=0.3+0.7*u*u, s=1.1+1.5*r(), ph=r()*TAU, pd=3+4*r(), vx=(r()-0.5)*7*z, vy=(r()-0.5)*5*z;
+    if(Math.hypot(x-mx,y-my)<80||conP.some(([cx,cy])=>Math.hypot(x-cx,y-cy)<36))continue;
+    LIGHTS.push({x,y,z,s,ph,pd,vx,vy,t0:0});
+  }
+  const ODD=LIGHTS.length;LIGHTS.push({x:mx,y:my,z:1,s:2.6,ph:0,pd:5,vx:0,vy:0,t0:0});
+  const CON=conP.map(([x,y])=>{LIGHTS.push({x,y,z:0.9,s:2.4,ph:r()*TAU,pd:3+4*r(),vx:(r()-0.5)*1.6,vy:(r()-0.5)*1.6,t0:TC});return LIGHTS.length-1;});
+  const ramp=t=>dec(t,B(TM.sky.in[0]),B(TM.sky.in[1]));
+  const PEAKS=TM.blink.peaks.map(B);
+  // one blink: up to 1 in 0.08 s, back down in 0.35 s, peaking on its own (off-beat) time
+  const env=d=>d<-0.08||d>0.35?0:d<0?ez.sin((d+0.08)/0.08):1-ez.dec(d/0.35);
+  const blink=t=>Math.max(0,...PEAKS.map(p=>env(t-p)));
+  const base=z=>0.16+0.62*(z-0.3)/0.7;
+  function lightAt(i,t){
+    const L=LIGHTS[i], x=L.x+L.vx*(t-L.t0), y=L.y+L.vy*(t-L.t0);
+    const b=i===ODD?Math.max(0.55+0.45*blink(t),lerp(0.55,1,ez.dec(P(t,B(TM.blink.steady[0]),B(TM.blink.steady[1])))))
+      :base(L.z)*(0.85+0.15*Math.sin(TAU*t/L.pd+L.ph));          // a slow twinkle, 3-7 s, never on the beat
+    return {x,y,b:Math.min(1,b*ramp(t))};
+  }
+  return {LIGHTS,ODD,CON,lightAt};
+})();
+window.SKY=SKY;
+const C_FAR=[242,155,255];                        // far lights lean to #F29BFF, near ones to white
+function drawSky(t){
+  const {LIGHTS,ODD}=SKY;
+  for(let i=0;i<LIGHTS.length;i++){
+    if(i===ODD)continue;
+    const L=LIGHTS[i], p=SKY.lightAt(i,t);if(p.b<0.004)continue;
+    const u=(L.z-0.3)/0.7, c=C_FAR.map(v=>Math.round(v+(255-v)*u)).join(','), rr=Math.max(0.6,L.s*L.z);
+    if(L.z>0.75){g.fillStyle=`rgba(${c},${f3(0.16*p.b)})`;g.beginPath();g.arc(p.x,p.y,rr*3.2,0,2*Math.PI);g.fill();}
+    g.fillStyle=`rgba(${c},${f3(p.b)})`;g.beginPath();g.arc(p.x,p.y,rr,0,2*Math.PI);g.fill();
+  }
+  // the odd light: the gradient's colours, with a small haze that grows with its brightness
+  const o=SKY.lightAt(ODD,t);if(o.b<0.004)return;
+  const k=Math.max(0,(o.b-0.55)/0.45);            // 0 at rest, 1 at a blink's peak and once it holds steady
+  haze(o.x,o.y,26+40*k,'222,13,255',(0.1+0.34*k)*Math.min(1,o.b/0.55));
+  g.fillStyle=`rgba(242,155,255,${f3(0.55*o.b)})`;g.beginPath();g.arc(o.x,o.y,4.6+2.2*k,0,2*Math.PI);g.fill();
+  g.fillStyle=`rgba(255,217,250,${f3(o.b)})`;g.beginPath();g.arc(o.x,o.y,2.4+0.8*k,0,2*Math.PI);g.fill();
+}
+paint(-1.5,34,drawSky);
+
+/* ================= k5.5–13: line 1, over the blinks ================= */
+jt({at:B(TM.line1.at),out:B(TM.line1.out),fade:[B(TM.line1.out)-0.6,B(TM.line1.out)],y:LAY.lineY,size:LAY.en,arSize:LAY.ar,
+  words:['Something','just','changed.'],ar:'شيء تغيّر للتو.'});
+
 M.start();
