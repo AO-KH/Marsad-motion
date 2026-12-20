@@ -164,6 +164,27 @@ check('constellation', 'five lines from the odd light, one after another, clear 
 });
 lineChecks('l2');
 
+/* ---------------- the mark and the end card (Task 4) ---------------- */
+check('mark', 'the ring becomes the mark, landing without overshoot', async (page, fmt) => {   // Review Focus 3
+  const T = SPEC.timing.mark;
+  const s = await sweep(page, B(T.hit) - 0.5, LAST, 1 / 30, () => { const m = document.querySelector('.tz-mark'), r = m.getBoundingClientRect();
+    return [window.__t, __vis(m), r.width, (r.left + r.right) / 2, (r.top + r.bottom) / 2, window.SKY.ringAt(window.__t).a]; });
+  ok(s.filter(([t]) => t < B(T.hit) - 1e-6).every(([, v]) => v < 0.01), 'the mark shows before the hit');
+  const w = s.filter(([t]) => t >= B(T.hit)).map(x => x[2]), wEnd = w[w.length - 1];
+  w.slice(1).forEach((x, i) => ok(x >= w[i] - 1e-6 && x <= wEnd + 1e-6, 'overshoot or shrink at sample ' + i));
+  const z = s[s.length - 1]; ok(Math.hypot(z[3] - LAYOUT[fmt].MK[0], z[4] - LAYOUT[fmt].MK[1]) <= 2, 'off MK');
+  ok(s.filter(([t]) => t >= B(T.hit + 1)).every(x => x[5] < 0.01), 'the ring is still there');
+});
+check('end', 'URL and footer hold to the last frame', async page => {
+  const T = SPEC.timing.end;
+  const s = await sweep(page, B(SPEC.timing.mark.hit), LAST, 1 / 30, () => [window.__t, __vis(document.querySelector('.tz-url')),
+    __vis(document.querySelector('.tz-foot')), Math.max(...window.SKY.linesAt(window.__t).map(l => l.p * l.a))]);
+  ok(s.filter(([t]) => t < B(T.url) - 1e-6).every(([, u, f]) => u < 0.01 && f < 0.01), 'URL or footer before its beat');
+  ok(s.filter(([, u, f]) => u >= 0.99 && f >= 0.99).length / 30 >= 2.5, 'held < 2.5 s');
+  const z = s[s.length - 1]; ok(z[1] >= 0.99 && z[2] >= 0.99, 'not on the last frame');
+  ok(s.filter(([t]) => t >= B(T.fade[1])).every(x => x[3] < 0.01), 'the constellation is still there');
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const args = process.argv.slice(2);

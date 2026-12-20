@@ -20,7 +20,7 @@ const TM={sky:{in:[-1,3]},blink:{peaks:[5.5,6.25,8.5,9.25,11.5,12.25,13.75],stea
 window.TIMING=TM;
 window.CUTS=[];                                   // one continuous shot
 const L16={MK:[960,500],ringR:64,markW:230,ringStart:[-420,260],
-  con:[[-380,-110],[-230,150],[170,170],[350,-40],[60,-175]],conBand:[300,700],lineY:110,en:76,ar:40,urlY:720,footY:1000};
+  con:[[-380,-110],[-230,150],[170,170],[350,-40],[60,-175]],conBand:[300,700],lineY:110,en:76,ar:40,urlY:720,footY:976};   // footY: the 48 s film's (1000 ran past the margin with the push-in)
 const L916={MK:[540,880],ringR:72,markW:300,ringStart:[-300,520],
   con:[[-330,-170],[-200,170],[190,150],[340,-60],[50,-300]],conBand:[520,1090],lineY:330,en:62,ar:40,urlY:1120,footY:1450};
 const LAY=M.pick(L16,L916);
@@ -120,18 +120,23 @@ const SKY=(()=>{
   const base=z=>0.16+0.62*(z-0.3)/0.7;
   // the constellation: line n draws from the odd light to CON[n] over its own beats; lineA is the lines' fade
   const lineP=(n,t)=>{const k=TM.con.at+TM.con.step*n;return ez.ioC(P(t,B(k),B(k+TM.con.each)));};
-  const lineA=t=>1;
+  const lineA=t=>1-dec(t,B(TM.end.fade[0]),B(TM.end.fade[1]));    // the lines fade as the mark lands
+  const fold=t=>dec(t,B(TM.mark.hit),B(TM.mark.hit+1));            // the ring folding into the mark
   function lightAt(i,t){
     const L=LIGHTS[i], x=L.x+L.vx*(t-L.t0), y=L.y+L.vy*(t-L.t0), n=i-ODD-1;
     let b=i===ODD?Math.max(0.55+0.45*blink(t),lerp(0.55,1,ez.dec(P(t,B(TM.blink.steady[0]),B(TM.blink.steady[1])))))
       :base(L.z)*(0.85+0.15*Math.sin(TAU*t/L.pd+L.ph));          // a slow twinkle, 3-7 s, never on the beat
     if(n>=0)b+=0.3*P(lineP(n,t),0.8,1)*lineA(t);                   // a constellation light brightens as its line arrives
+    // from the hit the odd light goes into the mark, and every other light dims to 60 % with the lines' fade
+    b*=i===ODD?1-fold(t):lerp(1,0.6,1-lineA(t));
     return {x,y,b:Math.min(1,b*ramp(t))};
   }
-  // the ring glides in with the second swell, its radius easing from 1.5x to 1x, and comes to rest on the odd light
+  // the ring glides in with the second swell, its radius easing from 1.5x to 1x, and comes to rest on the odd light;
+  // on the hit it widens to the mark's half width as it fades
   function ringAt(t){
-    const [mx,my]=LAY.MK, [dx,dy]=LAY.ringStart, p=P(t,B(TM.ring.in),B(TM.ring.rest)), e=ez.sin(p);
-    return {x:lerp(mx+dx,mx,e),y:lerp(my+dy,my,e),r:lerp(1.5*LAY.ringR,LAY.ringR,ez.dec(p)),a:dec(t,B(TM.ring.in),B(TM.ring.in+1))};
+    const [mx,my]=LAY.MK, [dx,dy]=LAY.ringStart, p=P(t,B(TM.ring.in),B(TM.ring.rest)), e=ez.sin(p), f=fold(t);
+    return {x:lerp(mx+dx,mx,e),y:lerp(my+dy,my,e),r:lerp(lerp(1.5*LAY.ringR,LAY.ringR,ez.dec(p)),LAY.markW/2,f),
+      a:dec(t,B(TM.ring.in),B(TM.ring.in+1))*(1-f)};
   }
   const linesAt=t=>CON.map((j,n)=>({i:ODD,j,p:lineP(n,t),a:lineA(t)}));
   return {LIGHTS,ODD,CON,lightAt,ringAt,linesAt};
@@ -181,5 +186,29 @@ paint(TM.con.at,34,drawLines);
 paint(TM.ring.in,34,drawRing);
 jt({at:B(TM.line2.at),out:B(TM.line2.out),fade:[B(TM.line2.out)-0.5,B(TM.line2.out)],y:LAY.lineY,size:LAY.en,arSize:LAY.ar,
   words:['Marsad',{t:'saw',g:1},{t:'it.',g:1}],ar:'مرصد رآه.'});
+
+/* ================= k20 to the end: the ring folds into the mark; marsadnasl.com and the footer hold to the last frame ================= */
+// the mark lands as in the 48 s film: in with the ring's fold, slowing into its size and never past it (no overshoot,
+// no punch); its own glow blooms on the hit and settles
+const MKE=mark(TXT,LAY.markW);MKE.e.classList.add('tz-mark');
+const MW=LAY.markW, MH=MW*1637/2145;
+M.track(t=>{
+  const k=TM.mark, s=0.86+0.14*ez.dec(P(t,B(k.land[0]),B(k.land[1])));
+  st(MKE.e,{transform:`translate(${f1(LAY.MK[0]-MW/2)}px,${f1(LAY.MK[1]-MH/2)}px) scale(${f3(s)})`,opacity:f3(dec(t,B(k.hit),B(k.hit+1)))});
+  MKE.gl.style.opacity=f3(0.9*dec(t,B(k.hit),B(k.hit)+0.3)*(1-0.55*io(t,B(k.hit)+0.4,B(k.hit)+2)));
+});
+function drawMarkHaze(t){const a=dec(t,B(TM.mark.hit),B(TM.mark.hit+1));if(a>0.002)haze(LAY.MK[0],LAY.MK[1],1.5*LAY.markW,'150,40,220',0.16*a);}
+paint(TM.mark.hit,34,drawMarkHaze);
+// the 48 s film's end capsule at its settled size, and its footer (at 55 % there: here in its colour, so the element
+// itself is fully shown)
+const CAP=M.el('div','jcap tz-url','<span>marsadnasl.com</span>',TXT), CW=760, CH=150;
+const FTR=M.el('div','jft tz-foot','NASL TECHNOLOGIES&nbsp;&nbsp;·&nbsp;&nbsp;RIYADH',TXT);
+st(CAP,{width:CW+'px',height:CH+'px'});st(FTR,{top:LAY.footY+'px',color:'rgba(244,241,250,0.55)'});
+M.track(t=>{
+  const on=t>=B(TM.end.url);show(CAP,on);show(FTR,on);if(!on)return;
+  const p=dec(t,B(TM.end.url),B(TM.end.url)+0.6);
+  st(CAP,{opacity:f3(p),transform:`translate(${f1(W/2-CW/2)}px,${f1(LAY.urlY-CH/2+(1-p)*12)}px)`});
+  st(FTR,{opacity:f3(p),transform:`translateY(${f1((1-p)*10)}px)`});
+});
 
 M.start();
