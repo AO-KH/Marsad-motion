@@ -4,8 +4,7 @@
    The track is the music of the user's clip (2026-12-20; it has no voices), 158.66 BPM, played from 4.44 s and faded
    in over 1.5 s: B(k) = 0.12601 + 0.37817·k s.
      0.1–1.8   a real night sky fades in with the music (fine stars, the Milky Way, a purple aurora either side), and
-               over the stars the company's data, scattered as in the user's second clip: glittering shelves, dotted
-               columns, streaks, glints and broken pixels of light, many along the odd light's level
+               over the stars the company's data as glowing stars (the user's change), scattered and twinkling slowly
      3.0–6.6   one light blinks, in pairs, off the beat and three beats apart (never at the same place in the bar),
                flaring each time in the clip's soft cross, which peaks with it:
                "Something just changed." · «شيء تغيّر للتو.»
@@ -28,11 +27,11 @@ window.CUTS=[];                                   // one continuous shot
 const L16={MK:[960,500],ringR:64,markW:230,ringStart:[-420,260],
   con:[[-380,-110],[-230,150],[170,170],[350,-40],[60,-175]],conBand:[300,700],lineY:110,en:76,ar:40,urlY:720,footY:976,
   band:[[1500,1080],[480,0]],bandW:150,aur:{ch:[0.26,0.84],rIn:90,rOut:300},
-  axis:[26,20],cross:[760,170,150],glitter:[14,6,130,340],dataOff:[[0,30,1920,270],[540,625,1380,815],[640,941,1280,1011]]};   // footY: the 48 s film's (1000 ran past the margin with the push-in)
+  cross:[760,170,150],glow:110,dataOff:[[0,30,1920,270],[540,625,1380,815],[640,941,1280,1011]]};   // footY: the 48 s film's (1000 ran past the margin with the push-in)
 const L916={MK:[540,880],ringR:72,markW:300,ringStart:[-300,520],
   con:[[-330,-170],[-200,170],[190,150],[340,-60],[50,-300]],conBand:[520,1090],lineY:330,en:62,ar:40,urlY:1120,footY:1450,
   band:[[1000,1920],[80,0]],bandW:150,aur:{ch:[0.2,0.8],rIn:90,rOut:320},
-  axis:[26,20],cross:[470,300,180],glitter:[12,6,120,280],dataOff:[[0,250,1080,500],[120,1025,960,1215],[220,1415,860,1485]]};
+  cross:[470,300,180],glow:90,dataOff:[[0,250,1080,500],[120,1025,960,1215],[220,1415,860,1485]]};
 const LAY=M.pick(L16,L916);
 // no text shows at t = 0, so nothing would ask for these faces before the first line: load them now, before the
 // renderer's document.fonts.ready
@@ -221,61 +220,31 @@ const SKY=(()=>{
   }
   const ODD=LIGHTS.length;LIGHTS.push({x:mx,y:my,z:1,s:2.6,ph:0,pd:5,vx:0,vy:0,t0:0});
   const CON=conP.map(([x,y])=>{LIGHTS.push({x,y,z:0.9,s:2.4,ph:r()*TAU,pd:3+4*r(),vx:(r()-0.5)*1.6,vy:(r()-0.5)*1.6,t0:TC});return LIGHTS.length-1;});
-  // the data, scattered as in the user's second clip (2026-12-20), over the stars: fragments of light (short streaks,
-  // most of them level or upright, glints, broken pixels, points), over a third of them along the odd light's axes
-  // like the clip's debris along its cross; clear of the odd light, the constellation's lights and the text. Its own
-  // seed, so the stars stay exactly where they were
-  const rd=M.mulberry(1984), DATA=[], IRI=[[140,225,255],[255,160,235],[150,150,255],[255,225,200]];
-  const off=(x,y)=>LAY.dataOff.some(([x0,y0,x1,y1])=>x>=x0&&x<=x1&&y>=y0&&y<=y1);
+  // the data, as glowing stars (the user's change, 2026-12-20: «غير هذي وخلها نجوم مضيئة» turned the clip's streaks,
+  // chips, shelves and columns into stars): brighter than the sky's stars, each a white core in a soft halo, the larger
+  // ones with four thin spikes; scattered over the sky, never in clumps, clear of the odd light, the constellation (its
+  // lights and its lines), the mark and the text, with room for their slow drift. Their own seed, so the stars stay
+  // exactly where they were
+  const rd=M.mulberry(1984), DATA=[], TINT=[[255,255,255],[238,230,255],[214,226,255],[255,216,246],[255,238,218]];
+  const MW2=LAY.markW/2, MH2=LAY.markW*1637/2145/2;
+  const seg=(x,y,[ax,ay],[bx,by])=>{const vx=bx-ax,vy=by-ay,u=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy)));
+    return Math.hypot(x-ax-u*vx,y-ay-u*vy);};
+  const keep=(x,y,e)=>Math.hypot(x-mx,y-my)>=100+e&&conP.every(p=>Math.hypot(x-p[0],y-p[1])>=56+e&&seg(x,y,[mx,my],p)>=30+e)
+    &&!(Math.abs(x-mx)<MW2+e+24&&Math.abs(y-my)<MH2+e+24)
+    &&!LAY.dataOff.some(([x0,y0,x1,y1])=>x+e>x0-24&&x-e<x1+24&&y+e>y0-24&&y-e<y1+24)&&x-e>6&&x+e<W-6&&y-e>6&&y+e<H-6;
   const onBeat=t=>{const k=(t-B(0))/(B(1)-B(0));return Math.abs(k-Math.round(k))<0.18;};
   const glintTimes=[];
-  while(DATA.length<190){
-    const u=rd(), band=u<0.22?'h':u<0.38?'v':null;
-    const x=band==='v'?mx+(rd()-0.5)*2*LAY.axis[1]:rd()*W, y=band==='h'?my+(rd()-0.5)*2*LAY.axis[0]:rd()*H;
-    const kind=(v=>v<0.56?'dash':v<0.7?'glint':v<0.85?'chip':'dot')(rd()), z=0.35+0.65*rd();
-    const level=rd()<(band==='h'?0.85:band==='v'?0.15:0.58), axial=band?true:rd()<0.82;
-    const ang=kind==='dash'?(axial?(level?0:90)+(rd()-0.5)*4:rd()*180):0;
-    const len=kind==='dash'?Math.round(5+30*rd()**1.8):kind==='glint'?Math.round(5+9*rd()):0;
-    const c=rd(), col=c<0.62?[226,204,255].map(v=>Math.round(v+(255-v)*z)):IRI[c<0.76?0:c<0.9?1:c<0.96?2:3];
-    const chroma=kind==='dash'&&rd()<0.22;
-    const bits=kind==='chip'?Array.from({length:2+Math.floor(4*rd())},()=>[Math.round((rd()-0.5)*11),Math.round((rd()-0.5)*11),1.5+1.3*rd(),
-      (rd()<0.5?IRI[Math.floor(rd()*3)]:[230,215,255]).join(','),(0.5+0.5*rd()).toFixed(2)]):null;
-    const ph=rd()*TAU, pd=1.6+3.4*rd(), vx=(rd()-0.5)*2*z, vy=(rd()-0.5)*1.5*z, ng=(v=>v<0.42?0:v<0.87?1:2)(rd());
-    if(Math.hypot(x-mx,y-my)<96||conP.some(([cx,cy])=>Math.hypot(x-cx,y-cy)<44)||off(x,y)||x<4||x>W-4||y<4||y>H-4)continue;
+  for(let tries=0;DATA.length<LAY.glow&&tries<40000;tries++){
+    const x=rd()*W, y=rd()*H, z=0.35+0.65*rd(), r=1.1+1.2*z, R=Math.round(Math.max(3.4*r,6+9*z*z)), spike=rd()<0.15+0.5*z*z?Math.round(8+16*z):0;
+    if(!keep(x,y,Math.max(R,spike))||DATA.some(d=>Math.hypot(d.x-x,d.y-y)<40))continue;
+    const c=rd(), col=TINT[c<0.45?0:c<0.68?1:c<0.84?2:c<0.94?3:4];
+    const ph=rd()*TAU, pd=2+3*rd(), vx=(rd()-0.5)*1.0, vy=(rd()-0.5)*0.8, ng=(v=>v<0.4?0:v<0.85?1:2)(rd());
     // a glint or two each, off the beat, never more than four within 0.15 s of each other
     const glints=[];
-    for(let n=0,tries=0;n<ng&&tries<40;tries++){const tg=B(TM.sky.in[1])+(14.6-B(TM.sky.in[1]))*rd();
+    for(let n=0,k=0;n<ng&&k<40;k++){const tg=B(TM.sky.in[1])+(14.6-B(TM.sky.in[1]))*rd();
       if(onBeat(tg)||glintTimes.filter(v=>Math.abs(v-tg)<=0.15).length>=4||glints.some(v=>Math.abs(v-tg)<1))continue;
       glints.push(tg);glintTimes.push(tg);n++;}
-    DATA.push({kind,x,y,z,ang,len,col,chroma,bits,ph,pd,vx,vy,glints});
-  }
-  // the clip's glitter: flat shelves of tiny specks with a sharp lower edge, most a little above or below the odd
-  // light's level (the clip's swarms along its cross's level arm), and dotted columns beside its upright arm; clear of
-  // the text, the odd light and the constellation's lights. Each shimmers by crossing over between two sets of specks
-  const rc=M.mulberry(777), CLUSTERS=[], GLIT=[[230,215,255],[230,215,255],[140,225,255],[120,200,255],[150,160,255],[255,160,235],[255,215,150]];
-  const clear=(x,y,w,h)=>{const x0=x-w/2,y0=y-h/2,x1=x+w/2,y1=y+h/2;
-    return [[x0,y0],[x1,y0],[x0,y1],[x1,y1],[x,y]].every(([px,py])=>Math.hypot(px-mx,py-my)>=130)
-      &&!LAY.dataOff.some(([a0,b0,a1,b1])=>x1>a0-12&&x0<a1+12&&y1>b0-12&&y0<b1+12)
-      &&conP.every(([cx,cy])=>cx<x0-30||cx>x1+30||cy<y0-30||cy>y1+30)&&x0>8&&x1<W-8&&y0>8&&y1<H-8;};
-  const apart=(x,y,w,h,m)=>CLUSTERS.every(c=>Math.abs(c.x-x)>=(c.w+w)/2+m||Math.abs(c.y-y)>=(c.h+h)/2+m);
-  const specks=(kind,w,h)=>{const n=kind==='shelf'?Math.max(40,Math.round(w*h*0.04)):Math.max(24,Math.round(h*0.35)), out=[];
-    // a shelf's top edge rises and falls along it (two slow bumps), its lower edge stays straight
-    const b1=rc()*TAU, b2=rc()*TAU, top=sx=>0.45+0.55*(0.5+0.25*Math.sin(TAU*1.3*sx/w+b1)+0.25*Math.sin(TAU*2.7*sx/w+b2));
-    for(let i=0;i<n;i++){const u=rc(), sx=kind==='shelf'?(rc()-0.5)*w:(rc()-0.5)*3, sy=kind==='shelf'?h/2-h*top(sx)*u*u:(rc()-0.5)*h;
-      const fade=kind==='shelf'?Math.pow(1-u*u,0.8)*Math.pow(Math.sin(Math.PI*(sx/w+0.5)),0.5):Math.pow(Math.sin(Math.PI*(sy/h+0.5)),0.6);
-      out.push([sx,sy,1+0.8*rc(),GLIT[Math.floor(rc()*GLIT.length)].join(','),+(fade*(0.5+0.5*rc())).toFixed(2),rc()<0.5?0:1]);}
-    return out;};
-  // half of them along the odd light's level first (where the text leaves room), then the rest anywhere
-  for(let tries=0;CLUSTERS.length<LAY.glitter[0]&&tries<8000;tries++){
-    const w=LAY.glitter[2]+(LAY.glitter[3]-LAY.glitter[2])*rc(), h=18+40*rc(), near=CLUSTERS.length<Math.ceil(LAY.glitter[0]/2);
-    const x=rc()*W, y=near?my+(rc()<0.5?-1:1)*(130+100*rc()):rc()*H;
-    if(!clear(x,y,w,h)||!apart(x,y,w,h,20))continue;
-    CLUSTERS.push({kind:'shelf',x,y,w,h,specks:specks('shelf',w,h),base:0.6+0.3*rc(),pd:1.2+1.0*rc(),ph:rc()*TAU,vx:(rc()-0.5)*1.6,vy:(rc()-0.5)*0.8});
-  }
-  for(let tries=0;CLUSTERS.length<LAY.glitter[0]+LAY.glitter[1]&&tries<4000;tries++){
-    const w=6, h=60+120*rc(), x=mx+(rc()<0.5?-1:1)*(30+90*rc()), y=rc()*H;
-    if(!clear(x,y,w,h)||!apart(x,y,w,h,16))continue;
-    CLUSTERS.push({kind:'column',x,y,w,h,specks:specks('column',w,h),base:0.45+0.3*rc(),pd:1.2+1.0*rc(),ph:rc()*TAU,vx:(rc()-0.5)*0.6,vy:(rc()-0.5)*1.2});
+    DATA.push({kind:'star',x,y,z,r,R,spike,col,ph,pd,vx,vy,glints});
   }
   const ramp=t=>dec(t,B(TM.sky.in[0]),B(TM.sky.in[1]));
   const PEAKS=TM.blink.peaks.map(B);
@@ -306,15 +275,12 @@ const SKY=(()=>{
       a:dec(t,B(TM.ring.in),B(TM.ring.in+1))*(1-f)};
   }
   const linesAt=t=>CON.map((j,n)=>({i:ODD,j,p:lineP(n,t),a:lineA(t)}));
-  // a fragment: a faster flicker than the stars' (1.6-5 s), a glint or two (up in 0.07 s, down in 0.32 s), in with the
-  // sky and dimmed with it
-  const genv=d=>d<-0.07||d>0.32?0:d<0?ez.sin((d+0.07)/0.07):1-ez.dec(d/0.32);
+  // a glowing star: a slow twinkle (2-5 s), a glint or two (up in 0.1 s, down in 0.4 s), in with the sky and dimmed with it
+  const genv=d=>d<-0.1||d>0.4?0:d<0?ez.sin((d+0.1)/0.1):1-ez.dec(d/0.4);
   function dataAt(i,t){
     const d=DATA[i], g=Math.max(0,...d.glints.map(v=>genv(t-v)));
-    return {x:d.x+d.vx*t,y:d.y+d.vy*t,b:Math.min(1,(0.22+0.5*d.z)*(0.7+0.3*Math.sin(TAU*t/d.pd+d.ph))+0.6*g)*ramp(t)*dim(t)};
+    return {x:d.x+d.vx*t,y:d.y+d.vy*t,b:Math.min(1,(0.42+0.4*d.z)*(0.8+0.2*Math.sin(TAU*t/d.pd+d.ph))+0.45*g)*ramp(t)*dim(t)};
   }
-  function clusterAt(i,t){const c=CLUSTERS[i], s=Math.sin(TAU*t/c.pd+c.ph), k=c.base*ramp(t)*dim(t);
-    return {x:c.x+c.vx*t,y:c.y+c.vy*t,a:k*(0.6+0.4*s),b:k*(0.6-0.4*s)};}
   // the odd light's flare, as at the heart of the clip: a thin cross whose arms grow with each blink and hold while the
   // ring holds the light, then fold away into the mark (sine eases: it never jumps)
   // (it rises with the blink, from 0.2 s before the light's peak, peaks with it, off the beat, and fades in 0.45 s)
@@ -331,7 +297,7 @@ const SKY=(()=>{
     return {a,A:{x:-6*t,y:-3.5*t,rot:0.022*u,s:1+0.05*u,k:0.9+0.1*Math.sin(TAU*t/9.7+0.8)},
       B:{x:5*t,y:3*t,rot:-0.018*u,s:1.06-0.06*u,k:0.5+0.08*Math.sin(TAU*t/7.3+2.1)}};
   }
-  return {LIGHTS,ODD,CON,FIELD,DATA,CLUSTERS,lightAt,dataAt,clusterAt,crossAt,ringAt,linesAt,auroraAt,ramp,dim};
+  return {LIGHTS,ODD,CON,FIELD,DATA,lightAt,dataAt,crossAt,ringAt,linesAt,auroraAt,ramp,dim};
 })();
 window.SKY=SKY;
 function drawBand(t){const k=SKY.ramp(t)*SKY.dim(t);if(k<0.004)return;
@@ -366,55 +332,26 @@ function drawSky(t){
   g.fillStyle=`rgba(242,155,255,${f3(0.55*o.b)})`;g.beginPath();g.arc(o.x,o.y,4.6+2.2*k,0,2*Math.PI);g.fill();
   g.fillStyle=`rgba(255,217,250,${f3(o.b)})`;g.beginPath();g.arc(o.x,o.y,2.4+0.8*k,0,2*Math.PI);g.fill();
 }
-// a fragment's look, drawn once at full strength (dataAt gives its alpha each frame)
+// a glowing star, drawn once at full strength (dataAt gives its alpha each frame): a soft halo, four thin spikes on
+// the larger ones, a white core
 function sprite(d){
-  const c=document.createElement('canvas'), x=c.getContext('2d'), col=d.col.join(',');
-  if(d.kind==='dash'){
-    const L=d.len, A=d.ang*Math.PI/180, ca=Math.cos(A), sa=Math.sin(A), pad=6;
-    const w=Math.ceil(Math.abs(ca)*L+Math.abs(sa)*4)+2*pad, h=Math.ceil(Math.abs(sa)*L+Math.abs(ca)*4)+2*pad;
-    c.width=w;c.height=h;const cx=w/2, cy=h/2, x0=cx-ca*L/2, y0=cy-sa*L/2, x1=cx+ca*L/2, y1=cy+sa*L/2;
-    const line=(o,lw,rgb,a)=>{const nx=-sa*o, ny=ca*o, gr=x.createLinearGradient(x0+nx,y0+ny,x1+nx,y1+ny);
-      gr.addColorStop(0,`rgba(${rgb},0)`);gr.addColorStop(0.3,`rgba(${rgb},${a})`);gr.addColorStop(0.7,`rgba(${rgb},${a})`);gr.addColorStop(1,`rgba(${rgb},0)`);
-      x.strokeStyle=gr;x.lineWidth=lw;x.lineCap='round';x.beginPath();x.moveTo(x0+nx,y0+ny);x.lineTo(x1+nx,y1+ny);x.stroke();};
-    line(0,3.6,col,0.2);                                                        // its glow
-    if(d.chroma){line(-1.3,1.1,'120,225,255',0.6);line(1.3,1.1,'255,140,235',0.6);}   // a split edge, as in the clip
-    line(0,d.z>0.7?1.5:1.15,col,1);
-    return {c,ox:cx,oy:cy};
-  }
-  if(d.kind==='glint'){
-    const L=d.len, n=Math.ceil(2*L+8), m=n/2;c.width=c.height=n;
-    for(const v of [0,1]){const gr=v?x.createLinearGradient(m,m-L,m,m+L):x.createLinearGradient(m-L,m,m+L,m);
-      gr.addColorStop(0,`rgba(${col},0)`);gr.addColorStop(0.5,`rgba(${col},0.85)`);gr.addColorStop(1,`rgba(${col},0)`);
-      x.fillStyle=gr;if(v)x.fillRect(m-0.6,m-L,1.2,2*L);else x.fillRect(m-L,m-0.6,2*L,1.2);}
-    const rg=x.createRadialGradient(m,m,0,m,m,3.2);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(0.4,`rgba(${col},0.7)`);rg.addColorStop(1,`rgba(${col},0)`);
-    x.fillStyle=rg;x.beginPath();x.arc(m,m,3.2,0,2*Math.PI);x.fill();
-    return {c,ox:m,oy:m};
-  }
-  if(d.kind==='chip'){c.width=c.height=20;for(const [px,py,sz,rgb,a] of d.bits){x.fillStyle=`rgba(${rgb},${a})`;x.fillRect(10+px,10+py,sz,sz);}return {c,ox:10,oy:10};}
-  c.width=c.height=10;const rg=x.createRadialGradient(5,5,0,5,5,3.4);
-  rg.addColorStop(0,`rgba(${col},1)`);rg.addColorStop(0.35,`rgba(${col},0.55)`);rg.addColorStop(1,`rgba(${col},0)`);
-  x.fillStyle=rg;x.beginPath();x.arc(5,5,3.4,0,2*Math.PI);x.fill();return {c,ox:5,oy:5};
+  const e=Math.ceil(Math.max(d.R,d.spike))+2, c=document.createElement('canvas'), x=c.getContext('2d'), col=d.col.join(',');
+  c.width=c.height=2*e;
+  const h=x.createRadialGradient(e,e,0,e,e,d.R);
+  h.addColorStop(0,`rgba(${col},0.62)`);h.addColorStop(0.25,`rgba(${col},0.3)`);h.addColorStop(0.6,`rgba(${col},0.09)`);h.addColorStop(1,`rgba(${col},0)`);
+  x.fillStyle=h;x.beginPath();x.arc(e,e,d.R,0,2*Math.PI);x.fill();
+  if(d.spike)for(const v of [0,1]){const L=d.spike, gr=v?x.createLinearGradient(e,e-L,e,e+L):x.createLinearGradient(e-L,e,e+L,e);
+    gr.addColorStop(0,`rgba(${col},0)`);gr.addColorStop(0.5,`rgba(${col},0.75)`);gr.addColorStop(1,`rgba(${col},0)`);
+    x.fillStyle=gr;if(v)x.fillRect(e-0.55,e-L,1.1,2*L);else x.fillRect(e-L,e-0.55,2*L,1.1);}
+  const k=x.createRadialGradient(e,e,0,e,e,1.7*d.r);
+  k.addColorStop(0,'rgba(255,255,255,1)');k.addColorStop(0.45,`rgba(${col},0.9)`);k.addColorStop(1,`rgba(${col},0)`);
+  x.fillStyle=k;x.beginPath();x.arc(e,e,1.7*d.r,0,2*Math.PI);x.fill();
+  return {c,ox:e,oy:e};
 }
 const SPR=SKY.DATA.map(sprite);
 function drawData(t){
-  g.save();
-  for(let i=0;i<SPR.length;i++){const p=SKY.dataAt(i,t);if(p.b<0.004)continue;g.globalAlpha=p.b;g.drawImage(SPR[i].c,p.x-SPR[i].ox,p.y-SPR[i].oy);}
-  g.restore();
-}
-const CSPR=SKY.CLUSTERS.map(c=>[0,1].map(v=>{const cv=document.createElement('canvas'), x=cv.getContext('2d');
-  cv.width=Math.ceil(c.w+12);cv.height=Math.ceil(c.h+12);const m=[cv.width/2,cv.height/2];
-  if(c.kind==='shelf'){x.save();x.translate(m[0],m[1]+c.h*0.25);x.scale(c.w/2/10,c.h/2/10);     // a faint haze under its specks
-    const e=x.createRadialGradient(0,0,0,0,0,10);e.addColorStop(0,'rgba(150,150,255,0.12)');e.addColorStop(1,'rgba(150,150,255,0)');
-    x.fillStyle=e;x.beginPath();x.arc(0,0,10,0,2*Math.PI);x.fill();x.restore();
-    const ed=x.createLinearGradient(m[0]-c.w/2,0,m[0]+c.w/2,0);                                  // its crisp lower edge
-    ed.addColorStop(0,'rgba(200,210,255,0)');ed.addColorStop(0.5,'rgba(200,210,255,0.22)');ed.addColorStop(1,'rgba(200,210,255,0)');
-    x.fillStyle=ed;x.fillRect(m[0]-c.w/2,m[1]+c.h/2-1,c.w,1);}
-  for(const [sx,sy,sz,rgb,a,vv] of c.specks){if(vv!==v)continue;x.fillStyle=`rgba(${rgb},${a})`;x.fillRect(m[0]+sx-sz/2,m[1]+sy-sz/2,sz,sz);}
-  return cv;}));
-function drawClusters(t){
   g.save();g.globalCompositeOperation='lighter';
-  for(let i=0;i<CSPR.length;i++){const c=SKY.clusterAt(i,t);
-    for(const [cv,al] of [[CSPR[i][0],c.a],[CSPR[i][1],c.b]]){if(al<0.004)continue;g.globalAlpha=al;g.drawImage(cv,c.x-cv.width/2,c.y-cv.height/2);}}
+  for(let i=0;i<SPR.length;i++){const p=SKY.dataAt(i,t);if(p.b<0.004)continue;g.globalAlpha=p.b;g.drawImage(SPR[i].c,p.x-SPR[i].ox,p.y-SPR[i].oy);}
   g.restore();
 }
 // the flare: a soft bloom, two soft anamorphic bands (wide and thin), the thin bright arms, and two fainter streaks
@@ -442,7 +379,6 @@ function drawCross(t){
 paint(-1.5,KEND,drawBand);
 paint(-1.5,KEND,drawAurora);
 paint(-1.5,KEND,drawField);
-paint(-1.5,KEND,drawClusters);
 paint(-1.5,KEND,drawData);
 paint(-1.5,KEND,drawSky);
 paint(-1.5,KEND,drawCross);
