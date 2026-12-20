@@ -20,11 +20,14 @@ PAD = 2     # blanked area grows this much around the slot
 RING = 3    # colour is sampled from this band just outside the padded slot
 INSET = 4   # the check looks inside the slot shrunk by this much
 
-# name, source, slot box, expected size
+# name, source, blanked boxes, expected size
+# Monitors and Decisions also lose their page subtitle line (measured lit-text extents
+# x 1582-2301 / 1623-2303, padded ~6 px): it carries banned text. Underline, heading and
+# breadcrumbs stay untouched.
 BASES = [
-    ('monitors-base.png', APP / 'monitors.png', (66, 745, 2302, 867), (2880, 1610)),
-    ('decisions-base.png', APP / 'decisions.png', (64, 952, 2304, 1364), (2880, 1610)),
-    ('passport-base.png', JUP / 'passport-modal.png', (105, 570, 3255, 888), (3360, 5530)),
+    ('monitors-base.png', APP / 'monitors.png', [(66, 745, 2302, 867), (1576, 442, 2307, 497)], (2880, 1610)),
+    ('decisions-base.png', APP / 'decisions.png', [(64, 952, 2304, 1364), (1617, 485, 2309, 530)], (2880, 1610)),
+    ('passport-base.png', JUP / 'passport-modal.png', [(105, 570, 3255, 888)], (3360, 5530)),
 ]
 SEAL = ('passport-seal.png', JUP / 'passport-modal.png', (105, 570, 3255, 888), (3150, 318))
 # projects-base.png already exists (never modified): f1-f4 of the Projects shot, x2
@@ -45,13 +48,13 @@ def ring_median(a, box):
     return np.median(a[m], axis=0)
 
 
-def blank(src, box_px, out):
-    """Fill the slot, padded PAD px, with the median colour of the ring around it."""
+def blank(src, boxes, out):
+    """Fill each box, padded PAD px, with the median colour of the ring around it (measured on the source)."""
     im = Image.open(src)
     a = np.array(im)
-    c = ring_median(a, box_px)
-    l, u, r, d = grow(box_px, PAD)
-    a[u:d, l:r] = np.round(c).astype(a.dtype)
+    fills = [(grow(b, PAD), np.round(ring_median(a, b)).astype(a.dtype)) for b in boxes]
+    for (l, u, r, d), c in fills:
+        a[u:d, l:r] = c
     Image.fromarray(a, im.mode).save(out)
 
 
@@ -61,8 +64,8 @@ def crop(src, box_px, out):
 
 def build():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, src, box, _ in BASES:
-        blank(src, box, OUT / name)
+    for name, src, boxes, _ in BASES:
+        blank(src, boxes, OUT / name)
     crop(SEAL[1], SEAL[2], OUT / SEAL[0])
 
 
@@ -74,7 +77,7 @@ def check():
         print(('PASS ' if ok else 'FAIL ') + msg)
         fails += 0 if ok else 1
 
-    for name, src, box, size in BASES:
+    for name, src, boxes, size in BASES:
         p = OUT / name
         if not p.exists():
             rep(False, f'{name} exists'); continue
@@ -83,17 +86,18 @@ def check():
         if b.size != s.size or b.mode != s.mode:
             continue
         ab, as_ = np.array(b), np.array(s)
-        l, u, r, d = grow(box, PAD)
         outside = np.ones(ab.shape[:2], bool)
-        outside[u:d, l:r] = False
+        for box in boxes:
+            l, u, r, d = grow(box, PAD)
+            outside[u:d, l:r] = False
         nd = int((ab[outside] != as_[outside]).any(axis=-1).sum())
         rep(nd == 0, f'{name} equals its source outside the slot padded {PAD} px ({nd} differing px)')
-        l, u, r, d = grow(box, -INSET)
-        inside = ab[u:d, l:r].reshape(-1, ab.shape[2])
-        span = (inside.max(0).astype(int) - inside.min(0).astype(int)).max()
-        med = ring_median(as_, box)
-        dev = np.abs(inside.astype(float) - med).max()
-        rep(span <= 2 and dev <= 3, f'{name} slot is empty and matches the page (span {span}, off ring median {dev:.1f})')
+        for box in boxes:
+            l, u, r, d = grow(box, -INSET)
+            inside = ab[u:d, l:r].reshape(-1, ab.shape[2])
+            span = (inside.max(0).astype(int) - inside.min(0).astype(int)).max()
+            dev = np.abs(inside.astype(float) - ring_median(as_, box)).max()
+            rep(span <= 2 and dev <= 3, f'{name} box {box} is empty and matches the page (span {span}, off ring median {dev:.1f})')
 
     p = OUT / SEAL[0]
     if not p.exists():
