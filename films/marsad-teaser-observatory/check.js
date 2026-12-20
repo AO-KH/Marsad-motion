@@ -10,7 +10,9 @@ const path = require('path');
 const DIR = __dirname;
 const ROOT = path.resolve(DIR, '..', '..');
 const SLUG = 'marsad-teaser-observatory';
-const PH = 0.615, MB = 60 / 140;              // "Other World": 140 BPM, first downbeat 0.615 s
+// the music of the user's clip (2026-12-20): 158.66 BPM, a downbeat at 0.028 s in the track, played from 4.44 s, so the
+// film's first downbeat is at (0.028 - 4.44) mod one bar = 0.12601 s
+const PH = 0.12601, MB = 60 / 158.66;
 const B = k => PH + k * MB;
 const LAST = 15 - 1 / 30;
 const SIZE = { '16x9': [1920, 1080], '9x16': [1080, 1920] };
@@ -20,12 +22,12 @@ const eq = (a, b) => assert.deepStrictEqual(a, b);
 const ok = (c, m) => assert.ok(c, m);
 const longestRun = bools => { let best = 0, run = 0; for (const b of bools) { run = b ? run + 1 : 0; if (run > best) best = run; } return best; };
 
-const T = { sky: { in: [-1, 3] }, blink: { peaks: [5.5, 6.25, 8.5, 9.25, 11.5, 12.25, 13.75], steady: [15, 16] },
-  line1: { at: 5.5, out: 13 }, ring: { in: 10, rest: 15 }, con: { at: 16, step: 0.6, each: 1.25 },
-  line2: { at: 16, out: 24 }, mark: { hit: 20, land: [20, 21.5] }, end: { url: 24, fade: [20, 22] } };
+const T = { sky: { in: [0, 4.5] }, blink: { peaks: [7.5, 8.25, 11.5, 12.25, 15.5, 16.25, 17.75], steady: [19, 20] },
+  line1: { at: 7.5, out: 16 }, ring: { in: 13, rest: 19 }, con: { at: 20, step: 0.6, each: 1.25 },
+  line2: { at: 20, out: 28.5 }, mark: { hit: 24, land: [24, 25.5] }, end: { url: 28, fade: [24, 26] } };
 const SPEC = {
-  music: { file: 'fit/lilyj-other-world.mp3', bpm: 140, downbeat: 0.615, start: 0, fade_out: 1.6, true_peak: -3 },
-  sfx: [{ type: 'swoosh', beat: 15, gain: -10, seed: 71, dur: 0.9, rise: 0.7, f0: 400, f1: 2400, f2: 700, body: 0.35, pan0: 0, pan1: 0, width: 0.4 }],
+  music: { file: 'fit/marsad-teaser-music.wav', bpm: 158.66, downbeat: 0.028, start: 4.44, fade_in: 1.5, fade_out: 1.6, true_peak: -3 },
+  sfx: [{ type: 'swoosh', beat: 19, gain: -19, seed: 71, dur: 0.9, rise: 0.7, f0: 400, f1: 2400, f2: 700, body: 0.35, pan0: 0, pan1: 0, width: 0.4 }],
   timing: T,
   copy: { l1: { en: 'Something just changed.', g: [], d: [], ar: 'شيء تغيّر للتو.', k0: T.line1.at, k1: T.line1.out },
           l2: { en: 'Marsad saw it.', g: ['saw', 'it.'], d: [], ar: 'مرصد رآه.', k0: T.line2.at, k1: T.line2.out } },
@@ -66,7 +68,7 @@ check('config', 'film.json', async () => {
   eq(j.duration, 15); eq(j.formats, ['9x16', '16x9']); eq(j.music, SPEC.music); eq(j.sfx, SPEC.sfx); eq(j.sfx_level, -23);
 });
 check('config', 'page', async (page, fmt) => {
-  eq(await page.evaluate(() => [DEMO.duration, DEMO.bpm, DEMO.phase, window.CUTS, window.TIMING, M.W, M.H]), [15, 140, 0.615, [], SPEC.timing, ...SIZE[fmt]]);
+  eq(await page.evaluate(() => [DEMO.duration, DEMO.bpm, DEMO.phase, window.CUTS, window.TIMING, M.W, M.H]), [15, SPEC.music.bpm, PH, [], SPEC.timing, ...SIZE[fmt]]);
   ok(await page.evaluate(() => document.fonts.check("500 40px PlexAR") && document.fonts.check("500 76px Inter")));
 });
 check('noui', 'no app image, plate or cursor', async page => {        // Review Focus 5
@@ -170,11 +172,17 @@ check('stars', 'dense and fine like the reference, the odd light still clear', a
   ok(r.vis >= 2000 && r.vis <= 6000, 'stars over +90: ' + r.vis); ok(r.bright >= 800, 'stars over +130: ' + r.bright);
   ok(r.clear === 0, r.clear + ' bright stars crowd the odd light'); ok(r.dark0 === 0, 'stars lit at t = 0');
 });
+check('stars', 'the sky is still painted on the last frame', async page => {
+  // the painters run while B(k0) <= t <= B(k1), k in beats: at a faster tempo a fixed end beat stops short of 15 s
+  const n = await at(page, LAST, () => __stars(60).length);
+  ok(n >= 500, 'stars over +60 on the last frame: ' + n);
+});
 check('aurora', 'a purple aurora fades in and flows slowly, never flashes, and keeps the lines legible', async (page, fmt) => {
   const a = await sweep(page, 0, LAST, 1 / 30, () => window.SKY.auroraAt(window.__t).a);
   ok(a[0] < 0.02, 'lit at t = 0'); ok(Math.max(...a) >= 0.5, 'too faint: ' + Math.max(...a));
   ok(a.slice(1).every((v, i) => Math.abs(v - a[i]) <= 0.02), 'jumps by more than 0.02 in a frame');
-  const cover = await at(page, B(16), () => { const cv = document.querySelector('.jp-stage canvas'), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+  // the aurora at its fullest, as the constellation starts
+  const cover = await at(page, B(T.con.at), () => { const cv = document.querySelector('.jp-stage canvas'), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
     let n = 0; for (let i = 0; i < d.length; i += 16) if (d[i + 2] > d[i + 1] + 14 && d[i] > d[i + 1] + 6) n++; return n / (d.length / 16); });
   ok(cover >= 0.15 && cover <= 0.7, 'purple covers ' + (100 * cover).toFixed(0) + ' % of the frame');
   for (const [key, t] of [['l1', (B(T.line1.at) + B(T.line1.out)) / 2], ['l2', (B(T.line2.at) + B(T.line2.out)) / 2]]) {

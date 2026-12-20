@@ -1,23 +1,25 @@
 /* Marsad — Teaser, "The Observatory" (15 s, no UI). 9:16 first, plus a 16:9 copy, from this one file.
    Spec: docs/superpowers/specs/2026-12-20-marsad-teaser-observatory-design.md
    Plan: docs/superpowers/plans/2026-12-20-marsad-teaser-observatory.md
-   The track is Lily J, "Other World" (140 BPM), played from 0 s: B(k) = 0.615 + 0.42857·k s.
-     0.2–1.9   a real night sky fades in with the first swell (fine stars, the Milky Way, a purple aurora either side);
+   The track is the music of the user's clip (2026-12-20; it has no voices), 158.66 BPM, played from 4.44 s and faded
+   in over 1.5 s: B(k) = 0.12601 + 0.37817·k s.
+     0.1–1.8   a real night sky fades in with the music (fine stars, the Milky Way, a purple aurora either side);
                its brighter stars are the company's data
-     3.0–6.5   one light blinks, in pairs, off the beat: "Something just changed." · «شيء تغيّر للتو.»
-     4.9–7.0   a ring of light glides in with the second swell and comes to rest around it
-     7.5–9.0   in the silence five lines draw from it to five lights, a constellation: "Marsad saw it." · «مرصد رآه.»
-     9.19      the hit: the ring folds into the Marsad mark (no overshoot, no punch) and the constellation fades
-     10.9–15   marsadnasl.com and NASL TECHNOLOGIES · RIYADH, held to the last frame
+     3.0–6.8   one light blinks, in pairs, off the beat: "Something just changed." · «شيء تغيّر للتو.»
+     5.0–7.3   a ring of light glides in with the second swell and comes to rest around it
+     7.7–9.1   in the music's breakdown five lines draw from it to five lights, a constellation: "Marsad saw it." · «مرصد رآه.»
+     9.20      the hit, as the bass comes back: the ring folds into the Marsad mark (no overshoot, no punch) and the
+               constellation fades
+     10.7–15   marsadnasl.com (on the next strong kick) and NASL TECHNOLOGIES · RIYADH, held to the last frame
    Rules: the main theme's exact values; no UI of any kind; nothing pulses on the beat; no shake, whip, spin or flash;
    English first with a natural Arabic sentence under it (PlexAR ≥ 36 px); in 9:16 all text and the mark stay inside
    x 90–990, y 250–1520 (social apps cover the rest). Everything on the canvas is a pure function of t on window.SKY,
    which check.js reads. */
 
 /* ---------------- timing (film beats) and layout ---------------- */
-const TM={sky:{in:[-1,3]},blink:{peaks:[5.5,6.25,8.5,9.25,11.5,12.25,13.75],steady:[15,16]},
-  line1:{at:5.5,out:13},ring:{in:10,rest:15},con:{at:16,step:0.6,each:1.25},
-  line2:{at:16,out:24},mark:{hit:20,land:[20,21.5]},end:{url:24,fade:[20,22]}};
+const TM={sky:{in:[0,4.5]},blink:{peaks:[7.5,8.25,11.5,12.25,15.5,16.25,17.75],steady:[19,20]},
+  line1:{at:7.5,out:16},ring:{in:13,rest:19},con:{at:20,step:0.6,each:1.25},
+  line2:{at:20,out:28.5},mark:{hit:24,land:[24,25.5]},end:{url:28,fade:[24,26]}};
 window.TIMING=TM;
 window.CUTS=[];                                   // one continuous shot
 const L16={MK:[960,500],ringR:64,markW:230,ringStart:[-420,260],
@@ -72,6 +74,8 @@ function dust(t,a){const WW=W+20,HH=H+20;for(const d of DUST){const x=((d.x+d.vx
 // the painters: paint(k0, k1, fn) runs fn(t) every frame while B(k0) ≤ t ≤ B(k1), in the order registered
 const PAINT=[];
 const paint=(k0,k1,fn)=>{PAINT.push({a:B(k0),b:B(k1),fn});};
+// the film's last beat and one more, so a painter given KEND runs to the last frame at any tempo
+const KEND=(DEMO.duration-B(0))/(B(1)-B(0))+1;
 M.track(t=>{
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;
   g.fillStyle='#06050E';g.fillRect(0,0,W,H);
@@ -240,10 +244,11 @@ const SKY=(()=>{
       a:dec(t,B(TM.ring.in),B(TM.ring.in+1))*(1-f)};
   }
   const linesAt=t=>CON.map((j,n)=>({i:ODD,j,p:lineP(n,t),a:lineA(t)}));
-  // the aurora: in with the sky to 0.65, up to 0.95 with the second swell, back to 0.55 on the end card (sine eases:
-  // at most 0.016 a frame); its two layers drift apart, turn a degree or so and breathe on slow periods of their own
+  // the aurora: in with the sky to 0.65, up to 0.95 with the ring's glide, back to 0.55 on the end card (sine eases:
+  // at most 0.018 a frame); its two layers drift apart, turn a degree or so and breathe on slow periods of their own
   function auroraAt(t){
-    const a=0.65*ez.sin(P(t,B(-1),B(4)))+0.3*ez.sin(P(t,B(10),B(15)))-0.4*ez.sin(P(t,B(21),B(25))), u=t/15;
+    const a=0.65*ez.sin(P(t,B(TM.sky.in[0]),B(TM.sky.in[1]+1)))+0.3*ez.sin(P(t,B(TM.ring.in),B(TM.ring.rest)))
+      -0.4*ez.sin(P(t,B(TM.mark.hit+1),B(TM.end.url+1))), u=t/15;
     return {a,A:{x:-6*t,y:-3.5*t,rot:0.022*u,s:1+0.05*u,k:0.9+0.1*Math.sin(TAU*t/9.7+0.8)},
       B:{x:5*t,y:3*t,rot:-0.018*u,s:1.06-0.06*u,k:0.5+0.08*Math.sin(TAU*t/7.3+2.1)}};
   }
@@ -282,16 +287,16 @@ function drawSky(t){
   g.fillStyle=`rgba(242,155,255,${f3(0.55*o.b)})`;g.beginPath();g.arc(o.x,o.y,4.6+2.2*k,0,2*Math.PI);g.fill();
   g.fillStyle=`rgba(255,217,250,${f3(o.b)})`;g.beginPath();g.arc(o.x,o.y,2.4+0.8*k,0,2*Math.PI);g.fill();
 }
-paint(-1.5,34,drawBand);
-paint(-1.5,34,drawAurora);
-paint(-1.5,34,drawField);
-paint(-1.5,34,drawSky);
+paint(-1.5,KEND,drawBand);
+paint(-1.5,KEND,drawAurora);
+paint(-1.5,KEND,drawField);
+paint(-1.5,KEND,drawSky);
 
-/* ================= k5.5–13: line 1, over the blinks ================= */
+/* ================= k7.5–16: line 1, over the blinks ================= */
 jt({at:B(TM.line1.at),out:B(TM.line1.out),fade:[B(TM.line1.out)-0.6,B(TM.line1.out)],y:LAY.lineY,size:LAY.en,arSize:LAY.ar,
   words:['Something','just','changed.'],ar:'شيء تغيّر للتو.'});
 
-/* ================= k10–24: the ring glides in and rests; in the silence five lines draw out, a constellation ================= */
+/* ================= k13–28.5: the ring glides in and rests; in the breakdown five lines draw out, a constellation ================= */
 // each line runs from just outside the ring to just short of its light, in the brand gradient with a soft glow; it is
 // drawn between the two lights' current positions every frame, so it follows them as they drift
 function drawLines(t){
@@ -308,12 +313,12 @@ function drawLines(t){
   }
 }
 function drawRing(t){const r=SKY.ringAt(t);if(r.a>0.002)ring(r.x,r.y,r.r,r.a);}
-paint(TM.con.at,34,drawLines);
-paint(TM.ring.in,34,drawRing);
+paint(TM.con.at,KEND,drawLines);
+paint(TM.ring.in,KEND,drawRing);
 jt({at:B(TM.line2.at),out:B(TM.line2.out),fade:[B(TM.line2.out)-0.5,B(TM.line2.out)],y:LAY.lineY,size:LAY.en,arSize:LAY.ar,
   words:['Marsad',{t:'saw',g:1},{t:'it.',g:1}],ar:'مرصد رآه.'});
 
-/* ================= k20 to the end: the ring folds into the mark; marsadnasl.com and the footer hold to the last frame ================= */
+/* ================= k24 to the end: the ring folds into the mark; marsadnasl.com and the footer hold to the last frame ================= */
 // the mark lands as in the 48 s film: in with the ring's fold, slowing into its size and never past it (no overshoot,
 // no punch); its own glow blooms on the hit and settles
 const MKE=mark(TXT,LAY.markW);MKE.e.classList.add('tz-mark');
@@ -324,7 +329,7 @@ M.track(t=>{
   MKE.gl.style.opacity=f3(0.9*dec(t,B(k.hit),B(k.hit)+0.3)*(1-0.55*io(t,B(k.hit)+0.4,B(k.hit)+2)));
 });
 function drawMarkHaze(t){const a=dec(t,B(TM.mark.hit),B(TM.mark.hit+1));if(a>0.002)haze(LAY.MK[0],LAY.MK[1],1.5*LAY.markW,'150,40,220',0.16*a);}
-paint(TM.mark.hit,34,drawMarkHaze);
+paint(TM.mark.hit,KEND,drawMarkHaze);
 // the 48 s film's end capsule at its settled size, and its footer (at 55 % there: here in its colour, so the element
 // itself is fully shown)
 const CAP=M.el('div','jcap tz-url','<span>marsadnasl.com</span>',TXT), CW=760, CH=150;
