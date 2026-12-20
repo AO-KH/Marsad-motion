@@ -137,6 +137,8 @@ The details and their history are in `CLAUDE.md` and the two skills.
   - the ERP: **مساعد المزارع** · "Farmers Assistant", always together;
   - the robot: **شداد** · Shaddad, with fleet units named شداد 01, 02 …;
   - the mobile app: the ROBOTAT app («تطبيق ROBOTAT»).
+- **Web address**: **nasl-tech.com** on every end card. The client chose it on 2026-12-20, over www.robotat.sa (the
+  app's support URL).
 - **Tagline**: «اجعل كل هكتار ذا قيمة.» · "Make every hectare count." The English is the app's sign-in line; the
   Arabic is our translation, awaiting the client's approval.
 
@@ -189,12 +191,12 @@ The details and their history are in `CLAUDE.md` and the two skills.
     - robot vs traditional;
     - reports.
   - «عرض واحد واضح.» in the music's stop, then the switch from Arabic to English, then a pull-back.
-  - The end card on the last hit: light rays, ROBOTAT | مساعد المزارع, the tagline, the web address.
+  - The end card on the last hit: light rays, ROBOTAT | مساعد المزارع, the tagline, nasl-tech.com.
 - **App introduction (30 s)**:
   - The reference's macro shots of the 3D icon, with its cuts, then the icon on the iPhone home screen.
   - A fast pull-back to the phone, with «تعرّف على تطبيق ROBOTAT.».
   - One feature per scene beside the phone: home, products, booking, tracking, languages.
-  - The end card: the icon, ROBOTAT, «روبوتات زراعية ذاتية القيادة» · "Autonomous farm robots", and the web address.
+  - The end card: the icon, ROBOTAT, «روبوتات زراعية ذاتية القيادة» · "Autonomous farm robots", and nasl-tech.com.
 
 ### Corrections that became rules (the client's words)
 - «احذف صورة الروبوت في البدايه»: no robot renders.
@@ -206,10 +208,9 @@ The details and their history are in `CLAUDE.md` and the two skills.
 - «خل العربي هو الاساس»: Arabic first, and the app in Arabic.
 - «قلل صوت الwhoosh»: whooshes about 14 dB under the music.
 - «بس حط الموسيقى لاتحط اصوات الأشخاص»: a clip's music only, without its voices.
+- Asked which web address the end card carries, the client answered "nasl-tech.com".
 
 ### Still open
-- **Which web address** goes on the end card: nasl-tech.com (the company profile; both ERP films) or
-  www.robotat.sa (the app's store copy; the app intro).
 - **The Arabic tagline**, which needs the client's approval.
 - **Licensed or original music** for the two review copies before they can be published.
 - **Arabic bugs in the two apps**, for the client's developers:

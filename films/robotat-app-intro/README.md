@@ -38,7 +38,7 @@ message; and the language scene turns the phone over into the English app.
 | 14.96 s | Booking: «احجز تقييماً للموقع», «البريد», the phone, land size and location typed in, «أرسل عبر البريد», the request sent. «احجز تقييماً للموقع في دقيقة تقريباً.» "Book a site assessment in about a minute.", «مجاني وبلا أي التزام.» "Free, with no commitment." |
 | 19.73 s | Tracking: «تقييماتي», the app's push «تم تحديد موعد الزيارة» tapped open, the visit's page (مطلوب، مجدول، مكتمل). «تابع الحجز من هاتفك.» "Track it from your phone.", «من الاستلام إلى الجدولة إلى الإنجاز.» |
 | 23.14 s | The phone turns over into the English app (left to right). «بالعربية والإنجليزية.» "In Arabic and English.", «غيّر اللغة من القائمة.» "Switch it from the menu." |
-| 27.23 s | On the last hit: the 3D icon, ROBOTAT, «روبوتات زراعية ذاتية القيادة» "Autonomous farm robots", www.robotat.sa. |
+| 27.23 s | On the last hit: the 3D icon, ROBOTAT, «روبوتات زراعية ذاتية القيادة» "Autonomous farm robots", nasl-tech.com (the client's choice for every Robotat end card, 2026-12-20; it was www.robotat.sa, the app's support URL). |
 
 The opening was matched to the reference shot for shot on 2026-12-18 («خل الانميشن في البدايه مطابق للمقطع الي ارسلته لك»):
 its cuts, camera moves and timing, with Robotat's icon, colours and lines in place of the reference's. One difference is
@@ -70,7 +70,7 @@ measured within 10 ms of its cut. The clip's platform jingle never plays. The fi
   strings (`client/src/i18n/ar.ts`, `en.ts`) and its App Store copy (`docs/APP_STORE.md`): the hero line, «روبوت واحد
   لكل بيئة», «منصّة واحدة. ملحقات بلا حدود», "about a minute", free and with no commitment, «تابع الحجز من هاتفك»,
   received, scheduled, completed, Arabic and English. «روبوتات زراعية ذاتية القيادة» / "Autonomous farm robots" is
-  that copy's subtitle and www.robotat.sa its support URL.
+  that copy's subtitle.
 - On a phone the app's language switch is in its menu (the header's switch is hidden at that width), so the film says
   «غيّر اللغة من القائمة» and not that one tap switches it.
 - The film does not say the app is on the App Store: no live listing could be confirmed. No specs or results are

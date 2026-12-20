@@ -545,7 +545,8 @@ EWM.innerHTML=window.RA.WORD.map(d=>`<path d="${d}" fill="#fff"/>`).join('');END
 st(EWM,{top:'628px',width:'440px',height:f1(440*61.946/631.806)+'px'});
 const ET1=el('div','t t1','روبوتات زراعية ذاتية القيادة',END);st(ET1,{top:'706px'});
 const ET2=el('div','t t2','Autonomous farm robots',END);st(ET2,{top:'766px'});
-const ET3=el('div','t t3','www.robotat.sa',END);st(ET3,{top:'838px'});
+// the client: nasl-tech.com on every Robotat end card (2026-12-20)
+const ET3=el('div','t t3','nasl-tech.com',END);st(ET3,{top:'838px'});
 M.track(t=>{
   if(!show(END,t>=27.0))return;
   const d=ez.dec(P(t,27.0,27.6)), fl=dec(t,H7-0.04,H7+0.1)*(1-dec(t,H7+0.2,H7+1.4));
