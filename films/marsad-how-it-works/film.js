@@ -438,5 +438,78 @@ M.track(t=>{
 });
 paint(C4.cut,C4.k1,t=>{lens(960,700,860,{lx:0.1,ly:-0.25});haze(960,640,700,'150,40,220',0.12);});
 
+/* ================= k84-96 chapter 5: Seal ================= */
+const C5=TM.ch[4];
+chapterLine(C5,['Every','decision,','sealed','in','its','\n',{t:'Decision',g:1},{t:'Passport.',g:1}],'وكل قرار يُختم في جواز القرار.');
+const PASSB=[53,497,106.7,38], PASS=[672,1106], SEALB=[21,114,630,63.5];      // «جواز القرار» in the card; the passport modal; the seal's slot in it (app px)
+const T_PP=T(TM.press[2].at);                                                  // the passport rises on k87, the press 0.15 s before
+const IMG_PB=IMG_OWN+'passport-base.png', IMG_PS=IMG_OWN+'passport-seal.png';
+
+// ---- 5 A: the approved card reads «موافق»; the cursor presses «جواز القرار» 0.15 s before k87; the passport rises as a cream page in perspective ----
+const S5A=shot(C5.k0,C5.cut), CARD5={x:960,y:640,K:1.5}, KPA=0.7, PPOS={x:960,y:662};
+const C5A=plate(S5A.d3,IMG_SJ+'after-card.png',DCARD[2],DCARD[3],CARD5.K,{cls:'rx-part'});C5A.style.boxShadow=glowRim(0.85);
+const PASSV=over(C5A,null,PASSB,DCARD,CARD5.K,'rx-sub');PASSV.dataset.threadIn=5;PASSV.dataset.press='passport';
+const PASSBTN=sceneAt(0,PASSB,DCARD,DCARD[2],DCARD[3],CARD5);
+const PA=plate(S5A.d3,IMG_PB,PASS[0],PASS[1],KPA,{cls:'rx-part rx-pass hw-3d',ppx:5});PA.dataset.result='passport';
+over(PA,IMG_PS,SEALB,[0,0],KPA,'rx-sub',5);                                    // the seal sits flush in its slot
+const CUR5=cursorIn(S5A);
+const curScene5=t=>{
+  const m=io(t,T(85.3),T_PP-PRE-0.08), out=io(t,T_PP+0.2,T_PP+0.7);
+  return {x:lerp(1700,PASSBTN.x,m)+120*out, y:lerp(1010,PASSBTN.y,m)+90*out, o:dec(t,T(85),T(85.35))*(1-out)};
+};
+M.track(t=>{
+  if(!inShot(t,T(C5.k0),T(C5.cut)))return;
+  st(C5A,{opacity:f3(1-0.55*dec(t,T_PP,T_PP+0.25)),transform:T3(CARD5.x,CARD5.y,DCARD[2]*CARD5.K,DCARD[3]*CARD5.K,{})});
+  PASSV.style.boxShadow=`0 0 0 ${f2(2*dec(t,T(86),T(86.6)))}px rgba(255,217,250,${f3(0.8*dec(t,T(86),T(86.6)))})`;
+  // the page rises and swings in from the left, the way the whoosh pans (left to right)
+  const pp=dec(t,T(TM.passportRise[0]),T(TM.passportRise[1])), op=dec(t,T_PP,T_PP+0.4), u=P(t,T_PP,T(C5.cut));
+  st(PA,{display:t>=T_PP-0.02?'':'none',opacity:f3(op),
+    transform:T3(PPOS.x-380*(1-pp)+20*u,PPOS.y+130*(1-pp),PASS[0]*KPA,PASS[1]*KPA,{z:-520*(1-pp),rx:8+16*(1-pp),ry:-5-36*(1-pp)})});
+  const c=curScene5(t), pk=Math.sin(Math.PI*P(t,T_PP-PRE-0.05,T_PP-PRE+0.2));
+  st(CUR5,{opacity:f3(c.o),transform:`translate(${f1(c.x-10)}px,${f1(c.y-5)}px) scale(${f3(1-0.12*pk)})`});
+});
+paint(C5.k0,C5.cut,t=>{lens(960,700,860,{lx:0.1,ly:-0.25});haze(960,640,700,'150,40,220',0.12);});
+
+// ---- 5 B: closer on the passport's top; the seal lifts the furthest of anything in the film (k91-92) and glows green from k92 ----
+const S5B=shot(C5.cut,C5.k1), KPB=1.2, PBP={x:960,y:968};
+const PB=plate(S5B.d3,IMG_PB,PASS[0],PASS[1],KPB,{cls:'rx-part rx-pass hw-3d',ppx:5});
+const SEAL=over(PB,IMG_PS,SEALB,[0,0],KPB,'rx-sub',5);SEAL.dataset.threadOut=5;
+M.el('div','hw-fade-b',null,S5B.el);                                           // the lower rows (the approver's reason) stay soft
+M.track(t=>{
+  if(!inShot(t,T(C5.cut),T(C5.k1)))return;
+  const u=P(t,T(C5.cut),T(C5.k1));
+  st(PB,{transform:T3(PBP.x,PBP.y-30*u,PASS[0]*KPB,PASS[1]*KPB,{rx:lerp(9,6,u),ry:lerp(-6,-3,u)})});
+  const l=dec(t,T(TM.seal[0]),T(TM.seal[1])), ga=dec(t,T(TM.seal[1]),T(TM.seal[1])+0.6);
+  const green=ga>0.002?`0 0 0 ${f2(2*ga)}px rgba(80,220,150,${f3(0.8*ga)}),0 0 ${f1(56*ga)}px ${f1(8*ga)}px rgba(11,180,100,${f3(0.6*ga)}),0 ${f1(24*ga)}px ${f1(50*ga)}px rgba(6,2,20,${f3(0.5*ga)})`:'';
+  const rim=l*(1-ga)>0.01?glowRim(0.9*l*(1-ga)):'';
+  st(SEAL,{transform:`translate3d(0,${f1(-30*l)}px,${f1(360*l)}px)`,boxShadow:[rim,green].filter(Boolean).join(',')||'none'});
+});
+paint(C5.cut,C5.k1,t=>{lens(960,700,860,{lx:0.1,ly:-0.25});haze(960,640,700,'150,40,220',0.12);});
+
+/* ================= k96-104 the breath: a quiet horizon lens, one line ================= */
+paint(TM.breath.k0,TM.breath.k1,t=>lens(960,2600,1650,{a:0.55}));
+jt({at:T(TM.breath.lineIn),out:T(TM.breath.k1),y:352,size:84,arSize:44,words:['Marsad','watches.',{t:'You',g:1},{t:'decide.',g:1}],ar:'مرصد يراقب. وأنت تقرّر.',
+  fade:[T(TM.breath.fade[0]),T(TM.breath.fade[1])]});
+
+/* ================= k104-116 the end: the 48 s film's, with K = k104 ================= */
+const K_END=T(TM.end.k0);
+jt({at:K_END+0.25,out:T(108),y:466,size:64,step:S16,words:['Book','your','demo.'],ar:'احجز عرضك التجريبي.',arSize:40,fade:[T(107),T(107.6)]}).style.zIndex='2';   // over the capsule
+const CAP=M.el('div','jcap','<span>marsadnasl.com</span>',TXT), capT=CAP.firstChild;
+const MKE=M.el('img','jmk',null,TXT);MKE.src='assets_logo_m.png';
+const BOOK=M.el('div','jbook',`<span>Book your demo</span><span class="sep">·</span><span class="ar">احجز عرضك التجريبي</span>`,TXT);
+const FTR=M.el('div','jft','NASL TECHNOLOGIES&nbsp;&nbsp;·&nbsp;&nbsp;RIYADH',TXT);
+M.track(t=>{                              // on the hit a wide capsule blooms round "Book your demo.", then shrinks to the URL
+  const on=t>=K_END;[CAP,MKE,BOOK,FTR].forEach(e=>show(e,on));if(!on)return;
+  const pin=dec(t,K_END,K_END+0.55), ps=dec(t,T(107),T(108)+0.3), k=1-ps;
+  const w=lerp(lerp(420,1320,pin),760,ps), h=lerp(lerp(300,380,pin),150,ps), cy=lerp(540,560,dec(t,T(109),T(110)));
+  st(CAP,{width:f1(w)+'px',height:f1(h)+'px',transform:`translate(${f1(960-w/2)}px,${f1(cy-h/2)}px)`,opacity:f3(P(t,K_END,K_END+0.3)),
+    boxShadow:`inset 0 0 0 2px rgba(255,215,250,0.95),inset 0 0 ${f1(16+12*k)}px ${f1(5+5*k)}px rgba(214,70,240,0.85),`+
+      `inset 0 0 ${f1(46+54*k)}px ${f1(14+20*k)}px rgba(110,30,200,0.55),0 0 ${f1(26+16*k)}px 3px rgba(214,70,240,0.5),0 0 ${f1(70+40*k)}px 10px rgba(122,40,220,0.3)`});
+  const pt=dec(t,T(107.8),T(107.8)+0.5);st(capT,{opacity:f3(pt),filter:pt<1?`blur(${f2((1-pt)*8)}px)`:'none'});
+  const pm=dec(t,T(109),T(109)+0.8);st(MKE,{opacity:f3(pm),transform:`translate(865px,${f1(262+(1-pm)*16)}px) scale(${f3(0.92+0.08*pm)})`});
+  const pb=dec(t,T(109.75),T(109.75)+0.7);st(BOOK,{top:'700px',opacity:f3(pb),transform:`translateY(${f1((1-pb)*14)}px)`});
+  st(FTR,{opacity:f3(0.55*dec(t,T(110.5),T(110.5)+0.8))});
+});
+M.punch(K_END,{amp:0.015});
 
 M.start();

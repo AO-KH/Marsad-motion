@@ -204,6 +204,30 @@ check('c34', 'presses on approve and confirm', async page => {
   for (const p of press.filter(p => p.target !== 'passport')) await pressCheck(page, p);
 });
 
+/* ---------------- chapter 5, the breath and the end (Task 6) ---------------- */
+lineChecks('c5'); lineChecks('breath'); lineChecks('end');
+check('c5end', 'the passport and its seal', async page => {
+  const press = (await page.evaluate(() => window.TIMING.press)).find(p => p.target === 'passport');
+  eq(press.at, 87); await pressCheck(page, press);
+  const bg = await at(page, B(92.5), () => [...document.querySelectorAll('[data-ppx]')].filter(e => __vis(e) > 0.5)
+    .map(e => e.style.backgroundImage.split('/').pop().replace(/["')]/g, '')));
+  ok(bg.includes('passport-base.png') && bg.includes('passport-seal.png'));
+});
+check('c5end', 'the last frame', async page => {                   // Review Focus 5
+  const f = await at(page, 60.5 - 1 / 30, () => ({
+    end: ['.jcap', '.jmk', '.jbook', '.jft'].map(s => __vis(document.querySelector(s))),
+    url: document.querySelector('.jcap').textContent.trim(),
+    book: document.querySelector('.jbook').textContent, ftr: document.querySelector('.jft').textContent.replace(/\s+/g, ' ') }));
+  ok(f.end.slice(0, 3).every(v => v >= 0.95) && f.end[3] >= 0.5);   // the footer settles at 0.55, as approved
+  eq(f.url, 'marsadnasl.com'); ok(f.book.includes('Book your demo') && f.book.includes('احجز عرضك التجريبي'));
+  eq(f.ftr, 'NASL TECHNOLOGIES · RIYADH');
+  const leak = await sweep(page, B(98), 60.5, 0.1, () =>
+    [...document.querySelectorAll('[data-ppx], #hw-strip, #hw-thread, .rx-label')].filter(e => __vis(e) > 0.02).length);
+  ok(leak.every(n => n === 0));
+  const book = await sweep(page, B(104), 60.5, 1 / 30, () => __vis(document.querySelector('.jbook')));
+  ok(book.filter(v => v >= 0.95).length / 30 >= 2.5);              // quality-bar: the end holds 2.5 s or more
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const args = process.argv.slice(2);
