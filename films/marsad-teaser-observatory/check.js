@@ -138,6 +138,53 @@ check('blink', 'the odd light blinks off the beat, then holds steady', async pag
 });
 lineChecks('l1');
 
+/* ---------------- the user's sky (2026-12-20): stars like their reference clip, and a purple aurora over them ---------------- */
+// the stage canvas's luma (0-255) as a Float32Array, read in the page; stars: points over the sky's median + th, each
+// brighter than its 8 neighbours and at least 25 over the mean of its 5 x 5 border (a point of light, not the top of a
+// smooth cloud: flat or quantised patches of the aurora tie with their neighbours and rise slowly)
+const CANVAS_HELPERS = () => {
+  window.__luma = () => { const cv = document.querySelector('.jp-stage canvas'), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    const L = new Float32Array(cv.width * cv.height); for (let i = 0; i < L.length; i++) L[i] = 0.299 * d[4 * i] + 0.587 * d[4 * i + 1] + 0.114 * d[4 * i + 2];
+    return { L, w: cv.width, h: cv.height, cv }; };
+  window.__stars = th => { const { L, w, h } = __luma(), s = [...L].filter((_, i) => i % 97 === 0).sort((a, b) => a - b), bg = s[s.length >> 1], out = [];
+    for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) { const i = y * w + x, v = L[i]; if (v < bg + th) continue;
+      if (!(v > L[i - 1] && v > L[i + 1] && v > L[i - w] && v > L[i + w] && v > L[i - w - 1] && v > L[i - w + 1] && v > L[i + w - 1] && v > L[i + w + 1])) continue;
+      let b = 0; for (let k = -2; k <= 2; k++) b += L[i - 2 * w + k] + L[i + 2 * w + k] + (k > -2 && k < 2 ? L[i + k * w - 2] + L[i + k * w + 2] : 0);
+      if (v - b / 16 >= 25) out.push([x, y]); }
+    return out; };
+  // the mean canvas luma behind an element's text (its client rect mapped onto the canvas)
+  window.__behind = el => { const { L, w, cv } = __luma(), c = cv.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(el);
+    const b = r.getBoundingClientRect(), k = cv.width / c.width; let s = 0, n = 0;
+    for (let y = Math.max(0, Math.round((b.top - c.top) * k)); y < Math.min(cv.height, Math.round((b.bottom - c.top) * k)); y++)
+      for (let x = Math.max(0, Math.round((b.left - c.left) * k)); x < Math.min(w, Math.round((b.right - c.left) * k)); x++) { s += L[y * w + x]; n++; }
+    return n ? s / n : 0; };
+};
+check('stars', 'dense and fine like the reference, the odd light still clear', async (page, fmt) => {
+  // the reference (scaled to 1080 x 1920): about 2,700-4,000 stars over the sky + 90 and 1,500-3,000 over + 130
+  const [mx, my] = LAYOUT[fmt].MK;
+  const r = await at(page, 5, ([mx, my]) => { const near = (x, y) => Math.hypot(x - mx, y - my) < 80;
+    const vis = __stars(90);
+    return { vis: vis.length, bright: __stars(130).length,
+      clear: vis.filter(([x, y]) => near(x, y) && Math.hypot(x - mx, y - my) > 10).length,
+      dark0: (window.SEEK(0), __stars(40).length) }; }, [mx, my]);
+  ok(r.vis >= 2000 && r.vis <= 6000, 'stars over +90: ' + r.vis); ok(r.bright >= 800, 'stars over +130: ' + r.bright);
+  ok(r.clear === 0, r.clear + ' bright stars crowd the odd light'); ok(r.dark0 === 0, 'stars lit at t = 0');
+});
+check('aurora', 'a purple aurora fades in and flows slowly, never flashes, and keeps the lines legible', async (page, fmt) => {
+  const a = await sweep(page, 0, LAST, 1 / 30, () => window.SKY.auroraAt(window.__t).a);
+  ok(a[0] < 0.02, 'lit at t = 0'); ok(Math.max(...a) >= 0.5, 'too faint: ' + Math.max(...a));
+  ok(a.slice(1).every((v, i) => Math.abs(v - a[i]) <= 0.02), 'jumps by more than 0.02 in a frame');
+  const cover = await at(page, B(16), () => { const cv = document.querySelector('.jp-stage canvas'), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    let n = 0; for (let i = 0; i < d.length; i += 16) if (d[i + 2] > d[i + 1] + 14 && d[i] > d[i + 1] + 6) n++; return n / (d.length / 16); });
+  ok(cover >= 0.15 && cover <= 0.7, 'purple covers ' + (100 * cover).toFixed(0) + ' % of the frame');
+  for (const [key, t] of [['l1', (B(T.line1.at) + B(T.line1.out)) / 2], ['l2', (B(T.line2.at) + B(T.line2.out)) / 2]]) {
+    const v = await at(page, t, en => __behind([...document.querySelectorAll('.jt')].find(j => __words(j) === en).querySelector('.en')), SPEC.copy[key].en);
+    ok(v <= 45, `behind ${key}: luma ${v.toFixed(1)}`);
+  }
+  const f = await at(page, LAST, () => __behind(document.querySelector('.tz-foot')));
+  ok(f <= 40, 'behind the footer: luma ' + f.toFixed(1));
+});
+
 /* ---------------- the ring, the constellation, line 2 (Task 3) ---------------- */
 check('ring', 'glides in and comes to rest around the odd light', async page => {   // Review Focus 3
   const T = SPEC.timing.ring;
@@ -205,6 +252,7 @@ check('end', 'URL and footer hold to the last frame', async page => {
       await page.waitForFunction('typeof window.SEEK === "function"', null, { timeout: 15000 });
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate(PAGE_HELPERS);
+      await page.evaluate(CANVAS_HELPERS);
     } catch (e) { loadErr = String(e.message).split('\n')[0]; }
     if (args.includes('--fast')) {     // the speed scan for the finals: frames where something visible moves ≥ 8 px
       if (loadErr) { console.error(loadErr); process.exit(1); }

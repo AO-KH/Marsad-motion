@@ -2,7 +2,8 @@
    Spec: docs/superpowers/specs/2026-12-20-marsad-teaser-observatory-design.md
    Plan: docs/superpowers/plans/2026-12-20-marsad-teaser-observatory.md
    The track is Lily J, "Other World" (140 BPM), played from 0 s: B(k) = 0.615 + 0.42857·k s.
-     0.2–1.9   a dark sky of tiny lights fades in with the first swell: the company's data
+     0.2–1.9   a real night sky fades in with the first swell (fine stars, the Milky Way, a purple aurora either side);
+               its brighter stars are the company's data
      3.0–6.5   one light blinks, in pairs, off the beat: "Something just changed." · «شيء تغيّر للتو.»
      4.9–7.0   a ring of light glides in with the second swell and comes to rest around it
      7.5–9.0   in the silence five lines draw from it to five lights, a constellation: "Marsad saw it." · «مرصد رآه.»
@@ -20,9 +21,11 @@ const TM={sky:{in:[-1,3]},blink:{peaks:[5.5,6.25,8.5,9.25,11.5,12.25,13.75],stea
 window.TIMING=TM;
 window.CUTS=[];                                   // one continuous shot
 const L16={MK:[960,500],ringR:64,markW:230,ringStart:[-420,260],
-  con:[[-380,-110],[-230,150],[170,170],[350,-40],[60,-175]],conBand:[300,700],lineY:110,en:76,ar:40,urlY:720,footY:976};   // footY: the 48 s film's (1000 ran past the margin with the push-in)
+  con:[[-380,-110],[-230,150],[170,170],[350,-40],[60,-175]],conBand:[300,700],lineY:110,en:76,ar:40,urlY:720,footY:976,
+  band:[[1500,1080],[480,0]],bandW:150,aur:{ch:[0.26,0.84],rIn:90,rOut:300}};   // footY: the 48 s film's (1000 ran past the margin with the push-in)
 const L916={MK:[540,880],ringR:72,markW:300,ringStart:[-300,520],
-  con:[[-330,-170],[-200,170],[190,150],[340,-60],[50,-300]],conBand:[520,1090],lineY:330,en:62,ar:40,urlY:1120,footY:1450};
+  con:[[-330,-170],[-200,170],[190,150],[340,-60],[50,-300]],conBand:[520,1090],lineY:330,en:62,ar:40,urlY:1120,footY:1450,
+  band:[[1000,1920],[80,0]],bandW:150,aur:{ch:[0.2,0.8],rIn:90,rOut:320}};
 const LAY=M.pick(L16,L916);
 // no text shows at t = 0, so nothing would ask for these faces before the first line: load them now, before the
 // renderer's document.fonts.ready
@@ -73,7 +76,7 @@ M.track(t=>{
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;
   g.fillStyle='#06050E';g.fillRect(0,0,W,H);
   for(const p of PAINT)if(t>=p.a&&t<=p.b)p.fn(t);
-  dust(t,0.5);
+  dust(t,0.5*SKY.ramp(t));                       // the dust comes up with the sky (the first frame is black)
 });
 
 /* ---------------- type: words blur in (they keep their places), the Arabic after them ---------------- */
@@ -97,16 +100,113 @@ function jt(o){
 const mark=(parent,w)=>{const e=M.el('div','jmark',`<img class="gl" src="assets_logo_m.png"><img class="m" src="assets_logo_m.png">`,parent);
   st(e,{width:w+'px',height:f1(w*1637/2145)+'px'});return {e,m:e.querySelector('.m'),gl:e.querySelector('.gl')};};
 
-/* ================= the sky (k−1 to the end): the company's data as tiny lights, one of which changes ================= */
-// LIGHTS: the ordinary lights first, then the odd light (ODD, fixed on MK), then the five constellation lights (CON).
-// A light at (x, y) at time t0 drifts at (vx, vy) px/s, faster the nearer it is (z from 0.3, far, to 1, near). The
-// constellation's lights sit exactly on LAY.con while the lines draw (t0 = TC) and drift less than 0.05 px a frame.
+/* ================= the sky (k−1 to the end): a real night sky, a purple aurora, and the company's data as lights ================= */
+// The user's sky (2026-12-20). Stars like their first reference, a real night sky: thousands of fine, crisp points that
+// never move and a faint Milky Way with dark dust lanes. Over them a purple aurora like their second reference: nebula
+// clouds from deep indigo through violet and magenta to pink-white cores, here flowing slowly (calm, as the theme asks)
+// round a dark middle that keeps the odd light, the constellation and the type clear.
+//   STARC  the fine stars (FIELD), drawn once at full size     BANDC  the Milky Way's glow, drawn once at half size
+//   TEXA, TEXB  two cloud textures drawn once at half size, that drift, turn and breathe under MASK, a fixed matte
+// LIGHTS are the brighter stars, the company's data: the ordinary lights first, then the odd light (ODD, fixed on MK),
+// then the five constellation lights (CON). A light at (x, y) at time t0 drifts at (vx, vy) px/s, a little faster the
+// nearer it is (z from 0.3, far, to 1, near). The constellation's lights sit exactly on LAY.con while the lines draw
+// (t0 = TC) and drift less than 0.05 px a frame.
+const NZ=(()=>{const r=M.mulberry(4242),P=new Uint8Array(512),V=new Float32Array(256);
+  for(let i=0;i<256;i++){P[i]=i;V[i]=r();}
+  for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1)),k=P[i];P[i]=P[j];P[j]=k;}
+  for(let i=0;i<256;i++)P[i+256]=P[i];
+  function n(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,X=xi&255,Y=yi&255,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),
+    p0=P[X],p1=P[X+1],a=V[P[p0+Y]],b=V[P[p1+Y]],c=V[P[p0+Y+1]],d=V[P[p1+Y+1]];return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+  // fractal value noise, 0-1: each octave doubled and turned about 37° (no grid lines)
+  function fbm(x,y,o){let s=0,a=0.5,w=0;for(let i=0;i<o;i++){s+=a*n(x,y);w+=a;const nx=1.6*x+1.2*y+3.1;y=-1.2*x+1.6*y+1.7;x=nx;a*=0.5;}return s/w;}
+  return {fbm};})();
+const sm=(a,b,x)=>{const u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u);};
+const canvasOf=im=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').putImageData(im,0,0);return c;};
+// the Milky Way at a screen point: its profile across the band (pr), its clumps (cl) and its dark dust lanes (ln)
+function bandAt(X,Y){
+  const [[ax,ay],[bx,by]]=LAY.band, dx=bx-ax, dy=by-ay, len=Math.hypot(dx,dy), s=((X-ax)*dx+(Y-ay)*dy)/(len*len), d=((X-ax)*dy-(Y-ay)*dx)/len;
+  const sg=LAY.bandW*(0.75+0.6*NZ.fbm(s*2.3+7.3,0.5,2)), pr=Math.exp(-0.5*(d/sg)*(d/sg));
+  const cl=NZ.fbm(X/170+11,Y/170-5,5), q=(d-0.25*sg)/(0.6*sg);
+  const ln=sm(0.8,0.95,1-Math.abs(2*NZ.fbm(X/120+3,Y/120-2,4)-1))*Math.exp(-0.5*q*q);
+  return {pr,cl,ln};
+}
+const BANDC=(()=>{const bw=Math.ceil(W/2),bh=Math.ceil(H/2),im=new ImageData(bw,bh),D=im.data;
+  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const {pr,cl,ln}=bandAt(2*x+1,2*y+1),I=0.26*pr*(0.35+1.1*cl*cl)*(1-0.85*ln),i=4*(y*bw+x);
+    D[i]=Math.round(lerp(60,118,cl)*I);D[i+1]=Math.round(lerp(44,80,cl)*I);D[i+2]=Math.round(lerp(78,112,cl)*I);D[i+3]=255;}
+  return canvasOf(im);})();
+// the fine stars: integer pixel positions, so each is one crisp point; most are faint, a quarter are bright; colours
+// as in a real sky (mostly white, some blue-white, a few warm); the band holds more of them, its lanes hide some
+const FIELD=[];
+const STARC=(()=>{
+  const r=M.mulberry(1977), [mx,my]=LAY.MK, conP=LAY.con.map(([dx,dy])=>[mx+dx,my+dy]);
+  const COL=[[214,216,255],[255,255,255],[255,244,228],[255,224,194],[255,198,180]], CW=[0.3,0.45,0.17,0.07,0.01];
+  const pick=u=>{let k=0,s=CW[0];while(u>s&&k<4)s+=CW[++k];return COL[k];};
+  while(FIELD.length<8000){
+    const x=Math.floor(r()*W), y=Math.floor(r()*H), u=r(), v=r(), w=r(), bd=bandAt(x+0.5,y+0.5);
+    if(FIELD.length>=5600&&v>bd.pr*(0.5+0.8*bd.cl)*(1-0.8*bd.ln))continue;          // the band's own stars
+    let b=u*u*(1-0.5*bd.ln);
+    const dm=Math.hypot(x+0.5-mx,y+0.5-my);
+    if(dm<22)continue;
+    if(dm<90)b=Math.min(b,0.1);                                                       // the odd light stands alone
+    if(conP.some(([cx,cy])=>Math.hypot(x+0.5-cx,y+0.5-cy)<26))b=Math.min(b,0.18);     // so do the constellation's
+    FIELD.push({x,y,b,c:pick(w)});
+  }
+  const im=new ImageData(W,H), D=im.data;
+  const px=(x,y,c,a)=>{if(x<0||y<0||x>=W||y>=H)return;const i=4*(y*W+x),a8=Math.round(255*Math.min(1,a));if(a8<=D[i+3])return;
+    D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=a8;};
+  for(const {x,y,b,c} of FIELD){px(x,y,c,b);
+    if(b>0.3){const h=0.3*b;px(x-1,y,c,h);px(x+1,y,c,h);px(x,y-1,c,h);px(x,y+1,c,h);}
+    if(b>0.55){const h=0.11*b;px(x-1,y-1,c,h);px(x+1,y-1,c,h);px(x-1,y+1,c,h);px(x+1,y+1,c,h);}}
+  const cs=canvasOf(im), sg=cs.getContext('2d');sg.globalCompositeOperation='lighter';
+  for(const {x,y,b,c} of FIELD)if(b>0.86){const gr=sg.createRadialGradient(x+0.5,y+0.5,0,x+0.5,y+0.5,4);
+    gr.addColorStop(0,`rgba(${c},${f3(0.22*b)})`);gr.addColorStop(1,`rgba(${c},0)`);sg.fillStyle=gr;sg.fillRect(x-4,y-4,9,9);}
+  return cs;})();
+// a cloud texture, tw × th texels with features about S texels across: gently domain-warped fractal noise (soft,
+// billowing shapes, not marbled veins), its density the lo-hi percentiles of the field, eased so most of a cloud is dim
+// and only its heart bright; colour by broad patches from blue-violet to magenta, deep indigo at the thin edges, brand
+// pink and a lighter pink in the hearts, soft dark lanes; then the clouds' own glow (a blurred copy) laid over
+// them, as in a photograph of a nebula
+function nebula(seed,tw,th,S,warp,lo,hi,glow){
+  const N=tw*th, f=new Float32Array(N), h=new Float32Array(N), ln=new Float32Array(N), o=seed*17.31;
+  for(let y=0;y<th;y++)for(let x=0;x<tw;x++){const px=x/S+o, py=y/S-0.7*o, i=y*tw+x;
+    const q0=NZ.fbm(px,py,4), q1=NZ.fbm(px+5.2,py+1.3,4);
+    f[i]=NZ.fbm(px+warp*q0,py+warp*q1,6); h[i]=sm(0.35,0.65,NZ.fbm(0.55*px+9.1,0.55*py-4.4,3));
+    ln[i]=NZ.fbm(2.4*px+1.5*q1,2.4*py+1.5*q0,4);}
+  const srt=Float32Array.from(f.filter((_,i)=>i%7===0)).sort(), a=srt[Math.floor(lo*srt.length)], b=srt[Math.floor(hi*srt.length)];
+  const C0=[26,11,61], CB=[74,52,214], CM=[198,52,232], CP=[230,104,250], CW=[250,140,250];
+  const im=new ImageData(tw,th), D=im.data;
+  for(let i=0;i<N;i++){const v=Math.pow(Math.min(1,Math.max(0,(f[i]-a)/(b-a))),1.35);
+    const ch=[0,1,2].map(k=>lerp(CB[k],CM[k],h[i]));
+    const c=v<0.35?C0.map(k=>k*v/0.35):v<0.7?C0.map((k,n)=>lerp(k,ch[n],(v-0.35)/0.35)):v<0.92?ch.map((k,n)=>lerp(k,CP[n],(v-0.7)/0.22))
+      :CP.map((k,n)=>lerp(k,CW[n],(v-0.92)/0.08));
+    const lane=1-0.55*sm(0.7,0.9,1-Math.abs(2*ln[i]-1))*sm(0.2,0.6,v);
+    for(let n=0;n<3;n++)D[4*i+n]=Math.round(c[n]*lane);
+    D[4*i+3]=255;}
+  const cv=canvasOf(im), x=cv.getContext('2d'), gl=document.createElement('canvas');gl.width=tw;gl.height=th;
+  const gx=gl.getContext('2d');gx.filter='blur(14px)';gx.drawImage(cv,0,0);
+  x.globalCompositeOperation='lighter';x.globalAlpha=glow;x.drawImage(gl,0,0);
+  return cv;
+}
+const TSW=1.36*W, TSH=1.36*H, TTW=Math.ceil(TSW/2), TTH=Math.ceil(TSH/2);     // the textures cover the frame as they move
+const TEXA=nebula(3,TTW,TTH,300,1.6,0.22,0.97,0.3), TEXB=nebula(8,TTW,TTH,170,2.2,0.5,0.995,0.25);
+// the matte: the clouds stand as two walls, left and right, and part down the middle, where the type, the odd light,
+// the constellation and the end card live (as in the reference, a channel of open sky between them); each wall's edge
+// wanders with height and bulges in and out, a faint veil of cloud crosses the channel, and the sky right round the
+// odd light is clear
+const MASK=(()=>{const mw=Math.ceil(W/2),mh=Math.ceil(H/2),im=new ImageData(mw,mh),D=im.data,A=LAY.aur,[mx,my]=LAY.MK;
+  for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const X=2*x+1,Y=2*y+1,side=X<W/2?0:1;
+    const u=Math.abs(X-W/2)/(W/2)+0.3*(NZ.fbm(Y/420+3.3+7*side,0.5+side,3)-0.5)+0.5*(NZ.fbm(X/520+21,Y/520+5,3)-0.5);
+    const r=sm(A.rIn,A.rOut,Math.hypot(X-mx,Y-my));
+    let e=sm(A.ch[0],A.ch[1],u)*r;
+    e=Math.max(sm(0.05,0.9,e+0.3*(NZ.fbm(X/300+40,Y/300-12,3)-0.5)),0.1*r);   // and a faint veil over the channel
+    D[4*(y*mw+x)+3]=Math.round(255*e);}
+  return canvasOf(im);})();
 const SKY=(()=>{
   const r=M.mulberry(2026), [mx,my]=LAY.MK, conP=LAY.con.map(([dx,dy])=>[mx+dx,my+dy]), TAU=2*Math.PI;
   const TC=B(TM.con.at+2*TM.con.step+TM.con.each/2);
   const LIGHTS=[];
   while(LIGHTS.length<234){                       // keep a clear field round the odd light and the constellation's lights
-    const x=r()*W, y=r()*H, u=r(), z=0.3+0.7*u*u, s=1.1+1.5*r(), ph=r()*TAU, pd=3+4*r(), vx=(r()-0.5)*7*z, vy=(r()-0.5)*5*z;
+    const x=r()*W, y=r()*H, u=r(), z=0.3+0.7*u*u, s=1.1+1.5*r(), ph=r()*TAU, pd=3+4*r(), vx=(r()-0.5)*2.4*z, vy=(r()-0.5)*1.8*z;
     if(Math.hypot(x-mx,y-my)<80||conP.some(([cx,cy])=>Math.hypot(x-cx,y-cy)<36))continue;
     LIGHTS.push({x,y,z,s,ph,pd,vx,vy,t0:0});
   }
@@ -122,34 +222,57 @@ const SKY=(()=>{
   const lineP=(n,t)=>{const k=TM.con.at+TM.con.step*n;return ez.ioC(P(t,B(k),B(k+TM.con.each)));};
   const lineA=t=>1-dec(t,B(TM.end.fade[0]),B(TM.end.fade[1]));    // the lines fade as the mark lands
   const fold=t=>dec(t,B(TM.mark.hit),B(TM.mark.hit+1));            // the ring folding into the mark
+  const dim=t=>lerp(1,0.6,1-lineA(t));                             // the sky dims to 60 % with the lines' fade
   function lightAt(i,t){
     const L=LIGHTS[i], x=L.x+L.vx*(t-L.t0), y=L.y+L.vy*(t-L.t0), n=i-ODD-1;
     let b=i===ODD?Math.max(0.55+0.45*blink(t),lerp(0.55,1,ez.dec(P(t,B(TM.blink.steady[0]),B(TM.blink.steady[1])))))
       :base(L.z)*(0.85+0.15*Math.sin(TAU*t/L.pd+L.ph));          // a slow twinkle, 3-7 s, never on the beat
     if(n>=0)b+=0.3*P(lineP(n,t),0.8,1)*lineA(t);                   // a constellation light brightens as its line arrives
-    // from the hit the odd light goes into the mark, and every other light dims to 60 % with the lines' fade
-    b*=i===ODD?1-fold(t):lerp(1,0.6,1-lineA(t));
+    // from the hit the odd light goes into the mark, and every other light dims with the sky
+    b*=i===ODD?1-fold(t):dim(t);
     return {x,y,b:Math.min(1,b*ramp(t))};
   }
   // the ring glides in with the second swell, its radius easing from 1.5x to 1x, and comes to rest on the odd light;
   // on the hit it widens to the mark's half width as it fades
   function ringAt(t){
-    const [mx,my]=LAY.MK, [dx,dy]=LAY.ringStart, p=P(t,B(TM.ring.in),B(TM.ring.rest)), e=ez.sin(p), f=fold(t);
+    const [dx,dy]=LAY.ringStart, p=P(t,B(TM.ring.in),B(TM.ring.rest)), e=ez.sin(p), f=fold(t);
     return {x:lerp(mx+dx,mx,e),y:lerp(my+dy,my,e),r:lerp(lerp(1.5*LAY.ringR,LAY.ringR,ez.dec(p)),LAY.markW/2,f),
       a:dec(t,B(TM.ring.in),B(TM.ring.in+1))*(1-f)};
   }
   const linesAt=t=>CON.map((j,n)=>({i:ODD,j,p:lineP(n,t),a:lineA(t)}));
-  return {LIGHTS,ODD,CON,lightAt,ringAt,linesAt};
+  // the aurora: in with the sky to 0.65, up to 0.95 with the second swell, back to 0.55 on the end card (sine eases:
+  // at most 0.016 a frame); its two layers drift apart, turn a degree or so and breathe on slow periods of their own
+  function auroraAt(t){
+    const a=0.65*ez.sin(P(t,B(-1),B(4)))+0.3*ez.sin(P(t,B(10),B(15)))-0.4*ez.sin(P(t,B(21),B(25))), u=t/15;
+    return {a,A:{x:-6*t,y:-3.5*t,rot:0.022*u,s:1+0.05*u,k:0.9+0.1*Math.sin(TAU*t/9.7+0.8)},
+      B:{x:5*t,y:3*t,rot:-0.018*u,s:1.06-0.06*u,k:0.5+0.08*Math.sin(TAU*t/7.3+2.1)}};
+  }
+  return {LIGHTS,ODD,CON,FIELD,lightAt,ringAt,linesAt,auroraAt,ramp,dim};
 })();
 window.SKY=SKY;
-const C_FAR=[242,155,255];                        // far lights lean to #F29BFF, near ones to white
+function drawBand(t){const k=SKY.ramp(t)*SKY.dim(t);if(k<0.004)return;
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=k;g.drawImage(BANDC,0,0,W,H);g.restore();}
+// composed at half size (the textures and the matte are half size), then laid over the frame
+const AUR=document.createElement('canvas');AUR.width=Math.ceil(W/2);AUR.height=Math.ceil(H/2);const ag=AUR.getContext('2d');
+function drawAurora(t){
+  const u=SKY.auroraAt(t);if(u.a<0.002)return;
+  ag.setTransform(1,0,0,1,0,0);ag.globalAlpha=1;ag.globalCompositeOperation='source-over';ag.clearRect(0,0,AUR.width,AUR.height);
+  // B over A by screen, so the bright hearts stay pink instead of clipping to white
+  for(const [L,tex,op] of [[u.A,TEXA,'source-over'],[u.B,TEXB,'screen']]){
+    const c=0.5*L.s*Math.cos(L.rot), s=0.5*L.s*Math.sin(L.rot);
+    ag.globalCompositeOperation=op;ag.globalAlpha=L.k;ag.setTransform(c,s,-s,c,(W/2+L.x)/2,(H/2+L.y)/2);ag.drawImage(tex,-TSW/2,-TSH/2,TSW,TSH);}
+  ag.setTransform(1,0,0,1,0,0);ag.globalAlpha=1;ag.globalCompositeOperation='destination-in';ag.drawImage(MASK,0,0);
+  g.save();g.globalCompositeOperation='screen';g.globalAlpha=u.a;g.drawImage(AUR,0,0,W,H);g.restore();
+}
+function drawField(t){const k=SKY.ramp(t)*SKY.dim(t);if(k<0.004)return;g.save();g.globalAlpha=k;g.drawImage(STARC,0,0);g.restore();}
+const C_FAR=[226,204,255];                        // far lights lean lavender, near ones white
 function drawSky(t){
   const {LIGHTS,ODD}=SKY;
   for(let i=0;i<LIGHTS.length;i++){
     if(i===ODD)continue;
     const L=LIGHTS[i], p=SKY.lightAt(i,t);if(p.b<0.004)continue;
-    const u=(L.z-0.3)/0.7, c=C_FAR.map(v=>Math.round(v+(255-v)*u)).join(','), rr=Math.max(0.6,L.s*L.z);
-    if(L.z>0.75){g.fillStyle=`rgba(${c},${f3(0.16*p.b)})`;g.beginPath();g.arc(p.x,p.y,rr*3.2,0,2*Math.PI);g.fill();}
+    const u=(L.z-0.3)/0.7, c=C_FAR.map(v=>Math.round(v+(255-v)*u)).join(','), rr=Math.max(0.55,0.5*L.s*L.z);
+    if(L.z>0.85){g.fillStyle=`rgba(${c},${f3(0.13*p.b)})`;g.beginPath();g.arc(p.x,p.y,rr*2.8,0,2*Math.PI);g.fill();}
     g.fillStyle=`rgba(${c},${f3(p.b)})`;g.beginPath();g.arc(p.x,p.y,rr,0,2*Math.PI);g.fill();
   }
   // the odd light: the gradient's colours, with a small haze that grows with its brightness
@@ -159,6 +282,9 @@ function drawSky(t){
   g.fillStyle=`rgba(242,155,255,${f3(0.55*o.b)})`;g.beginPath();g.arc(o.x,o.y,4.6+2.2*k,0,2*Math.PI);g.fill();
   g.fillStyle=`rgba(255,217,250,${f3(o.b)})`;g.beginPath();g.arc(o.x,o.y,2.4+0.8*k,0,2*Math.PI);g.fill();
 }
+paint(-1.5,34,drawBand);
+paint(-1.5,34,drawAurora);
+paint(-1.5,34,drawField);
 paint(-1.5,34,drawSky);
 
 /* ================= k5.5–13: line 1, over the blinks ================= */
