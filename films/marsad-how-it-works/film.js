@@ -340,4 +340,103 @@ M.track(t=>{
 paint(C2.cut,C2.k1,t=>{lens(960,640,780,{lx:0.1,ly:-0.25});});
 
 
+/* ================= k56-84 chapters 3 and 4: Recommend, Approve ================= */
+const C3=TM.ch[2], C4=TM.ch[3];
+chapterLine(C3,['What','Marsad','finds','becomes','a','decision.','\n',{t:'With',g:1},{t:'its',g:1},{t:'evidence.',g:1}],'ما يرصده مرصد يصبح قراراً… مع دليله.');
+chapterLine(C4,['Approve','or','reject.',{t:'Your',g:1},{t:'call.',g:1}],'وافق أو ارفض… والقرار لك.');
+const DCARD=[32,476,1120,206];            // the decision card in the Decisions page (app px)
+const T_AP=T(TM.press[0].at), T_OKP=T(TM.press[1].at), PRE=0.15;     // the dialog rises on k73, «تم بنجاح» lands on k78; each press is 0.15 s before
+
+// ---- 3 A: the Decisions page swings in from the right (k56-58); the card lifts out of its slot and comes forward on k57 ----
+const S3A=shot(C3.k0,C3.cut), K3A=1.1;
+M.el('div','hw-fade',null,S3A.el);
+const DP=plate(S3A.d3,IMG_OWN+'decisions-base.png',PGW,PGH,K3A,{cls:'rx-part hw-3d'});DP.style.boxShadow=glowRim(0.85);
+const DC=over(DP,IMG_SJ+'decisions-card.png',DCARD,[0,0],K3A,'rx-sub');DC.dataset.threadIn=3;
+M.track(t=>{
+  if(!inShot(t,T(C3.k0),T(C3.cut)))return;
+  const pe=dec(t,T(56),T(58.2)), u=P(t,T(56),T(C3.cut));
+  st(DP,{opacity:f3(dec(t,T(56),T(56)+0.45)),
+    transform:T3(960+900*(1-pe)-30*u,600,PGW*K3A,PGH*K3A,{z:-1100*(1-pe),rx:lerp(10,6,u)+14*(1-pe),ry:lerp(-9,-5,u)+56*(1-pe)})});
+  // the lift moves the same way as the page and the whoosh: right to left
+  const pl=dec(t,T(57),T(57)+0.9), z=140*pl+40*P(t,T(58),T(C3.cut));
+  st(DC,{transform:`translate3d(${f1(-44*pl-8*u)}px,${f1(-84*pl)}px,${f1(z)}px)`,boxShadow:pl>0.01?glowRim(0.9*pl):'none'});
+});
+paint(C3.k0,C3.cut,t=>{lens(1730+10*Math.sin(t*0.3),200,440,{lx:-0.15,ly:0.1});lens(160,930-8*Math.sin(t*0.25),400,{lx:0.2,ly:-0.2});});
+
+// ---- 3 B: the card alone, large and nearly flat; its own evidence lights one per beat (k63, 64, 65, 66) ----
+const S3B=shot(C3.cut,C3.k1), K3B=1.5, CPOS={x:960,y:640};
+const C3B=plate(S3B.d3,IMG_SJ+'decisions-card.png',DCARD[2],DCARD[3],K3B,{cls:'rx-part'});C3B.style.boxShadow=glowRim(0.85);
+// outline boxes measured on decisions-card.png (app px from the card's corner): the rule in the description, «3 كائن متأثر», the reason line, «ثقة 80%»
+const EVB=[[476,88.4,619.2,16.6],[1028,115,66.6,14.6],[588.8,152.8,493.2,19.2],[905,21,61.8,25.8]];
+const EVI=EVB.map(([x,y,w,h],i)=>{const e=M.el('div','hw-evidence',null,C3B),pad=4;e.dataset.i=i+1;
+  st(e,{left:f1((x-pad)*K3B)+'px',top:f1((y-pad)*K3B)+'px',width:f1((w+2*pad)*K3B)+'px',height:f1((h+2*pad)*K3B)+'px'});return e;});
+EVI[3].dataset.threadOut=3;
+// the card's pose: nearly flat through chapter 3 (k62-70), settling flat by k72 (chapter 4 shot A continues it)
+const cardPose=t=>({rx:lerp(6,2,P(t,T(62),T(70)))*(1-io(t,T(70),T(72))),ry:lerp(-4,0,P(t,T(62),T(70)))});
+M.track(t=>{
+  if(!inShot(t,T(C3.cut),T(C3.k1)))return;
+  const pe=dec(t,T(62),T(62.6)), q=cardPose(t);
+  st(C3B,{opacity:f3(dec(t,T(62),T(62)+0.35)),transform:T3(CPOS.x,CPOS.y+(1-pe)*24,DCARD[2]*K3B,DCARD[3]*K3B,{z:-160*(1-pe),rx:q.rx,ry:q.ry})});
+  EVI.forEach((e,i)=>{const k=TM.evidence[i], on=dec(t,T(k),T(k)+0.25), last=i<3?io(t,T(TM.evidence[i+1]),T(TM.evidence[i+1])+0.4):0;
+    st(e,{display:on>0.001?'block':'none',opacity:f3(on*(1-0.55*last))});});
+});
+paint(C3.cut,C3.k1,t=>{lens(960,700,860,{lx:0.1,ly:-0.25});haze(960,640,700,'150,40,220',0.12);});
+
+// ---- 4 A: the card settles flat; the cursor presses «موافقة» 0.15 s before k73; the confirm dialog rises over the dimmed card ----
+// one scene, two framings: shot B is the same scene pushed in by m about the frame's centre (m = 1 in shot A)
+const FOC={x:960,y:540}, DLGC=1.55, MB4=2/DLGC;
+const SC={card:{x:960,y:640,K:1.5},dlg:{x:960,y:560,K:DLGC}};
+const frame=(p,m)=>({x:FOC.x+(p.x-FOC.x)*m,y:FOC.y+(p.y-FOC.y)*m});
+const APR=[53,497,106.7,38], OKB=[521,506.5,153.1,44], DLG=[496,253.5,448,322], DONE=[496,359.5,448,110];
+const sceneAt=(pt,box,origin,w,h,P0)=>({x:P0.x-w*P0.K/2+(box[0]-origin[0]+box[2]/2)*P0.K, y:P0.y-h*P0.K/2+(box[1]-origin[1]+box[3]/2)*P0.K});
+const APRP=sceneAt(0,APR,DCARD,1120,206,SC.card), OKP=sceneAt(0,OKB,DLG,448,322,SC.dlg);
+const dimOf=t=>1-0.55*dec(t,T_AP,T_AP+0.2);
+// the cursor (scene px): in from the lower right, «موافقة», over to «تأكيد الموافقة», away after the second press
+const curScene=t=>{
+  const m1=io(t,T(71.3),T_AP-PRE-0.08), m2=io(t,T_AP+0.25,T_OKP-PRE-0.08), out=io(t,T_OKP+0.3,T_OKP+0.8);
+  return {x:lerp(lerp(1700,APRP.x,m1),OKP.x,m2)+120*out, y:lerp(lerp(1010,APRP.y,m1),OKP.y,m2)+90*out, o:dec(t,T(71),T(71)+0.35)*(1-out)};
+};
+const cursorIn=(sh)=>{const e=M.el('div','jp-cur',CURSVG,sh.el);e.style.transformOrigin='10px 5px';e.style.zIndex='5';return e;};
+const pressK=t=>Math.max(...[T_AP,T_OKP].map(b=>Math.sin(Math.PI*P(t,b-PRE-0.05,b-PRE+0.2))));
+const placeCursor=(e,t,m)=>{const c=curScene(t), p=frame(c,m);
+  st(e,{opacity:f3(c.o),transform:`translate(${f1(p.x-10)}px,${f1(p.y-5)}px) scale(${f3(1-0.12*pressK(t))})`});};
+
+const S4A=shot(C4.k0,C4.cut);
+const C4A=plate(S4A.d3,IMG_SJ+'decisions-card.png',DCARD[2],DCARD[3],SC.card.K,{cls:'rx-part'});C4A.style.boxShadow=glowRim(0.85);
+const APV=over(C4A,null,APR,DCARD,SC.card.K,'rx-sub');APV.dataset.threadIn=4;APV.dataset.press='approve';
+const D4A=plate(S4A.d3,IMG_SJ+'confirm-dialog.png',DLG[2],DLG[3],SC.dlg.K,{cls:'rx-part'});D4A.dataset.result='approve';D4A.style.boxShadow=glowRim(0.8);
+const CUR4A=cursorIn(S4A);
+M.track(t=>{
+  if(!inShot(t,T(C4.k0),T(C4.cut)))return;
+  const q=cardPose(t);
+  st(C4A,{opacity:f3(dimOf(t)),transform:T3(SC.card.x,SC.card.y,DCARD[2]*SC.card.K,DCARD[3]*SC.card.K,{rx:q.rx,ry:q.ry})});
+  APV.style.boxShadow=`0 0 0 ${f2(2*dec(t,T(72),T(72.6)))}px rgba(255,217,250,${f3(0.8*dec(t,T(72),T(72.6)))})`;
+  const pd=dec(t,T_AP,T_AP+0.22);
+  st(D4A,{display:t>=T_AP?'':'none',opacity:f3(pd),transform:T3(SC.dlg.x,SC.dlg.y+(1-pd)*30,DLG[2]*SC.dlg.K,DLG[3]*SC.dlg.K,{s:0.94+0.06*pd})});
+  placeCursor(CUR4A,t,1);
+});
+paint(C4.k0,C4.cut,t=>{lens(960,700,860,{lx:0.1,ly:-0.25});haze(960,640,700,'150,40,220',0.12);});
+
+// ---- 4 B: closer on the dialog; the press on «تأكيد الموافقة» 0.15 s before k78; «تم بنجاح» lands with the app's green glow ----
+const S4B=shot(C4.cut,C4.k1), FB=frame(SC.card,MB4), FD=frame(SC.dlg,MB4), KB=SC.card.K*MB4, KD=SC.dlg.K*MB4;
+const C4B=plate(S4B.d3,IMG_SJ+'decisions-card.png',DCARD[2],DCARD[3],KB,{cls:'rx-part'});C4B.style.boxShadow=glowRim(0.85);
+const C4BA=plate(S4B.d3,IMG_SJ+'after-card.png',DCARD[2],DCARD[3],KB,{cls:'rx-part'});C4BA.style.boxShadow=glowRim(0.85);   // the list already shows «موافق» behind the success
+const D4B=plate(S4B.d3,IMG_SJ+'confirm-dialog.png',DLG[2],DLG[3],KD,{cls:'rx-part'});D4B.style.boxShadow=glowRim(0.8);
+const OKV=over(D4B,null,OKB,DLG,KD,'rx-sub');OKV.dataset.press='confirm';
+const DN=plate(S4B.d3,IMG_SJ+'done-dialog.png',DONE[2],DONE[3],KD,{cls:'rx-part'});DN.dataset.result='confirm';DN.dataset.threadOut=4;
+const CUR4B=cursorIn(S4B);
+M.track(t=>{
+  if(!inShot(t,T(C4.cut),T(C4.k1)))return;
+  const done=t>=T_OKP, pt=dec(t,T_OKP,T_OKP+0.22), dim=dimOf(t);
+  const cardTr=T3(FB.x,FB.y,DCARD[2]*KB,DCARD[3]*KB,{});
+  st(C4B,{display:done?'none':'',opacity:f3(dim),transform:cardTr});st(C4BA,{display:done?'':'none',opacity:f3(dim),transform:cardTr});
+  st(D4B,{display:done?'none':'',opacity:'1',transform:T3(FD.x,FD.y,DLG[2]*KD,DLG[3]*KD,{})});
+  const ga=dec(t,T_OKP,T_OKP+0.35)*(1-0.4*io(t,T_OKP+0.8,T_OKP+2.2));            // the approval lands: the app's green glow
+  st(DN,{display:done?'':'none',opacity:f3(pt),transform:T3(FD.x,FD.y,DONE[2]*KD,DONE[3]*KD,{s:0.94+0.06*pt}),
+    boxShadow:`0 0 0 ${f2(2*ga)}px rgba(80,220,150,${f3(0.75*ga)}),0 0 ${f1(46*ga)}px ${f1(6*ga)}px rgba(11,180,100,${f3(0.55*ga)}),0 ${f1(24*ga)}px ${f1(50*ga)}px rgba(6,2,20,${f3(0.5*ga)})`});
+  placeCursor(CUR4B,t,MB4);
+});
+paint(C4.cut,C4.k1,t=>{lens(960,700,860,{lx:0.1,ly:-0.25});haze(960,640,700,'150,40,220',0.12);});
+
+
 M.start();

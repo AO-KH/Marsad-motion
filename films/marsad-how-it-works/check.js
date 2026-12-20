@@ -180,6 +180,30 @@ check('intro', 'hero, chat and tiles', async page => {
   ok(gone.every(v => v < 0.05));                                     // all gathered into the mark as it lands on k24
 });
 
+/* ---------------- chapters 3 and 4 (Task 5) ---------------- */
+lineChecks('c3'); lineChecks('c4');
+check('c34', 'the decision and its evidence, one per beat', async page => {
+  const bg = await at(page, B(58), () => [...document.querySelectorAll('[data-ppx]')].filter(e => __vis(e) > 0.5)
+    .map(e => e.style.backgroundImage.split('/').pop().replace(/["')]/g, '')));
+  ok(bg.includes('decisions-base.png') && bg.includes('decisions-card.png'));
+  for (let i = 1; i <= 4; i++) {
+    const v = (t) => at(page, t, n => __vis(document.querySelector(`.hw-evidence[data-i="${n}"]`)), i);
+    ok(await v(B(62 + i) - 0.05) < 0.1); ok(await v(B(62 + i) + 0.3) >= 0.9);
+  }
+});
+async function pressCheck(page, p) {      // the press lands 0.15 s before its beat; the result shows from the beat
+  const hit = await at(page, B(p.at) - 0.15, w => { const c = [...document.querySelectorAll('.jp-cur')].find(e => __vis(e) > 0.5);
+    const r = c.getBoundingClientRect(), b = document.querySelector(`[data-press="${w}"]`).getBoundingClientRect();
+    const x = r.left + 10, y = r.top + 5; return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; }, p.target);
+  ok(hit, 'cursor off ' + p.target);
+  const res = (t) => at(page, t, w => __vis(document.querySelector(`[data-result="${w}"]`)), p.target);
+  ok(await res(B(p.at) - 0.05) < 0.05); ok(await res(B(p.at) + 0.3) >= 0.5);
+}
+check('c34', 'presses on approve and confirm', async page => {
+  const press = await page.evaluate(() => window.TIMING.press);
+  for (const p of press.filter(p => p.target !== 'passport')) await pressCheck(page, p);
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const args = process.argv.slice(2);
