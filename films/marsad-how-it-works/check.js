@@ -28,6 +28,20 @@ const SPEC = {
     { file: 'fit/sfx/cinematic-wake-dsm.wav', beat: 104, gain: -2 },
   ],
   cuts: [32, 38, 44, 50, 56, 62, 70, 76, 84, 90, 96, 104],
+  // the lines (§5.2): en = its words joined by spaces; g / d = its gradient and grey words in order; ar; its window in beats
+  copy: {
+    hook: { en: "Your company's data is everywhere.", g: [], d: ['is', 'everywhere.'], ar: 'بيانات شركتك مبعثرة في كل مكان.', k0: 0, k1: 10 },
+    problem: { en: 'When you need a quick answer, your system makes you wait.', g: [], d: ['your', 'system', 'makes', 'you', 'wait.'],
+      ar: 'حين تحتاج إجابة سريعة، يجعلك نظامك تنتظر.', k0: 10, k1: 24 },
+    c1: { en: 'Odoo, your files, your chats. One map.', g: ['One', 'map.'], d: [], ar: 'Odoo وملفاتك ومحادثاتك… في خريطة واحدة.', k0: 32, k1: 44 },
+    c2: { en: 'You set the rules. Marsad watches.', g: ['Marsad', 'watches.'], d: [], ar: 'أنت تضع القواعد… ومرصد يراقب.', k0: 44, k1: 56 },
+    c3: { en: 'What Marsad finds becomes a decision. With its evidence.', g: ['With', 'its', 'evidence.'], d: [],
+      ar: 'ما يرصده مرصد يصبح قراراً… مع دليله.', k0: 56, k1: 70 },
+    c4: { en: 'Approve or reject. Your call.', g: ['Your', 'call.'], d: [], ar: 'وافق أو ارفض… والقرار لك.', k0: 70, k1: 84 },
+    c5: { en: 'Every decision, sealed in its Decision Passport.', g: ['Decision', 'Passport.'], d: [], ar: 'وكل قرار يُختم في جواز القرار.', k0: 84, k1: 96 },
+    breath: { en: 'Marsad watches. You decide.', g: ['You', 'decide.'], d: [], ar: 'مرصد يراقب. وأنت تقرّر.', k0: 96, k1: 104 },
+    end: { en: 'Book your demo.', g: [], d: [], ar: 'احجز عرضك التجريبي.', k0: 104, k1: 116 },
+  },
 };
 
 const checks = [];
@@ -85,6 +99,58 @@ check('scale', 'no image past its capture', async page => {      // Review Focus
     .filter(e => __vis(e) > 0.01 && e.getBoundingClientRect().width > e.dataset.w * e.dataset.ppx * 1.04)
     .map(e => e.style.backgroundImage));
   eq(bad.flat(), []);
+});
+
+/* ---------------- lines, copy, the turn (Task 3) ---------------- */
+function lineChecks(key) {   // one .jt per line; its emphasis; its Arabic; its holds; its window
+  check(key, 'line ' + key, async page => {
+    const L = SPEC.copy[key];
+    const r = await sweep(page, B(L.k0) - 0.5, Math.min(B(L.k1) + 0.5, 60.5), 1 / 30, en => {
+      const e = [...document.querySelectorAll('.jt')].find(j => __words(j) === en); if (!e) return null;
+      const ws = [...e.querySelectorAll('.en .w')], ar = e.querySelector('.ar');
+      return { g: ws.filter(w => w.classList.contains('g')).map(w => w.textContent.trim()),
+               d: ws.filter(w => w.classList.contains('dim')).map(w => w.textContent.trim()),
+               ar: ar.textContent, arPx: parseFloat(getComputedStyle(ar).fontSize), arOn: __vis(ar),
+               enMax: __vis(e) * Math.max(...ws.map(w => +getComputedStyle(w).opacity)),
+               enMin: __vis(e) * Math.min(...ws.map(w => +getComputedStyle(w).opacity)) };
+    }, L.en);
+    ok(r.some(Boolean), 'line not found');  const s = r.find(Boolean);
+    eq(s.g, L.g || []); eq(s.d, L.d || []); eq(s.ar, L.ar);
+    ok(L.ar.split(/\s+/).length <= 7); ok(s.arPx >= 36);
+    const times = r.map((x, i) => B(L.k0) - 0.5 + i / 30);
+    const shown = r.map(x => !!x && x.enMax > 0.05), full = r.map(x => !!x && x.enMin >= 0.95), arShown = r.map(x => !!x && x.arOn > 0.05);
+    if (key !== 'end') { ok(longestRun(shown) / 30 >= 3.0, 'shown < 3 s'); ok(longestRun(full) / 30 >= 1.0, 'never formed for 1 s');
+                         ok(longestRun(arShown) / 30 >= 1.3, 'Arabic < 1.3 s'); }
+    ok(times.every((t, i) => !(shown[i] || arShown[i]) || (t >= B(L.k0) - 1e-3 && t <= B(L.k1) + 1e-3)), 'outside its segment');
+  });
+}
+lineChecks('hook'); lineChecks('problem');
+check('copy', 'no banned words, headings or Arabic-Indic digits', async page => {
+  const txt = await page.evaluate(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT,
+    { acceptNode: n => n.parentElement.closest('script,style') ? 2 : 1 }); let s = ''; while (w.nextNode()) s += w.currentNode.data + '\n'; return s; });
+  ok(!/real[- ]?time|executed|purchase order|forecast|sovereign|PDPL|unhackable|blockchain|certified|how it works|\bsteps?\b|\bAI\b/i.test(txt));
+  ok(!/الوقت الفعلي|أمر شراء|تنبؤ|سيادي|كيف يعمل|الخطوة|الخطوات|الذكاء الاصطناعي/.test(txt));
+  ok(!/[\u0660-\u0669\u06F0-\u06F9]/.test(txt));
+});
+check('intro', 'the mark lands without overshoot', async page => {
+  const s = await sweep(page, B(23.5), B(28), 1 / 120, () => { const m = document.querySelector('#hw-mark');
+    const v = /scale\(([\d.]+)\)/.exec(m.style.transform); return __vis(m) > 0.01 && v ? +v[1] : null; });
+  ok(s.filter(v => v != null).every(v => v <= 1.0001));
+  const i0 = Math.round((B(24) - B(23.5)) * 120), land = s.slice(i0, i0 + 90).filter(v => v != null);   // the 0.75 s landing
+  ok(land.every((v, i) => i === 0 || v >= land[i - 1] - 1e-6));           // later it may shrink as it rises (48 s film)
+});
+check('intro', 'hero, chat and tiles', async page => {
+  const h = await at(page, B(27), () => { const j = document.querySelector('.jh');
+    return { v: __vis(j), t: j.textContent, ar: j.querySelector('.ar').textContent }; });
+  ok(h.v >= 0.95); ok(h.t.includes('Marsad') && h.t.includes('changes that.')); eq(h.ar, 'مرصد يغيّر المعادلة.');
+  const c = await at(page, B(16), () => { const q = document.querySelector('.ch-card .q'); return [q.textContent, __vis(q)]; });
+  eq(c[0], 'وين وصل مخزون فرع الرياض؟'); ok(c[1] >= 0.95);
+  const tiles = await at(page, B(4), () => [...document.querySelectorAll('.k-tile')].map(e => e.textContent));
+  ok(tiles.length >= 6 && tiles.every(s => !/SAP|Salesforce|Oracle|Shopify|QuickBooks/.test(s)));
+  const chips = await at(page, B(4), () => [...document.querySelectorAll('.jf')].map(e => e.textContent.trim()));
+  eq(chips.sort(), ['invoices_q3.xlsx', 'sales_by_branch_q3.csv', 'ملخص مبيعات الربع الثالث.pdf', 'طلبات واتساب — سبتمبر'].sort());
+  const gone = await at(page, B(24) + 0.05, () => [...document.querySelectorAll('.k-tile,.jf')].map(__vis));
+  ok(gone.every(v => v < 0.05));                                     // all gathered into the mark as it lands on k24
 });
 
 /* ---------------- runner ---------------- */

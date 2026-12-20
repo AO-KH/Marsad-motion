@@ -126,12 +126,12 @@ function jt(o){
   const ws=[];for(const w of o.words){if(w==='\n'){en.appendChild(document.createElement('br'));continue;}
     ws.push(typeof w==='string'?M.el('span','w',w,en):M.el('span','w'+(w.g?' g':'')+(w.d?' dim':''),w.t,en));}
   const ar=o.ar?M.el('div','ar',o.ar,e):null;if(ar&&o.arSize)ar.style.fontSize=o.arSize+'px';
-  const T=ws.map((_,i)=>o.at+i*(o.step??S8)), tAr=o.arAt??(T[T.length-1]+S8);
+  const ts=ws.map((_,i)=>o.at+i*(o.step??S8)), tAr=o.arAt??(ts[ts.length-1]+S8);
   M.track(t=>{
     if(!show(e,inShot(t,o.at-0.001,o.out)))return;
     const x=o.fade?io(t,o.fade[0],o.fade[1]):0;
     e.style.opacity=f3(1-x);e.style.filter=x>0?`blur(${f2(8*x)}px)`:'none';
-    ws.forEach((s,i)=>{const p=dec(t,T[i],T[i]+0.5);st(s,{opacity:f3(p),filter:p<1?`blur(${f2((1-p)*12)}px)`:'none',transform:`translateY(${f1((1-p)*16)}px)`});});
+    ws.forEach((s,i)=>{const p=dec(t,ts[i],ts[i]+0.5);st(s,{opacity:f3(p),filter:p<1?`blur(${f2((1-p)*12)}px)`:'none',transform:`translateY(${f1((1-p)*16)}px)`});});
     if(ar){const p=dec(t,tAr,tAr+0.55);st(ar,{opacity:f3(p),filter:p<1?`blur(${f2((1-p)*8)}px)`:'none',transform:`translateY(${f1((1-p)*10)}px)`});}
   });
   return e;
@@ -142,6 +142,115 @@ const mark=(parent,w)=>{const e=M.el('div','jmark',`<img class="gl" src="assets_
 /* ---------------- the sample-data label: on through the app shots (k32-96) ---------------- */
 const SAMPLE=M.el('div','rx-label','<span class="en">Sample data</span><span class="sep">·</span><span class="ar">بيانات تجريبية</span>',TXT);
 M.track(t=>{if(!show(SAMPLE,inShot(t,T(32),T(96))))return;SAMPLE.style.opacity=f3(dec(t,T(32),T(32)+0.1));});
+
+/* ================= k0-24 hook and problem: the sources and the files adrift; the grey wait; they fly into the centre ================= */
+const MK={x:960,y:540};                  // where the mark lands on k24
+const SH1=shot(0,24), D1=SH1.d3;
+const TL=[{x:300,y:230,z:-80,rx:-8,ry:18},{x:760,y:150,z:-340,rx:-12,ry:8},{x:1210,y:170,z:-60,rx:-10,ry:-10},
+  {x:1660,y:260,z:-240,rx:-6,ry:-20},{x:250,y:830,z:-200,rx:10,ry:20},{x:700,y:910,z:-60,rx:14,ry:10}]
+  .map((p,i)=>({...p,i,t0:T(0.2188+0.2188*i),el:M.el('div','k-tile m-glass',K.tile(K.SOURCES[i]),D1)}));
+const FL=[['invoices_q3.xlsx',560,330,-120,0],['sales_by_branch_q3.csv',1360,318,-260,0],['ملخص مبيعات الربع الثالث.pdf',600,730,-200,1],['طلبات واتساب — سبتمبر',1330,712,-90,1]]
+  .map(([n,x,y,z,rtl],j)=>({x,y,z,rx:0,ry:0,i:6+j,t0:T(1.3125+0.4375*j),
+    el:M.el('div','jf',`${SK.ic('file',22,'#D9B8FF',2)}<span>${n}</span>`,D1)}));
+FL.forEach((p,j)=>{if(j>=2)p.el.style.direction='rtl';});
+// the gather (k22-24): one drifter per 16th starts its flight, each 1.4 beats long; the last lands before k24
+const GSLOT=[4,0,7,2,9,5,1,3,6,8], GFLY=1.4;
+[...TL,...FL].forEach((p,j)=>{p.f0=T(TM.problem.gather[0]+GSLOT[j]/16);p.ta=T(TM.problem.gather[0]+GSLOT[j]/16+GFLY);});
+function driftBase(p,t){                 // adrift, then back into the dark behind the chat (k9.5-10.9)
+  const pe=dec(t,p.t0,p.t0+1.1), pr=io(t,T(9.475),T(10.9));
+  return {x:p.x+18*Math.sin(2*Math.PI*t/11+p.i*1.7), y:p.y+12*Math.cos(2*Math.PI*t/13+p.i*1.1), z:p.z-160*(1-pe)-520*pr,
+    o:pe*(1-0.6*pr), bl:Math.min(10,Math.abs(p.z+150)/60)*(1-pr)+(1-pe)*10+2.4*pr, rx:p.rx+3*Math.sin(t*0.5+p.i), ry:p.ry+4*Math.sin(t*0.4+p.i*0.7)};
+}
+const drifters=[...TL.map(p=>({p,w:112,h:112,s:1.3})),...FL.map(p=>({p,w:0,h:48,s:1}))];
+M.track(t=>{
+  for(const {p,w,h,s} of drifters){
+    const on=inShot(t,p.t0-0.02,p.ta+0.02)&&inShot(t,0,T(24));p.el.style.display=on?'':'none';if(!on)continue;
+    const W=w||(p.W??=p.el.offsetWidth);
+    let q=driftBase(p,t),sc=s;
+    const u=P(t,p.f0,p.ta);
+    if(u>0){                              // the pull: a curved flight into the mark, faster and smaller as it arrives
+      const a=driftBase(p,p.f0),e=ez.inC(u),dx=MK.x-a.x,dy=MK.y-a.y,d=Math.hypot(dx,dy)||1,sw=150*Math.sin(Math.PI*u);
+      q={x:lerp(a.x,MK.x,e)-dy/d*sw, y:lerp(a.y,MK.y,e)+dx/d*sw, z:lerp(a.z,0,e), o:Math.min(1,a.o+u*2.2)*(1-P(u,0.8,1)),
+        bl:a.bl*(1-u), rx:a.rx*(1-e), ry:a.ry*(1-e)};
+      sc=lerp(s,0.3,e);
+    }
+    st(p.el,{opacity:f3(q.o),filter:q.bl>0.3?`blur(${f2(q.bl)}px)`:'none',transform:T3(q.x,q.y,W,h,{z:q.z,rx:q.rx,ry:q.ry,s:sc})});
+  }
+});
+jt({at:T(TM.hook.in),out:T(TM.hook.fade[1]),y:432,size:84,words:['Your',"company's",'data',{t:'is',d:1},{t:'everywhere.',d:1}],
+  ar:'بيانات شركتك مبعثرة في كل مكان.',fade:[T(TM.hook.fade[0]),T(TM.hook.fade[1])]});
+
+// the lenses: three drift apart and turn grey through the problem; on k24 a lens bursts out of the mark (k0-32)
+paint(0,32,t=>{
+  const K_TURN=T(24);
+  if(t<K_TURN+0.6){
+    const u=P(t,0,K_TURN), pa=dec(t,0.05,1.3), gy=io(t,T(9.475),T(10.9)), pal=mixPal(gy), gc=mixGlow(gy), out=1-P(t,K_TURN-0.05,K_TURN+0.55);
+    if(out>0.002){
+      lens(170-110*u,700+30*u,500,{a:pa*out,lx:0.2,ly:-0.1,pal,gc});lens(1780+90*u,560-20*u,540,{a:pa*out,lx:-0.2,ly:-0.1,pal,gc});
+      lens(960+60*u,250-60*u,600*(1.05-0.08*u),{a:pa*out,lx:0.12,ly:-0.3,pal,gc});
+    }
+  }
+  if(t>=K_TURN){const pb=ez.outC(P(t,K_TURN,K_TURN+0.9));lens(960,540,lerp(40,1010,pb)-14*P(t,K_TURN+0.9,T(32)),{lx:-0.05,ly:-0.12});
+    orbits(t,P(t,K_TURN+0.5,K_TURN+1.6));}
+});
+
+// the waiting team chat (dull: a grey edge, no glow), with its clock running
+const chat=M.el('div','ch-card',`<div class="hd"><i></i><span>TEAM CHAT&nbsp;&nbsp;·&nbsp;&nbsp;MONDAY 09:12</span></div>`+
+  `<div class="q">وين وصل مخزون فرع الرياض؟</div><div class="ty"><i></i><i></i><i></i></div>`+
+  `<div class="wt"><span>WAITING</span><b>·</b><span class="n">00:47</span></div><div class="wb"><i></i></div>`,D1);
+st(chat,{width:'720px',height:'420px'});
+const cQ=chat.querySelector('.q'),cTy=chat.querySelector('.ty'),cDots=[...cTy.children],cWt=chat.querySelector('.wt'),cN=chat.querySelector('.n'),
+  cWb=chat.querySelector('.wb'),cWf=chat.querySelector('.wb i');
+const PR=TM.problem, T_CIN=T(PR.chatIn), T_COUT=T(PR.chatOut);
+const WSTEPS=Array.from({length:Math.round((PR.wait.to-PR.wait.from)/PR.wait.every)+1},(_,i)=>PR.wait.from+i*PR.wait.every);   // the WAITING counter steps
+M.track(t=>{
+  const on=t>=T_CIN-0.02&&t<T_COUT+0.9;chat.style.display=on?'':'none';if(!on)return;
+  const pe=dec(t,T_CIN,T_CIN+1.2), x=inc(t,T_COUT,T_COUT+0.85);
+  st(chat,{opacity:f3(pe*(1-x)),filter:x>0?`blur(${f2(10*x)}px)`:'none',
+    transform:T3(1360,570+(1-pe)*320+x*300,720,420,{rx:lerp(30,6,pe)+22*x,ry:-16+4*P(t,T_CIN,T_COUT)})});
+  const pq=dec(t,T(10.9875),T(10.9875)+0.55);st(cQ,{opacity:f3(pq),transform:`translateY(${f1((1-pq)*16)}px) scale(${f3(0.92+0.08*pq)})`});
+  cTy.style.opacity=f3(dec(t,T(11.775),T(11.775)+0.45));
+  cDots.forEach((d,i)=>d.style.transform=`translateY(${f1(-6*Math.max(0,Math.sin(2*Math.PI*2.3*t-i*0.9)))}px)`);   // 2.3 Hz: off the beat
+  const pw=dec(t,T(12.225),T(12.225)+0.55);cWt.style.opacity=f3(pw);cWb.style.opacity=f3(pw);
+  cN.textContent='00:'+(47+WSTEPS.filter(k=>FQ(t)>=T(k)).length);
+  st(cWf,{width:f1(648*lerp(0.18,0.74,P(t,T(12.225),T_COUT)))+'px'});
+});
+jt({cls:'left',x:130,w:900,at:T(PR.lineIn),out:T(PR.fade[1]),y:318,size:60,step:S16*1.5,
+  words:['When','you','need','a','quick','answer,','\n',{t:'your',d:1},{t:'system',d:1},{t:'makes',d:1},{t:'you',d:1},{t:'wait.',d:1}],
+  ar:'حين تحتاج إجابة سريعة، يجعلك نظامك تنتظر.',arSize:36,fade:[T(PR.fade[0]),T(PR.fade[1])]});
+
+/* ================= k24-32 the turn: the mark lands, a lens bursts out of it; "Marsad / changes that." ================= */
+const MKe=mark(SCN,300);MKe.e.id='hw-mark';
+const T_UP=T(TM.turn.hero[0]);           // the mark rises to the top as the hero comes in (the 48 s film's k17.3)
+M.track(t=>{
+  const K_TURN=T(TM.turn.mark);
+  const on=inShot(t,T(PR.gather[0]),T(TM.turn.k1));MKe.e.style.display=on?'':'none';if(!on)return;
+  // lands on the hit: in over 0.75 s, slowing into its size (never past it: no overshoot); its own glow gathers with
+  // the tiles, blooms and settles
+  const p=P(t,K_TURN,K_TURN+0.75), sc=t<K_TURN?0.86:0.86+0.14*ez.dec(p);
+  const pu=io(t,T_UP,T_UP+1.1), x=lerp(MK.x,960,pu), y=lerp(MK.y,232,pu), s=sc*lerp(1,0.5,pu);
+  st(MKe.e,{transform:`translate(${f1(x-150)}px,${f1(y-114.5)}px) scale(${f3(s)})`,opacity:f3(t<K_TURN?0:ez.dec(Math.min(1,p*1.6)))});
+  const pre=0.35*io(t,T(PR.gather[0]),K_TURN), bloom=0.9*dec(t,K_TURN,K_TURN+0.3)*(1-0.55*io(t,K_TURN+0.4,K_TURN+2));
+  MKe.gl.style.opacity=f3(t<K_TURN?pre:Math.max(bloom,0.35*(1-dec(t,K_TURN,K_TURN+0.3))));
+  if(t<K_TURN){MKe.e.style.opacity='1';MKe.m.style.opacity='0';}else MKe.m.style.opacity='1';
+});
+const HR=M.el('div','jh',null,TXT);
+const hE=[M.el('span','big e','Marsad',HR),M.el('span','big e','Marsad',HR)], hM=M.el('span','big m','Marsad',HR),
+  hSm=M.el('span','sm','changes that.',HR), hAr=M.el('span','ar','مرصد يغيّر المعادلة.',HR);
+let HW=0;
+M.track(t=>{
+  if(!show(HR,inShot(t,T(TM.turn.hero[0]),T(TM.turn.hero[1]))))return;
+  if(!HW)HW=hM.offsetWidth;
+  const X0=960-HW/2, Y0=388, push=1+0.03*P(t,T(26),T(32));
+  HR.style.transformOrigin='960px 540px';HR.style.transform=`scale(${f3(push)})`;
+  // the big word slides in from the left; two grey copies trail it and stay as a slight extrude
+  const sx=t0=>-300*(1-dec(t,T(26.2)+t0,T(26.2)+t0+0.9)), pb=dec(t,T(26.2),T(26.2)+0.35);
+  st(hM,{transform:`translate(${f1(X0+sx(0))}px,${Y0}px)`,opacity:f3(pb)});
+  hE.forEach((e,i)=>st(e,{transform:`translate(${f1(X0+sx(0.08*(i+1))-9*(i+1))}px,${f1(Y0+3*(i+1))}px)`,opacity:f3(pb*(0.75-0.3*i))}));
+  const ps=dec(t,T(27.4),T(27.4)+0.55);st(hSm,{left:f1(X0+HW-hSm.offsetWidth)+'px',top:'704px',opacity:f3(ps),filter:ps<1?`blur(${f2((1-ps)*10)}px)`:'none'});
+  const pa=dec(t,T(28.2),T(28.2)+0.55);st(hAr,{left:f1(X0+4)+'px',top:'706px',opacity:f3(pa),filter:pa<1?`blur(${f2((1-pa)*10)}px)`:'none'});
+});
+M.punch(T(24),{amp:0.015});
 
 
 M.start();
