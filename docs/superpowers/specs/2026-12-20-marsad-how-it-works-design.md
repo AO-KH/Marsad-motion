@@ -159,19 +159,29 @@ hook, the turn and the breath. Grey words are the problem; gradient words (here 
 | 1 Connect | Odoo, your files, your chats. **One map.** | Odoo وملفاتك ومحادثاتك… في خريطة واحدة. | new |
 | 2 Watch | You set the rules. **Marsad watches.** | أنت تضع القواعد… ومرصد يراقب. | new |
 | 3 Recommend | What Marsad finds becomes a decision. **With its evidence.** | ما يرصده مرصد يصبح قراراً… مع دليله. | new |
-| 4 Approve | The AI drafts. **A human decides.** | الذكاء الاصطناعي يقترح… والإنسان يقرّر. | the catalogue's line |
+| 4 Approve | Approve or reject. **Your call.** | وافق أو ارفض… والقرار لك. | new |
 | 5 Seal | Every decision, sealed in its **Decision Passport.** | وكل قرار يُختم في جواز القرار. | new |
 | Breath | Marsad watches. **You decide.** | مرصد يراقب. وأنت تقرّر. | the catalogue's safe end line |
 | End | Book your demo. | احجز عرضك التجريبي. | approved |
 
 The Arabic lines sit in a right-to-left box, so "Odoo" stays at the start of its line.
 
+Chapter 4 doesn't use the catalogue's "The AI drafts, a human decides." The decision on screen was raised by a
+rule, and its passport says so: «النموذج: قرار حتمي (بدون LLM)». The line names the card's own two buttons,
+«موافقة» and «رفض», instead.
+
 ### 5.4 Each segment
 
 Plates are the app's own screenshots (§5.8). Their CSS size is the size they show, and they are never scaled past
-their capture: these are 2× captures of a 1440 × 805 window, so a whole page shows sharp up to about 1360 px wide.
+their capture. At 1080p a plate or part stays sharp up to its capture's own pixel size: 2880 px for a whole page,
+768 px for the bell panel. The 1360 px figure in `films/app-pages/app/capture.js` is the limit for a 4K render.
 Each part that lifts sits flush over its own slot in a page base with that slot blanked, and leaves the slot empty as
 it lifts (`references/depth-and-3d.md`).
+
+The rhythm of every chapter is the same:
+- the cut lands on the chapter's first beat;
+- the thread rises from the strip during that beat;
+- the proving part lifts on the next beat, as the light reaches it.
 
 **Hook, k0–10.**
 - Three lenses drift apart, with dust (the 48 s film's opening composition).
@@ -218,15 +228,17 @@ it lifts (`references/depth-and-3d.md`).
   - It shows at no more than its capture size, 768 × 290.
 
 **3 Recommend, k56–70.** Groove B starts on k56.
-- **Shot A:** the Decisions page (`decisions.png`). On k56 the Riyadh card (`decisions-card.png`, the `decisions.card`
-  box) lifts out and comes forward, with a whoosh.
+- **Shot A:** the Decisions page (`decisions.png`). The Riyadh card (`decisions-card.png`, the `decisions.card` box)
+  lifts out and comes forward on k57, in groove B's first bar, as the thread reaches it, with a whoosh.
 - **Shot B:** the card alone, large and nearly flat. A bright lens behind it is the builder's choice (the 48 s film's
   proof shot).
   - Its own evidence lights one per beat:
     1. the rule that raised it, in the description: «قاعدة المراقبة «مخزون منخفض — فرع الرياض» رصدت ثلاثة أصناف
        سريعة الحركة تحت حد إعادة الطلب لثلاثة أيام متتالية.»;
     2. «3 كائن متأثر»;
-    3. the AI's reason: «المبيعات اليومية لهذه الأصناف تتجاوز معدل التوريد الحالي؛ التأخير يعرّض الفرع لنفاد المخزون.»;
+    3. the card's reason line: «المبيعات اليومية لهذه الأصناف تتجاوز معدل التوريد الحالي؛ التأخير يعرّض الفرع لنفاد
+       المخزون.» The app marks it with a sparkle, but the passport records this decision as deterministic, so the film
+       never calls it the AI's;
     4. «ثقة 80%».
   - The highlights are outlines over the card's own text. No words are added.
 
@@ -240,9 +252,16 @@ it lifts (`references/depth-and-3d.md`).
 
 **5 Seal, k84–96.**
 - **Shot A:** the approved card (`after-card.png`) with «موافق». The cursor presses «جواز القرار» (the `after.pass`
-  box), and the Decision Passport (`passport.png`) rises as a cream page in perspective, with a whoosh.
-- **Shot B:** the seal «السلسلة سليمة — لا يوجد عبث · 9 حلقة موقّعة تسلسلياً في مساحة العمل» (`passport-seal.png`, the
-  `passport.seal` box) lifts furthest of anything in the film and glows green. This is the payoff.
+  box), and the Decision Passport rises as a cream page in perspective, with a whoosh on the rise.
+  - Use `films/style-jupiter/pages/passport-modal.png`: the whole passport of this same decision at 5× (3360 × 5530).
+    `films/app-pages/pages/passport.png` cuts it off at the window's foot.
+  - Its rows are the app's own: the decision and «موافق», «النموذج: قرار حتمي (بدون LLM)», the three items behind it
+    (SKU-1042 38, SKU-1187 22, SKU-2210 41), and the lineage «#8 رُفع القرار» → «#9 تمت الموافقة».
+  - The row «التبرير» shows the approver's reason, which chapter 4 doesn't show being typed. At this pace that's
+    harmless; keep it soft if the camera lingers there.
+- **Shot B:** the seal «السلسلة سليمة — لا يوجد عبث · 9 حلقة موقّعة تسلسلياً في مساحة العمل» lifts furthest of anything
+  in the film and glows green. This is the payoff. Crop it from the 5× passport, or use `passport-seal.png` (2×,
+  the `passport.seal` box) at no more than 1260 px wide.
 
 **Breath, k96–104.**
 - On k96 all five pills of the strip are lit, then the strip fades out (k97–98).
@@ -303,15 +322,17 @@ it lifts (`references/depth-and-3d.md`).
 "sfx": [
   {"type": "swoosh", "beat": 24, "gain": -3, "seed": 61, "dur": 1.4, "rise": 0.75, "f1": 4200, "body": 0.6, "pan0": 0, "pan1": 0, "width": 0.55},
   {"file": "fit/sfx/cinematic-start-dsm.wav", "beat": 24, "gain": -4},
-  {"type": "swoosh", "beat": 56, "gain": -6, "seed": 64, "f1": 3000, "body": 0.6, "pan0": 0.3, "pan1": -0.3},
-  {"type": "swoosh", "beat": 84, "gain": -6, "seed": 67, "f1": 3000, "body": 0.7, "f2": 1200, "pan0": -0.3, "pan1": 0.3},
+  {"type": "swoosh", "beat": 57, "gain": -6, "seed": 64, "f1": 3000, "body": 0.6, "pan0": 0.3, "pan1": -0.3},
+  {"type": "swoosh", "beat": 87, "gain": -6, "seed": 67, "f1": 3000, "body": 0.7, "f2": 1200, "pan0": -0.3, "pan1": 0.3},
   {"type": "swoosh", "beat": 104, "gain": -2, "seed": 69, "dur": 1.4, "rise": 0.75, "f1": 4200, "body": 0.6, "pan0": 0, "pan1": 0, "width": 0.55},
   {"file": "fit/sfx/cinematic-wake-dsm.wav", "beat": 104, "gain": -2}
 ],
 "sfx_level": -23
 ```
 
-- **Where:** the turn, the decision card's lift on groove B, the passport rising, and the end.
+- **Where:** the turn, the decision card's lift (k57), the passport's rise (k87 by default), and the end. The two
+  mid-film cues sit on those moves, not on the cuts. Once the moves are drawn, put each cue on the beat its move
+  peaks.
 - **Pan:** each mid-film whoosh pans the way its picture moves. The builder sets the direction once the move is
   drawn.
 - **Nothing else:** no sound on clicks, typing, chips, the strip or the thread. That is the main theme's rule; the
@@ -330,7 +351,8 @@ dpr 2.
 - `confirm.png`, `confirm-dialog.png`, `confirm-ok.png`;
 - `done.png`, `done-dialog.png`;
 - `after.png`, `after-card.png`, `after-pass.png`;
-- `passport.png`, `passport-seal.png`.
+- `passport.png`, `passport-seal.png`;
+- `films/style-jupiter/pages/passport-modal.png`, the whole passport of the same decision at 5×.
 
 Page bases with blanked slots, for the monitors row, the Decisions card and any other part that lifts, are derived
 from these and committed in the film's folder.
@@ -402,6 +424,8 @@ from these and committed in the film's folder.
 6. **The defaults:** no voiceover, 16:9 only, four whoosh points, no click sounds.
 7. **The progress stills** mid-way, without waiting for an answer.
 8. **The file's name and folder** in `Videos/Marsad/Campaigns/`.
+9. **Chapter 4's line** is "Approve or reject. Your call.", not the catalogue's "The AI drafts, a human decides.":
+   the passport of the decision on screen says it was raised without an LLM (§5.3).
 
 ## 8. Left to the builder
 
