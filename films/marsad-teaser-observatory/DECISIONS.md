@@ -1,0 +1,140 @@
+# The Observatory teaser: build decisions and open minor items
+
+The 15 s teaser was built on 2026-12-20 from
+[the plan](../../docs/superpowers/plans/2026-12-20-marsad-teaser-observatory.md) and
+[the design](../../docs/superpowers/specs/2026-12-20-marsad-teaser-observatory-design.md),
+task by task in one session (the client's choice), then reviewed as a whole by
+a fresh reviewer, with one fix wave. Final check suite: 40 PASS on 27daed6.
+
+The plan's music block and timing table describe Lily J's "Other World" at
+140 BPM. The film now runs on the client's clip at 158.66 BPM (decisions
+14-17); the teaser's row in `HANDOFF.md` has the current timings.
+
+These are the calls made during the build that the plan did not settle, each
+with what it costs if it was wrong, and the small items left open.
+
+## Decisions, in the order made
+
+1. Work on main in place and push after each task, under the standing approval
+   to commit and push to main. If wrong: the commits sit on main, not on a
+   branch; each one can be reverted.
+2. The music became Lily J, "Other World" (Mixkit 723), the client's pick
+   («6»), in place of the plan's Oxforf; the plan's music block, the swoosh's
+   beat and the timing were re-timed to its hit at 9.19 s before Task 1. If
+   wrong: superseded by decision 14 anyway.
+3. Lily J's licence is Mixkit's free licence (commercial use, no credit); the
+   client also said a licence isn't needed ("It is ok there no need to
+   licensed"). If wrong: the track is replaced before paid use (it has been
+   replaced since).
+4. The blink check reads the beat as (t - phase) / beat, since the downbeat is
+   not at 0 (a plan edit). If wrong: nothing; it is the right formula.
+5. The ring and constellation checks sweep to the mark's hit from the timing
+   table, not to a hard-coded beat 18 (a plan edit). If wrong: nothing.
+6. The "ring gone" check runs from the hit + 1 beat, matching the fold over
+   [hit, hit + 1] (a plan edit). If wrong: a ring lingering in the fold's last
+   part goes unseen.
+7. The 16:9 footer sits at top 976 (the 48 s film's position), not the plan's
+   1000: with the stage's 1.2 % push-in, 1000 put its text 2 px past the 54 px
+   margin on the last frame. If wrong: the footer sits 24 px higher than the
+   plan's table, in 16:9 only.
+8. The sky follows the client's reference: about 8,000 still fine stars, a
+   faint Milky Way with dust lanes, the 234 story lights kept as the brighter
+   stars, and a purple aurora as two drifting cloud walls with a clear channel
+   down the middle for the type, the odd light, the constellation and the end
+   card. If wrong: the client wants clouds across the middle too (the matte
+   opens it up).
+9. The aurora drifts slowly (5-6 px/s, about 1 degree of turn, 7-10 s
+   breathing), not the reference's fast morphing: the theme asks for calm
+   motion and nothing on the beat. If wrong: faster drift is one number per
+   layer.
+10. The dust comes up with the sky, so the first frame is pure black. If
+    wrong: none seen.
+11. The stars check counts a star only where a pixel stands at least 25 above
+    its 5 x 5 border, so the aurora's flat patches don't count as stars. If
+    wrong: stars in bright cloud are undercounted by the check, not on screen.
+12. Task 5's progress stills are the new-sky review stills already sent. If
+    wrong: none.
+13. The swoosh is 9 dB quieter (-10 to -19 dB), as asked. If wrong: one
+    number and an audio-only re-mux.
+14. The music became the client's clip (@klsr.av), used as is: Demucs puts
+    its voice stem at -70 LUFS against -18.2 LUFS of music, so it has no
+    voices. It is cut at 21.70 s, before the clip's silence and TikTok's
+    sting. If wrong: one ffmpeg command and a re-mux.
+15. Its grid is 158.66 BPM with the downbeat at 0.028 s. The film starts it at
+    4.44 s, so the bass's return (13.64 s into the track) is the hit at 9.20 s,
+    the same second as before, with a 1.5 s fade-in. If wrong: numbers in
+    `film.json` and a re-time.
+16. The timing was re-timed on the new grid, every event within half a second
+    of the old film: line 2 and the constellation on the breakdown, the mark on
+    the bass's return, the URL on the next strong kick, the swoosh on the
+    ring's rest. If wrong: numbers in the timing table.
+17. The painters run to the film's end at any tempo (they stopped at beat 34,
+    which at the new tempo left the last 2 s blank); a new check holds the sky
+    on the last frame. If wrong: none on screen.
+18. The clip's music is not licensed; the client waived a licence for the
+    teaser's music, so the new teaser replaced the old one in `Videos/`. If
+    wrong: one revert of the two MP4s. (See decision 24.)
+19. The data follows the client's second clip, over the stars, which stay
+    exactly: 190 fragments (mostly level or upright dashes, some with a split
+    cyan/pink edge; glints, chips and dots), 12-14 glittering shelves (half
+    along the odd light's level) and 6 dotted columns beside its upright axis,
+    all clear of the type. If wrong: one layer to tone down or drop.
+20. The odd light carries the clip's soft cross: it blooms with each blink,
+    holds while the ring holds the light and folds into the mark on the hit.
+    If wrong: the cross can be dropped without touching anything else.
+21. The stars check's "odd light still clear" sample is the first frame from
+    5 s with the flare off, since the flare lifts nearby dim stars over the
+    detector's threshold. If wrong: none.
+
+From the final review:
+
+22. The blink pairs are three beats apart (8 blinks, 3.0-6.6 s), not one bar
+    apart, so no two blinks fall at the same place in the bar: the design's
+    "a rhythm unlike the others". If wrong: the timing table and its copy in
+    `check.js`, and a re-render of 2.5-7.8 s.
+23. The blink rises in 0.2 s (it was 0.08 s), and its cross rises and peaks
+    with it, off the beat. Before, the cross peaked 0.16 s after the light,
+    which put it on three bar downbeats. If wrong: the blink reads a little
+    softer; two constants.
+24. The licence waiver covers the teaser's music: it was said while the
+    teaser's music was being chosen, before the Lily J pick, and the client
+    then chose the clip for the same teaser. The teaser stays in `Videos/`,
+    and its rows say it is for organic posts only, not paid ads, until the
+    music is licensed or replaced. They also say "a TikTok clip the client
+    sent", not "the client's own", which nobody has checked. If wrong: a
+    review copy instead, one move and two row edits.
+
+The reviewer set these aside, and they stand: the unlicensed music (the
+client's choice); whether @klsr.av is the client's own post (unverifiable);
+the fragments' colour fringes against the "glitch" anti-goal (still fringes
+from the client's reference, never moving on the beat); the stars, Milky Way
+and aurora (the client's requirements); the constellation drawn as a hub (the
+design's "lines from that light to a few others"); the engine's push-in and
+grain (shared by every film); the measured tempo; the hit at 9.20 s against the
+design table's rough seconds (the design leaves the beats to the builder); the
+URL capsule (the 48 s film's own); the swoosh's level (the client's request);
+the two lines' approval (the client's call); render cost.
+
+## Open minor items
+
+These came from the final review and were left as they are; each is small.
+
+1. The docs lag the music change: `fit/CREDITS.md` still calls Lily J "the
+   Observatory teaser's track", and the plan still describes Lily J at 140 BPM.
+2. `film.css` is the 48 s film's CSS copied whole, app-screen rules included.
+3. The `noui` check looks for `.jp-cursor` (the theme's class is `.jp-cur`)
+   and not the theme's plates; a list of the elements allowed on screen would
+   make it stricter.
+4. The fragments' keep-out test checks only each fragment's centre, and no
+   check tests fragments against the text; no overlap is seen in the frames.
+5. The mark comes in in 0.38-0.57 s, quicker than the motion guide's calm
+   0.6-1 s.
+6. The 9:16 footer is 17 px at 55 % opacity, about 6 pt on a phone; 22-24 px
+   would read.
+7. From 7.3 to 9.2 s the ring with the held cross reads as a crosshair, close
+   to the design's "no HUD frames"; the cross could fade as the ring settles.
+8. The constellation's five lights are about 1 px; the figure reads as spokes
+   more than a constellation. They could grow as each line arrives.
+9. The fast-motion scan ignores the cross, assumes 450 frames and stops after
+   one format unless one is named.
+10. Nothing in git says where the clip is kept.
