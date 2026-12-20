@@ -6,6 +6,10 @@ Playwright and muxed with ffmpeg.
 
 ## What's here
 
+- **[`MOTION-GUIDE.md`](MOTION-GUIDE.md)**: the identity, presentation and motion that the current videos share,
+  and what makes each brand's its own, learned from all 20 of them (2026-12-20: "learn from the current clips: the
+  identity, the way they're presented, the motion and the rest"). Read it before starting any new film. It is the
+  reference for Robotat's look; Marsad's rules below and in its skills stay the full ones.
 - **Walkthroughs** (the ongoing work): the client gives a feature of the SaaS, and a video explains it by using the
   real app. `engine/`, `demos/`, `tools/`, `build_demo.sh`; read [`DEMOS.md`](DEMOS.md).
   - Follow the `marsad-demo` skill (`.claude/skills/marsad-demo/SKILL.md`).
@@ -40,7 +44,8 @@ Playwright and muxed with ffmpeg.
 - **Robotat** (a different brand: Robotat by NASL, the robotics division): `films/robotat-erp-intro/` is the Robotat
   ERP's introduction film (2026-12-18), on the ERP's real screens (the client's ROBOTAT front end with sample data,
   `app/mock.js`). Its README holds its brief, sources and claims. Marsad's rules and catalogue don't apply to it; its
-  final is in `Videos/Robotat/`. `films/robotat-erp-intro-2/` is its later cut ("Farmers Assistant · مساعد المزارع",
+  final is in `Videos/Robotat/`. Robotat's look, names, Arabic-first captions and the arcs of its films are in
+  `MOTION-GUIDE.md` §3. `films/robotat-erp-intro-2/` is its later cut ("Farmers Assistant · مساعد المزارع",
   56 s) and `films/robotat-app-intro/` the ROBOTAT app's introduction (30 s, on the app's own screens): both use a
   reference clip's audio, which is not licensed, so they are review copies and stay out of `Videos/`.
 - **`Videos/`**: the finished videos the client keeps, the current version of each, one folder per brand ("put
