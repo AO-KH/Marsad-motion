@@ -1,0 +1,100 @@
+{
+  "title": "Marsad — How Marsad works (60 s, main theme)",
+  "duration": 60.5,
+  "formats": [
+    "16x9"
+  ],
+  "music": {
+    "file": "fit/lightbeats-joyful-rhythm-walk-funk.mp3",
+    "bpm": 115,
+    "downbeat": 0.538,
+    "edit": [
+      [
+        0,
+        16
+      ],
+      [
+        8,
+        16
+      ],
+      [
+        16,
+        48
+      ],
+      [
+        64,
+        96
+      ],
+      [
+        48,
+        64
+      ],
+      [
+        64,
+        76
+      ]
+    ],
+    "fade_out": 2.4,
+    "true_peak": -3
+  },
+  "sfx": [
+    {
+      "type": "swoosh",
+      "beat": 24,
+      "gain": -3,
+      "seed": 61,
+      "dur": 1.4,
+      "rise": 0.75,
+      "f1": 4200,
+      "body": 0.6,
+      "pan0": 0,
+      "pan1": 0,
+      "width": 0.55
+    },
+    {
+      "file": "fit/sfx/cinematic-start-dsm.wav",
+      "beat": 24,
+      "gain": -4
+    },
+    {
+      "type": "swoosh",
+      "beat": 57,
+      "gain": -6,
+      "seed": 64,
+      "f1": 3000,
+      "body": 0.6,
+      "pan0": 0.3,
+      "pan1": -0.3
+    },
+    {
+      "type": "swoosh",
+      "beat": 87,
+      "gain": -6,
+      "seed": 67,
+      "f1": 3000,
+      "body": 0.7,
+      "f2": 1200,
+      "pan0": -0.3,
+      "pan1": 0.3
+    },
+    {
+      "type": "swoosh",
+      "beat": 104,
+      "gain": -2,
+      "seed": 69,
+      "dur": 1.4,
+      "rise": 0.75,
+      "f1": 4200,
+      "body": 0.6,
+      "pan0": 0,
+      "pan1": 0,
+      "width": 0.55
+    },
+    {
+      "file": "fit/sfx/cinematic-wake-dsm.wav",
+      "beat": 104,
+      "gain": -2
+    }
+  ],
+  "sfx_level": -23
+}
