@@ -4,7 +4,7 @@ The 15 s teaser was built on 2026-12-20 from
 [the plan](../../docs/superpowers/plans/2026-12-20-marsad-teaser-observatory.md) and
 [the design](../../docs/superpowers/specs/2026-12-20-marsad-teaser-observatory-design.md),
 task by task in one session (the client's choice), then reviewed as a whole by
-a fresh reviewer, with one fix wave. Final check suite: 40 PASS on 27daed6.
+a fresh reviewer, with one fix wave. Final check suite: 40 PASS on 24e9fee (after decision 25).
 
 The plan's music block and timing table describe Lily J's "Other World" at
 140 BPM. The film now runs on the client's clip at 158.66 BPM (decisions
@@ -104,6 +104,20 @@ From the final review:
     sent", not "the client's own", which nobody has checked. If wrong: a
     review copy instead, one move and two row edits.
 
+After delivery, at the client's request:
+
+25. The data became glowing stars («غير هذي وخلها نجوم مضيئة», on a frame
+    showing the streaks and shelves): 110 in 16:9 and 90 in 9:16, each a white
+    core in a soft halo, the larger ones with four thin spikes, twinkling
+    slowly (2-5 s) and glinting off the beat. They are scattered evenly (at
+    least 40 px apart), not along the odd light's axes, and kept clear of the
+    constellation's lights and lines and of the mark as well as the text, so
+    none passes for a constellation star. If wrong: one count per format and a
+    few constants; the stars, aurora and flare are untouched.
+26. The new clearance check measures the footer's text with a Range, since the
+    footer is a full-width block. If wrong: a star in the footer's row far
+    from its text would be flagged, or one near it missed; none is on screen.
+
 The reviewer set these aside, and they stand: the unlicensed music (the
 client's choice); whether @klsr.av is the client's own post (unverifiable);
 the fragments' colour fringes against the "glitch" anti-goal (still fringes
@@ -125,8 +139,8 @@ These came from the final review and were left as they are; each is small.
 3. The `noui` check looks for `.jp-cursor` (the theme's class is `.jp-cur`)
    and not the theme's plates; a list of the elements allowed on screen would
    make it stricter.
-4. The fragments' keep-out test checks only each fragment's centre, and no
-   check tests fragments against the text; no overlap is seen in the frames.
+4. (No longer open: the glowing stars replaced the fragments, and their check
+   covers their reach against the real text boxes and the mark.)
 5. The mark comes in in 0.38-0.57 s, quicker than the motion guide's calm
    0.6-1 s.
 6. The 9:16 footer is 17 px at 55 % opacity, about 6 pt on a phone; 22-24 px
@@ -134,7 +148,8 @@ These came from the final review and were left as they are; each is small.
 7. From 7.3 to 9.2 s the ring with the held cross reads as a crosshair, close
    to the design's "no HUD frames"; the cross could fade as the ring settles.
 8. The constellation's five lights are about 1 px; the figure reads as spokes
-   more than a constellation. They could grow as each line arrives.
+   more than a constellation. They could grow as each line arrives. Next to the
+   glowing stars (decision 25) they read smaller still.
 9. The fast-motion scan ignores the cross, assumes 450 frames and stops after
    one format unless one is named.
 10. Nothing in git says where the clip is kept.

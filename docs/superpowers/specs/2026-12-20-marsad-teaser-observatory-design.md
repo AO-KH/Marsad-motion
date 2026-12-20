@@ -121,6 +121,14 @@ Beat times are fitted to the track by the builder; the shape is fixed:
   (a reticle: the observatory's sight on the change) and folds it into the mark on the hit. All of it keeps clear of
   the type, and the shelves keep clear of the odd light and the constellation's lights.
 
+- **The data as glowing stars (the user's change, 2026-12-20):** on a frame of that version, «غير هذي وخلها نجوم
+  مضيئة» (change these, make them glowing stars). So the streaks, broken pixels, glittering shelves and dotted columns
+  are gone, and the company's data is glowing stars over the sky's stars, which stay as they were: about a hundred,
+  brighter than the sky's stars, each a white core in a soft halo, the larger ones with four thin spikes, twinkling
+  slowly and glinting a few at a time, off the beat. They are scattered evenly, never in clumps, and keep clear of the
+  odd light, the constellation's lights and lines (so none passes for a constellation star), the mark and the type.
+  The odd light's cross, the aurora and the stars are unchanged.
+
 ## Left to the builder
 
 The number, sizes and depths of the lights; the constellation's shape; which light blinks and where; the ring's path;
