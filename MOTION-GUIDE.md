@@ -111,7 +111,7 @@ The details and their history are in `CLAUDE.md` and the two skills.
   - the app's real pages and parts in 3D, with glowing rims;
   - the M mark with its own glow.
 - **The end**: the glowing capsule with marsadnasl.com, "Book your demo · احجز عرضك التجريبي", and the footer NASL
-  TECHNOLOGIES · MARSAD.
+  TECHNOLOGIES · RIYADH.
 - **Walkthroughs** (Benji Taylor's grammar):
   - "Introducing **Decisions**." / «تعرف على القرارات»;
   - the real app in dark mode, in a window on the dark stage;
