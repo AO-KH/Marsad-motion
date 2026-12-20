@@ -163,7 +163,7 @@ before `B(at)`, and the result shows from `B(at)`.
     `visibility:hidden`) and `__words(jtEl)` (its `.en .w` texts joined by single spaces).
   - `eq(a, b)` (`assert.deepStrictEqual`), `ok(cond, msg)` (`assert.ok`), `longestRun(bools) → number` (the longest
     run of `true`), `DIR` (the film's folder).
-  - `B(k)`, `SPEC` (the spec's fixed values: music, sfx, copy table, cuts). Viewport 1920 × 1080, Chromium from
+  - `B(k)`, `SPEC` (the spec's fixed values: music, sfx and cuts; Task 3 adds `SPEC.copy`). Viewport 1920 × 1080, Chromium from
     `process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'`, `await document.fonts.ready` before checking.
 
 - [ ] **Step 1: Write the failing checks** (groups `config`, `cuts`, `label`, `scale`)
@@ -342,8 +342,8 @@ check('intro', 'the mark lands without overshoot', async page => {
   const s = await sweep(page, B(23.5), B(28), 1 / 120, () => { const m = document.querySelector('#hw-mark');
     const v = /scale\(([\d.]+)\)/.exec(m.style.transform); return __vis(m) > 0.01 && v ? +v[1] : null; });
   ok(s.filter(v => v != null).every(v => v <= 1.0001));
-  const after = s.slice(Math.round((B(24) - B(23.5)) * 120)).filter(v => v != null);
-  ok(after.every((v, i) => i === 0 || v >= after[i - 1] - 1e-6));
+  const i0 = Math.round((B(24) - B(23.5)) * 120), land = s.slice(i0, i0 + 90).filter(v => v != null);   // the 0.75 s landing
+  ok(land.every((v, i) => i === 0 || v >= land[i - 1] - 1e-6));           // later it may shrink as it rises (48 s film)
 });
 check('intro', 'hero, chat and tiles', async page => {
   const h = await at(page, B(27), () => { const j = document.querySelector('.jh');
@@ -355,8 +355,8 @@ check('intro', 'hero, chat and tiles', async page => {
   ok(tiles.length >= 6 && tiles.every(s => !/SAP|Salesforce|Oracle|Shopify|QuickBooks/.test(s)));
   const chips = await at(page, B(4), () => [...document.querySelectorAll('.jf')].map(e => e.textContent.trim()));
   eq(chips.sort(), ['invoices_q3.xlsx', 'sales_by_branch_q3.csv', 'ملخص مبيعات الربع الثالث.pdf', 'طلبات واتساب — سبتمبر'].sort());
-  const gone = await at(page, B(23.95), () => [...document.querySelectorAll('.k-tile,.jf')].map(__vis));
-  ok(gone.every(v => v < 0.05));                                     // all gathered into the centre by k24
+  const gone = await at(page, B(24) + 0.05, () => [...document.querySelectorAll('.k-tile,.jf')].map(__vis));
+  ok(gone.every(v => v < 0.05));                                     // all gathered into the mark as it lands on k24
 });
 ```
 
@@ -375,8 +375,8 @@ Expected: FAIL on the lines, the mark and the hero (nothing is drawn yet); `copy
 - The gather k22–24: one drifter per 16th on curved paths (`ez.inC`), shrinking to 0.3, fading in its last 20%.
 - The turn: the mark lands on k24 at `MK` with scale `t < T(24) ? 0.86 : 0.86 + 0.14 * dec(t, T(24), T(24) + 0.7)`
   in `#hw-mark`'s inline transform, the glow blooms and a lens bursts out of it, orbits fade in; the hero `.jh` from
-  k25.3 to k32 with «مرصد يغيّر المعادلة.», kept above y 640 from k28 so the pills fit under it (Task 7 puts them at
-  y ≈ 720); `M.punch(T(24), {amp: 0.015})`.
+  k25.3 to k32 with «مرصد يغيّر المعادلة.», in the 48 s film's layout (it ends at y ≈ 770; Task 7 puts the pills under
+  it at y ≈ 840); `M.punch(T(24), {amp: 0.015})`.
 - Lines: `jt` hook `{at:B(0.875), out:B(9.9), y:432, size:84, fade:[B(9.3),B(9.9)]}`; problem `{cls:'left', x:130,
   w:900, at:B(10.9), out:B(22.76), y:318, size:60, step:S16*1.5, arSize:36, fade:[B(21.97),B(22.76)]}` with the
   48 s film's words.
@@ -517,7 +517,7 @@ check('c34', 'the decision and its evidence, one per beat', async page => {
   }
 });
 async function pressCheck(page, p) {      // the press lands 0.15 s before its beat; the result shows from the beat
-  const hit = await at(page, B(p.at) - 0.15, w => { const c = document.querySelector('.jp-cur:not([style*="display: none"])');
+  const hit = await at(page, B(p.at) - 0.15, w => { const c = [...document.querySelectorAll('.jp-cur')].find(e => __vis(e) > 0.5);
     const r = c.getBoundingClientRect(), b = document.querySelector(`[data-press="${w}"]`).getBoundingClientRect();
     const x = r.left + 10, y = r.top + 5; return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; }, p.target);
   ok(hit, 'cursor off ' + p.target);
@@ -681,6 +681,8 @@ check('strip', 'the turn: lit one per 8th, then into the foot', async page => {
   for (let i = 0; i < 5; i++) { ok(!(await at(page, B(28 + 0.5 * i) - 0.05, pills))[i].on); ok((await at(page, B(28 + 0.5 * i) + 0.05, pills))[i].on); }
   const s = await at(page, B(32) + 0.05, () => document.querySelector('#hw-strip').getBoundingClientRect().toJSON());
   ok(s.bottom <= 1026 + 1 && s.bottom >= 960 && Math.abs((s.left + s.right) / 2 - 960) <= 4 && s.left >= 54 && s.right <= 1866);
+  const u = await at(page, B(30.2), () => document.querySelector('#hw-strip').getBoundingClientRect().toJSON());
+  ok(u.left >= 54 && u.right <= 1866 && u.top >= 780, 'turn state off the safe area or over the hero');
 });
 check('strip', 'the current step per chapter', async page => {
   const ch = (await page.evaluate(() => window.TIMING.ch));
@@ -712,8 +714,9 @@ check('layout', 'lines clear of the label and the strip, inside the safe area', 
   const bad = await sweep(page, 0, 60.5, 0.1, () => {
     const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     const shown = s => [...document.querySelectorAll(s)].filter(e => __vis(e) > 0.05).map(e => e.getBoundingClientRect());
+    const tr = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };  // the text, not its block
     const lines = [...document.querySelectorAll('.jt .en .w, .jt .ar, .jh .big.m, .jh .sm, .jh .ar')]
-      .filter(e => __vis(e) > 0.05).map(e => e.getBoundingClientRect());
+      .filter(e => __vis(e) > 0.05).map(tr);
     const others = [...shown('.rx-label'), ...shown('#hw-strip')];
     return lines.filter(l => l.left < 54 || l.right > 1866 || others.some(o => hit(l, o))).length;
   });
@@ -731,7 +734,8 @@ Expected: FAIL (no strip, no thread); `layout` may pass.
 - Strip (`#hw-strip` in `STR`): five pills in a row joined by a thin line, each `.n` + `.en` + `.ar`, Inter and
   `'PlexAR'` 500 at 22 px both, pill height 50, the main theme's chip `rgba(22,13,40,0.82)` with a glowing edge;
   `on` fills with the brand gradient and glows, `past` keeps a lit edge, others grey.
-  - Turn state: centred under the hero at y ≈ 720, scale 1.45, hidden before k28, pills `on` one per 8th from k28.
+  - Turn state: centred under the hero at y ≈ 840, scale 1.25 (inside x 54–1866), hidden before k28, pills `on` one
+    per 8th from k28.
   - k30.5–32: eases to the foot (bottom at 1026, centred); from k32 its classes follow `TM.ch`; all `on` on k96;
     fades k97–98.
   - `.lt`: a bright head running along the line from pill n to n + 1 during `[k1 − 1, k1]` of chapters 1–4.
@@ -778,8 +782,9 @@ git push origin main
 - [ ] **Step 1: The stills review and the progress update**
 
 Run: `node films/marsad-how-it-works/check.js all && python3 tools/stills.py marsad-how-it-works --beats --cols 6 --width 320`
-Expected: all PASS; every still meets `references/quality-bar.md` at full size. Then send the user about eight key
-stills (one per segment) from the scratchpad with SendUserFile, as a progress note; don't wait for a reply.
+Expected: all PASS; every still meets `references/quality-bar.md` at full size. Then copy about eight key stills (one
+per segment) to `/tmp/claude-0/s/806201151592/scratchpad/hiw-progress/` and list them in the report; the controller
+sends them to the user as a progress note and doesn't wait for a reply.
 
 - [ ] **Step 2: The draft**
 
@@ -832,6 +837,6 @@ Expected: `git status` clean for these paths; `git rev-parse HEAD` equals `git r
 
 - [ ] **Step 4: Send and report**
 
-Copy the MP4 to the scratchpad and send it with SendUserFile. The message, in Arabic: what the film shows, QA's
-numbers, the renderings (spec §5.8), the new lines and the strip's words, and what the client still has to settle
-(spec §10).
+Copy the MP4 to `/tmp/claude-0/s/806201151592/scratchpad/deliver/` and put in the report what the delivery message
+needs: QA's numbers, the renderings (spec §5.8), the new lines and the strip's words, and what the client still has
+to settle (spec §10). The controller sends the file and writes the message to the user, in Arabic.
