@@ -206,6 +206,30 @@ check('end', 'URL and footer hold to the last frame', async page => {
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate(PAGE_HELPERS);
     } catch (e) { loadErr = String(e.message).split('\n')[0]; }
+    if (args.includes('--fast')) {     // the speed scan for the finals: frames where something visible moves ≥ 8 px
+      if (loadErr) { console.error(loadErr); process.exit(1); }
+      const fast = await page.evaluate(([FPS, N]) => {
+        const S = window.SKY, out = [];
+        const snap = t => { window.SEEK(t); const r = S.ringAt(t);
+          return { ring: r.a > 0.01 ? [r.x, r.y, r.r] : null,
+            ends: S.linesAt(t).map(({ i, j, p, a }) => { if (a <= 0.01 || p <= 0) return null; const o = S.lightAt(i, t), f = S.lightAt(j, t);
+              return [o.x + (f.x - o.x) * p, o.y + (f.y - o.y) * p]; }),
+            rects: [...document.querySelectorAll('.jt .w, .tz-mark, .tz-url')].map(e => { if (__vis(e) <= 0.01) return null;
+              const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }) }; };
+        const mv = (a, b) => (a && b) ? Math.max(...a.map((v, k) => Math.abs(v - b[k]))) : 0;
+        let prev = snap(0);
+        for (let f = 0; f < N; f++) { const next = snap((f + 1) / FPS);
+          const d = Math.max(mv(prev.ring, next.ring), ...prev.ends.map((e, k) => mv(e, next.ends[k])), ...prev.rects.map((r, k) => mv(r, next.rects[k])));
+          if (d >= 8) out.push(f);
+          prev = next; }
+        return out;
+      }, [30, 450]);
+      const rs = [];
+      for (const f of fast) { const a = Math.max(0, f - 2), b = Math.min(450, f + 3);
+        if (rs.length && a <= rs[rs.length - 1][1]) rs[rs.length - 1][1] = Math.max(rs[rs.length - 1][1], b); else rs.push([a, b]); }
+      console.log(rs.map(([a, b]) => `${a}-${b}`).join(','));
+      await browser.close(); return;
+    }
     for (const c of checks) {
       if (groups.length && !groups.includes(c.group)) continue;
       try {
