@@ -96,6 +96,14 @@ Beat times are fitted to the track by the builder; the shape is fixed:
 - **The lines:** "Something just changed." · «شيء تغيّر للتو.» and "Marsad saw it." · «مرصد رآه.» Both are true of a
   monitoring rule catching a change, a live feature.
 - **No "Book your demo"** on the teaser's end: a teaser makes the name stick; the films ask for the demo.
+- **The sky (the user's change, 2026-12-20):** «خل النجوم زي كذا» with a clip of a real night sky, and «وضف عليها شفق
+  بنفسجي نفس هذا» with a clip of glowing nebula clouds. So the sky is now a real night sky: about 8,000 fine, crisp
+  stars that do not move (about 3,000 clearly visible, as in their clip) and a faint Milky Way with dark dust lanes,
+  among which the lights of the table (the company's data) are the brighter stars. Over it a purple aurora: soft
+  nebula clouds from deep indigo through violet and magenta to pink hearts, standing as two walls left and right with
+  a channel of open sky down the middle for the type, the odd light, the constellation and the end card. It fades in
+  with the sky, rises with the second swell and settles on the end card, drifting and turning slowly (calm, unlike
+  the fast-changing clouds of their clip, as the theme asks).
 
 ## Left to the builder
 
