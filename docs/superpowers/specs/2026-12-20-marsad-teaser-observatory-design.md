@@ -89,10 +89,10 @@ Beat times are fitted to the track by the builder; the shape is fixed:
 - **The ending:** the mark, marsadnasl.com and the footer — not «قريباً». Marsad is already live (its launch and
   campaign films end on the site), and the user didn't name a launch or date to tease. If the teaser leads to a date,
   an event or the "How Marsad works" film, the end card swaps the URL for that line.
-- **The music:** Koi-discovery, "Oxforf by Night" (CC0, 96.67 BPM, E minor; `fit/koi-discovery-oxforf-by-night.mp3`):
-  its night feel suits the sky and it is no final film's track. The builder finds a 15 s edit with a quiet start, a
-  build and a clear hit for the mark (`tools/beats.py`); if none works, another track from `fit/CREDITS.md`, with the
-  reason.
+- **The music:** first Koi-discovery's "Oxforf by Night". The user asked to change it and to search the web
+  («غير الموسيقى»، «ابحث اكثر في الانترنت») and chose option 6 of seven previews («6»): Lily J, "Other World"
+  (Mixkit, free licence; `fit/lilyj-other-world.mp3`, 140 BPM). It swells and falls silent twice, then hits at 9.19 s,
+  so the mark lands there: every moment comes earlier than the table's seconds, and the end card holds from 10.9 s.
 - **The lines:** "Something just changed." · «شيء تغيّر للتو.» and "Marsad saw it." · «مرصد رآه.» Both are true of a
   monitoring rule catching a change, a live feature.
 - **No "Book your demo"** on the teaser's end: a teaser makes the name stick; the films ask for the demo.

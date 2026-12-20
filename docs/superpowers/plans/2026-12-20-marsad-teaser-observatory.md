@@ -21,8 +21,8 @@
 - Copy, exactly: line 1 "Something just changed." · «شيء تغيّر للتو.»; line 2 "Marsad saw it." (gradient on "saw it.") · «مرصد رآه.»; end: marsadnasl.com and "NASL TECHNOLOGIES · RIYADH". No "Book your demo".
 - Banned in any on-screen text: real time, executed, purchase order, forecast, sovereign, PDPL, unhackable, blockchain, certified, "how it works", "step(s)", AI, and their Arabic (الوقت الفعلي، أمر شراء، تنبؤ، سيادي، كيف يعمل، الخطوة، الخطوات، الذكاء الاصطناعي).
 - Safe areas: 9:16 text and mark inside x 90–990, y 250–1520 (social apps cover the rest); 16:9 inside a 54 px margin.
-- Music: `{"file": "fit/koi-discovery-oxforf-by-night.mp3", "bpm": 96.67, "downbeat": 0.466, "edit": [[2, 8], [74, 96]], "fade_out": 1.6, "true_peak": -3}` (CC0, in `fit/CREDITS.md`), never stretched. Film beat k is at `M.B(k)` = k × 60/96.67 s. Measured 2026-12-20, per source beat: film k0–5 play the source's quiet intro (k2–7); film k6 cuts to source k74, where the percussion's highs lift (the build under the blinks); source k80–83, the quietest beats of that stretch (−23.4 to −26.6 dB), fall on film k12–15, under the ring's arrival and line 2; source k86, where the bass enters (bass band 24.0 → 35.7 dB, RMS −23.6 → −19.4 dB), lands on film k18, the mark.
-- Sound: one soft synthesized swoosh peaking as the ring settles (film beat 13): `{"type": "swoosh", "beat": 13, "gain": -10, "seed": 71, "dur": 0.9, "rise": 0.7, "f0": 400, "f1": 2400, "f2": 700, "body": 0.35, "pan0": 0, "pan1": 0, "width": 0.4}` (`tools/film_audio.py` puts its accent on the beat), `"sfx_level": -23`; nothing on the blinks, the lines or the text. No voice.
+- Music: `{"file": "fit/lilyj-other-world.mp3", "bpm": 140, "downbeat": 0.615, "start": 0, "fade_out": 1.6, "true_peak": -3}` (Lily J, "Other World", Mixkit free licence, the user's pick «6» on 2026-12-20; in `fit/CREDITS.md`), never stretched and not edited: the film plays the track from 0 s. Film beat k is at `M.B(k)` = 0.615 + k × 60/140 s (`DEMO.phase` 0.615, a bar line). Measured 2026-12-20, per beat: the first swell under k−1–3 (−35.5 → −24.6 dB at k2, 1.47 s); silence k6–9 (down to −48.6 dB); the second swell k10–15 (−34.5 → −27.8 dB at k13); silence k16–19 (down to −51.5 dB at k19); the hit on k20 (9.19 s: −12.1 dB, bass 39 dB, the strongest onset so far), full from there to the end.
+- Sound: one soft synthesized swoosh peaking as the ring settles (film beat 15): `{"type": "swoosh", "beat": 15, "gain": -10, "seed": 71, "dur": 0.9, "rise": 0.7, "f0": 400, "f1": 2400, "f2": 700, "body": 0.35, "pan0": 0, "pan1": 0, "width": 0.4}` (`tools/film_audio.py` puts its accent on the beat), `"sfx_level": -23`; nothing on the blinks, the lines or the text. No voice.
 - Git: never commit `out/`, `frames/`, `build/`, `style_audit/`. Every commit message ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and `Claude-Session: https://claude.ai/code/session_01UmV821ZVuqPCNbkVRpTqpR`. Push to `main` of AO-KH/Marsad-motion after each task (retry up to 4 times with backoff on network errors).
 
 ## Review Focus
@@ -42,19 +42,19 @@
 
 ## Timing (`TM` in film.js, `window.TIMING = TM`: exactly these keys and values, equal to `SPEC.timing` in check.js)
 
-Film beats at 96.67 BPM (one beat = 0.6207 s). `window.CUTS = []` (one continuous shot).
+Film beats at 140 BPM (one beat = 0.42857 s), counted from the downbeat at 0.615 s: B(k) = 0.615 + 0.42857·k. `window.CUTS = []` (one continuous shot).
 
 | Key | Value | Seconds |
 |---|---|---|
-| `sky.in` | [0, 3] | lights fade in, 0–1.86 |
-| `blink.peaks` | [5.5, 6.3, 7.6, 8.4, 9.7, 10.5, 11.8, 12.6] | each ≥ 0.2 beat off the beat |
-| `blink.steady` | [13, 14] | the odd light eases to a steady 1.0 |
-| `line1` | {at: 5.5, out: 11} | 3.41–6.83 |
-| `ring` | {in: 9, rest: 13} | glides 5.59–8.07, at rest after |
-| `con` | {at: 13, step: 0.75, each: 1} | five lines, 8.07–10.55 |
-| `line2` | {at: 13, out: 18.25} | 8.07–11.33 |
-| `mark` | {hit: 18, land: [18, 19]} | 11.17–11.79 |
-| `end` | {url: 18.75, fade: [18, 19.5]} | URL and footer from 11.64 to the last frame; the constellation fades 11.17–12.10 |
+| `sky.in` | [-1, 3] | lights fade in with the first swell, 0.19–1.90 |
+| `blink.peaks` | [5.5, 6.25, 8.5, 9.25, 11.5, 12.25, 13.75] | 2.97–6.51, in pairs, through the silence and the second swell; each ≥ 0.2 beat off the beat |
+| `blink.steady` | [15, 16] | the odd light eases to a steady 1.0 as the ring rests, 7.04–7.47 |
+| `line1` | {at: 5.5, out: 13} | 2.97–6.19 |
+| `ring` | {in: 10, rest: 15} | glides with the second swell, 4.90–7.04, at rest after |
+| `con` | {at: 16, step: 0.6, each: 1.25} | five lines in the silence, 7.47–9.04 |
+| `line2` | {at: 16, out: 24} | 7.47–10.90: in the silence, then over the landing |
+| `mark` | {hit: 20, land: [20, 21.5]} | 9.19–9.83 |
+| `end` | {url: 24, fade: [20, 22]} | URL and footer from 10.90 to the last frame (3.5 s at full); the constellation fades 9.19–10.04 |
 
 ## Layout (`LAY = M.pick(L16, L916)`; check.js holds the same numbers in `LAYOUT`)
 
@@ -92,19 +92,19 @@ Film beats at 96.67 BPM (one beat = 0.6207 s). `window.CUTS = []` (one continuou
   formats, every group) after `python3 tools/make_demo.py marsad-teaser-observatory`; prints `PASS <fmt> <group>/<name>`
   or `FAIL <fmt> <group>/<name>: <why>`; exits 1 on any FAIL. A copy of `films/marsad-how-it-works/check.js`'s harness
   (`check`, `at`, `sweep`, `PAGE_HELPERS` with `__vis` and `__words`, `eq`, `ok`, `longestRun`, `DIR`, `ROOT`), with:
-  `B = k => k * 60 / 96.67`; `check(group, name, fn)` where `fn(page, fmt)`; `sweep` also sets `window.__t` to each
+  `PH = 0.615`, `MB = 60 / 140`, `B = k => PH + k * MB`; `check(group, name, fn)` where `fn(page, fmt)`; `sweep` also sets `window.__t` to each
   sample time before calling its function; the runner loops over the formats, opening
   `build/marsad-teaser-observatory-<fmt>.html` at viewport `SIZE[fmt]`. Constants:
   `SIZE = {'16x9': [1920, 1080], '9x16': [1080, 1920]}`, `SAFE = {'16x9': [54, 54, 1866, 1026], '9x16': [90, 250, 990, 1520]}`
   (x0, y0, x1, y1), `LAYOUT` (each format's `MK` and `conBand` from the layout table), `LAST = 15 - 1/30`, and `SPEC`:
 
 ```js
-const T = { sky: { in: [0, 3] }, blink: { peaks: [5.5, 6.3, 7.6, 8.4, 9.7, 10.5, 11.8, 12.6], steady: [13, 14] },
-  line1: { at: 5.5, out: 11 }, ring: { in: 9, rest: 13 }, con: { at: 13, step: 0.75, each: 1 },
-  line2: { at: 13, out: 18.25 }, mark: { hit: 18, land: [18, 19] }, end: { url: 18.75, fade: [18, 19.5] } };
+const T = { sky: { in: [-1, 3] }, blink: { peaks: [5.5, 6.25, 8.5, 9.25, 11.5, 12.25, 13.75], steady: [15, 16] },
+  line1: { at: 5.5, out: 13 }, ring: { in: 10, rest: 15 }, con: { at: 16, step: 0.6, each: 1.25 },
+  line2: { at: 16, out: 24 }, mark: { hit: 20, land: [20, 21.5] }, end: { url: 24, fade: [20, 22] } };
 const SPEC = {
-  music: { file: 'fit/koi-discovery-oxforf-by-night.mp3', bpm: 96.67, downbeat: 0.466, edit: [[2, 8], [74, 96]], fade_out: 1.6, true_peak: -3 },
-  sfx: [{ type: 'swoosh', beat: 13, gain: -10, seed: 71, dur: 0.9, rise: 0.7, f0: 400, f1: 2400, f2: 700, body: 0.35, pan0: 0, pan1: 0, width: 0.4 }],
+  music: { file: 'fit/lilyj-other-world.mp3', bpm: 140, downbeat: 0.615, start: 0, fade_out: 1.6, true_peak: -3 },
+  sfx: [{ type: 'swoosh', beat: 15, gain: -10, seed: 71, dur: 0.9, rise: 0.7, f0: 400, f1: 2400, f2: 700, body: 0.35, pan0: 0, pan1: 0, width: 0.4 }],
   timing: T,
   copy: { l1: { en: 'Something just changed.', g: [], d: [], ar: 'شيء تغيّر للتو.', k0: T.line1.at, k1: T.line1.out },
           l2: { en: 'Marsad saw it.', g: ['saw', 'it.'], d: [], ar: 'مرصد رآه.', k0: T.line2.at, k1: T.line2.out } },
@@ -121,7 +121,7 @@ check('config', 'film.json', async () => {
   eq(j.duration, 15); eq(j.formats, ['9x16', '16x9']); eq(j.music, SPEC.music); eq(j.sfx, SPEC.sfx); eq(j.sfx_level, -23);
 });
 check('config', 'page', async (page, fmt) => {
-  eq(await page.evaluate(() => [DEMO.duration, DEMO.bpm, window.CUTS, window.TIMING, M.W, M.H]), [15, 96.67, [], SPEC.timing, ...SIZE[fmt]]);
+  eq(await page.evaluate(() => [DEMO.duration, DEMO.bpm, DEMO.phase, window.CUTS, window.TIMING, M.W, M.H]), [15, 140, 0.615, [], SPEC.timing, ...SIZE[fmt]]);
   ok(await page.evaluate(() => document.fonts.check("500 40px PlexAR") && document.fonts.check("500 76px Inter")));
 });
 check('noui', 'no app image, plate or cursor', async page => {        // Review Focus 5
@@ -172,7 +172,7 @@ git push origin main
 
 ---
 
-### Task 2: The sky, the odd light and line 1 (k0–13)
+### Task 2: The sky, the odd light and line 1 (k−1 to k16)
 
 **Files:**
 - Modify: `films/marsad-teaser-observatory/film.js`, `films/marsad-teaser-observatory/check.js`
@@ -182,7 +182,7 @@ git push origin main
 - Produces: `window.SKY.LIGHTS` (about 240 `{x, y, z, s, ph, vx, vy}` from `M.mulberry(2026)` over `M.W × M.H`, depth
   z ∈ [0.3, 1]), with `SKY.ODD` (one light at `LAY.MK`, z 1, vx = vy = 0) and `SKY.CON` (five lights at
   `LAY.MK + LAY.con[n]`, z 0.9, drift ≤ 0.05 px per frame); `SKY.lightAt(i, t) → {x, y, b}` with b ∈ [0, 1]; the
-  painter `paint(0, 24.17, drawSky)`; line 1; `lineChecks(key)` in check.js.
+  painter `paint(-1.5, 34, drawSky)` (t from 0 to 15 s); line 1; `lineChecks(key)` in check.js.
 
 - [ ] **Step 1: Write the failing checks** (groups `sky`, `blink`, `l1`)
 
@@ -198,14 +198,14 @@ check('sky', 'lights fill the frame and drift slowly; the odd light stays put', 
   eq(r.odd, [...LAYOUT[fmt].MK, ...LAYOUT[fmt].MK]); ok(r.dark0 < 0.02, 'lit at t = 0');
 });
 check('blink', 'the odd light blinks off the beat, then holds steady', async page => {   // Review Focus 2
-  const T = SPEC.timing.blink, t0 = B(4.5);
-  const b = await sweep(page, t0, B(18), 1 / 30, () => window.SKY.lightAt(window.SKY.ODD, window.__t).b);
+  const T = SPEC.timing.blink, t0 = B(T.peaks[0] - 1);
+  const b = await sweep(page, t0, B(T.steady[1] + 2), 1 / 30, () => window.SKY.lightAt(window.SKY.ODD, window.__t).b);
   const ts = b.map((_, i) => t0 + i / 30);
-  const peaks = ts.filter((t, i) => i > 0 && i < b.length - 1 && b[i] > b[i - 1] && b[i] >= b[i + 1] && t < B(13));
+  const peaks = ts.filter((t, i) => i > 0 && i < b.length - 1 && b[i] > b[i - 1] && b[i] >= b[i + 1] && t < B(T.steady[0]));
   eq(peaks.length, T.peaks.length);
   peaks.forEach((t, i) => {
     ok(Math.abs(t - B(T.peaks[i])) <= 1 / 30 + 1e-6, 'peak ' + i + ' at ' + t);
-    const k = t / B(1); ok(Math.abs(k - Math.round(k)) >= 0.2 - 1 / 30 / B(1), 'peak ' + i + ' on the beat');
+    const k = (t - PH) / MB; ok(Math.abs(k - Math.round(k)) >= 0.2 - 1 / 30 / MB, 'peak ' + i + ' on the beat');
   });
   ok(b.filter((_, i) => ts[i] >= B(T.steady[1])).every(v => Math.abs(v - 1) <= 0.001), 'not steady at 1.0');
 });
@@ -224,8 +224,8 @@ Expected: FAIL (`window.SKY` undefined).
 - [ ] **Step 3: Implement the sky, the blink and line 1**
 
 - The lights: size `s · z`, colour from white to `#F29BFF` by depth, each twinkling slowly
-  (b = base · (0.85 + 0.15 · sin(2πt / period + ph)), period 3–7 s), all ramping in with `dec(t, B(0), B(3))`.
-- The odd light doesn't twinkle: b = max(0.55 + 0.45 · blink(t), lerp(0.55, 1, ez.dec(P(t, B(13), B(14))))), times the
+  (b = base · (0.85 + 0.15 · sin(2πt / period + ph)), period 3–7 s), all ramping in with `dec(t, B(TM.sky.in[0]), B(TM.sky.in[1]))`.
+- The odd light doesn't twinkle: b = max(0.55 + 0.45 · blink(t), lerp(0.55, 1, ez.dec(P(t, B(TM.blink.steady[0]), B(TM.blink.steady[1]))))), times the
   ramp, where blink(t) rises to 1 in 0.08 s and decays in 0.35 s around each `B(TM.blink.peaks[i])`; drawn in the
   gradient colours with a small `haze` that grows with b.
 - Line 1: `jt({at: B(TM.line1.at), out: B(TM.line1.out), fade: [B(TM.line1.out) - 0.6, B(TM.line1.out)], y: LAY.lineY,
@@ -238,14 +238,14 @@ Expected: all PASS in both formats.
 
 - [ ] **Step 5: Look at the stills**
 
-Run: `python3 tools/stills.py marsad-teaser-observatory 1,3,5.5,7,9 --beats --cols 5 --width 360` (it renders both formats)
+Run: `python3 tools/stills.py marsad-teaser-observatory 2,5.5,8.5,11.5,13.75 --beats --cols 5 --width 360` (it renders both formats)
 Expected: a dark sky that reads as depth, not noise; the odd light findable within a second; line 1 in the upper area.
 
 - [ ] **Step 6: Commit and push** — "Marsad teaser: the sky, the odd light and the first line"
 
 ---
 
-### Task 3: The ring, the constellation and line 2 (k9–18)
+### Task 3: The ring, the constellation and line 2 (k10 to k24)
 
 **Files:**
 - Modify: `films/marsad-teaser-observatory/film.js`, `films/marsad-teaser-observatory/check.js`
@@ -260,19 +260,19 @@ Expected: a dark sky that reads as depth, not noise; the odd light findable with
 ```js
 check('ring', 'glides in and comes to rest around the odd light', async page => {   // Review Focus 3
   const T = SPEC.timing.ring;
-  const s = await sweep(page, B(T.in) - 0.5, B(18), 1 / 30, () => { const S = window.SKY, t = window.__t, r = S.ringAt(t), o = S.lightAt(S.ODD, t);
+  const s = await sweep(page, B(T.in) - 0.5, B(SPEC.timing.mark.hit), 1 / 30, () => { const S = window.SKY, t = window.__t, r = S.ringAt(t), o = S.lightAt(S.ODD, t);
     return [t, r.a, Math.hypot(r.x - o.x, r.y - o.y), r.r, r.x, r.y]; });
   ok(s.filter(([t]) => t < B(T.in)).every(([, a]) => a < 0.01), 'visible before its beat');
   const glide = s.filter(([t]) => t >= B(T.in) && t <= B(T.rest));
   glide.slice(1).forEach((x, i) => { ok(x[2] <= glide[i][2] + 1e-6, 'distance one way'); ok(x[3] <= glide[i][3] + 1e-6, 'radius one way'); });
   const [p, q] = glide.slice(-2);
   ok(q[2] < 1, 'not on the light'); ok(Math.hypot(q[4] - p[4], q[5] - p[5]) <= 1, 'still moving when it arrives');
-  const rest = s.filter(([t]) => t >= B(T.rest) && t < B(18));
+  const rest = s.filter(([t]) => t >= B(T.rest) && t < B(SPEC.timing.mark.hit));
   ok(rest.every(x => x[3] === rest[0][3] && x[4] === rest[0][4] && x[5] === rest[0][5]), 'creeps after rest');
 });
 check('constellation', 'five lines from the odd light, one after another, clear of the text', async (page, fmt) => {   // Review Focus 4
   const T = SPEC.timing.con, t0 = B(T.at) - 0.5, [y0, y1] = LAYOUT[fmt].conBand;
-  const s = await sweep(page, t0, B(18), 1 / 30, () => { const S = window.SKY, t = window.__t;
+  const s = await sweep(page, t0, B(SPEC.timing.mark.hit), 1 / 30, () => { const S = window.SKY, t = window.__t;
     return S.linesAt(t).map(({ i, j, p }) => [i === S.ODD && S.CON.includes(j), p, S.lightAt(j, t).y]); });
   ok(s.every(f => f.length === 5 && f.every(([own]) => own)), 'five lines from the odd light to the constellation');
   const first = [0, 1, 2, 3, 4].map(n => s.findIndex(f => f[n][1] > 0));
@@ -294,10 +294,10 @@ Expected: FAIL (`ringAt` undefined).
 
 - [ ] **Step 3: Implement the ring, the lines and line 2**
 
-- Ring: position from `LAY.MK + LAY.ringStart` to `LAY.MK` with `ez.sin(P(t, B(9), B(13)))`; radius from 1.5 × `LAY.ringR`
-  to `LAY.ringR` with `ez.dec` over the same beats; a = `dec(t, B(9), B(10))`; drawn with the theme's `ring(x, y, r, a)`;
-  constant from k13.
-- Lines: line n draws over `[B(13 + 0.75n), B(14 + 0.75n)]` with `ez.ioC`, 1.5 px, a gradient stroke with the `GLOW`
+- Ring: position from `LAY.MK + LAY.ringStart` to `LAY.MK` with `ez.sin(P(t, B(TM.ring.in), B(TM.ring.rest)))`; radius
+  from 1.5 × `LAY.ringR` to `LAY.ringR` with `ez.dec` over the same beats; a = `dec(t, B(TM.ring.in), B(TM.ring.in + 1))`;
+  drawn with the theme's `ring(x, y, r, a)`; constant from `TM.ring.rest`.
+- Lines: line n draws over `[B(TM.con.at + TM.con.step·n), B(TM.con.at + TM.con.step·n + TM.con.each)]` with `ez.ioC`, 1.5 px, a gradient stroke with the `GLOW`
   filter's softness; its far light's b rises by 0.3 as the line's p goes from 0.8 to 1.
 - Line 2: `jt({at: B(TM.line2.at), out: B(TM.line2.out), fade: [B(TM.line2.out) - 0.5, B(TM.line2.out)], y: LAY.lineY,
   size: LAY.en, arSize: LAY.ar, words: ['Marsad', {t: 'saw', g: 1}, {t: 'it.', g: 1}], ar: 'مرصد رآه.'})`.
@@ -309,7 +309,7 @@ Expected: all PASS in both formats.
 
 - [ ] **Step 5: Look at the stills**
 
-Run: `python3 tools/stills.py marsad-teaser-observatory 9,11,13,14.5,16,17.5 --beats --cols 6 --width 300`
+Run: `python3 tools/stills.py marsad-teaser-observatory 10,12.5,15,16.5,18,19.5 --beats --cols 6 --width 300`
 Expected: the ring glides calmly and settles; the constellation reads as one shape around the steady light; line 2
 stays clear of the ring and the lines in both formats.
 
@@ -317,7 +317,7 @@ stays clear of the ring and the lines in both formats.
 
 ---
 
-### Task 4: The mark and the end card (k18 to the end)
+### Task 4: The mark and the end card (k20 to the end)
 
 **Files:**
 - Modify: `films/marsad-teaser-observatory/film.js`, `films/marsad-teaser-observatory/check.js`
@@ -337,7 +337,7 @@ check('mark', 'the ring becomes the mark, landing without overshoot', async (pag
   const w = s.filter(([t]) => t >= B(T.hit)).map(x => x[2]), wEnd = w[w.length - 1];
   w.slice(1).forEach((x, i) => ok(x >= w[i] - 1e-6 && x <= wEnd + 1e-6, 'overshoot or shrink at sample ' + i));
   const z = s[s.length - 1]; ok(Math.hypot(z[3] - LAYOUT[fmt].MK[0], z[4] - LAYOUT[fmt].MK[1]) <= 2, 'off MK');
-  ok(s.filter(([t]) => t >= B(T.hit + 0.75)).every(x => x[5] < 0.01), 'the ring is still there');
+  ok(s.filter(([t]) => t >= B(T.hit + 1)).every(x => x[5] < 0.01), 'the ring is still there');
 });
 check('end', 'URL and footer hold to the last frame', async page => {
   const T = SPEC.timing.end;
@@ -357,14 +357,15 @@ Expected: FAIL (no `.tz-mark`).
 
 - [ ] **Step 3: Implement the mark and the end**
 
-- From k18 the ring's radius eases (`ez.dec`) to half of `LAY.markW` and its alpha to 0 over `[B(18), B(18.75)]`, while
-  the mark (`mark(TXT, LAY.markW)` plus the class `tz-mark`, centred on `MK`) fades in over the same beats and scales
-  `0.86 + 0.14·ez.dec(P(t, B(18), B(19)))`, with its glow as in the 48 s film. No punch.
-- The lines' `a` eases from 1 to 0 over `[B(18), B(19.5)]`, and every other light dims to 60 % over the same beats; a soft
+- From `TM.mark.hit` the ring's radius eases (`ez.dec`) to half of `LAY.markW` and its alpha to 0 over
+  `[B(TM.mark.hit), B(TM.mark.hit + 1)]`, while the mark (`mark(TXT, LAY.markW)` plus the class `tz-mark`, centred on `MK`)
+  fades in over the same beats and scales `0.86 + 0.14·ez.dec(P(t, B(TM.mark.land[0]), B(TM.mark.land[1])))`, with its
+  glow as in the 48 s film. No punch.
+- The lines' `a` eases from 1 to 0 over `[B(TM.end.fade[0]), B(TM.end.fade[1])]`, and every other light dims to 60 % over the same beats; a soft
   `haze` behind the mark.
 - The URL capsule (the 48 s film's `.jcap` with "marsadnasl.com", class `tz-url`, centred at `[M.W / 2, LAY.urlY]`) and
   the footer (`.jft` "NASL TECHNOLOGIES&nbsp;&nbsp;·&nbsp;&nbsp;RIYADH", class `tz-foot`, width `M.W`, top `LAY.footY`)
-  fade in over `[B(18.75), B(18.75) + 0.6]` and hold to the last frame.
+  fade in over `[B(TM.end.url), B(TM.end.url) + 0.6]` and hold to the last frame.
 
 - [ ] **Step 4: Build and run the checks**
 
@@ -373,7 +374,7 @@ Expected: all PASS in both formats.
 
 - [ ] **Step 5: Look at the stills**
 
-Run: `python3 tools/stills.py marsad-teaser-observatory 17.5,18,18.5,19,21,24 --beats --cols 6 --width 300`
+Run: `python3 tools/stills.py marsad-teaser-observatory 19.5,20,20.5,21.5,24,30 --beats --cols 6 --width 300`
 Expected: the ring folds into the mark with no jump; the end card matches the main theme's end; nothing sits in the
 9:16 areas social apps cover.
 
@@ -398,7 +399,7 @@ Expected: the ring folds into the mark with no jump; the end card matches the ma
 
 - [ ] **Step 2: Progress stills**
 
-Run: `node films/marsad-teaser-observatory/check.js && python3 tools/stills.py marsad-teaser-observatory 2,6,10,12,15,17,19,23 --beats --cols 4 --width 480`
+Run: `node films/marsad-teaser-observatory/check.js && python3 tools/stills.py marsad-teaser-observatory 2,6,10,12.5,15,17.5,20.5,30 --beats --cols 4 --width 480`
 Copy the full-size still of each moment, per format, to `/tmp/claude-0/s/806201151592/scratchpad/teaser-progress/`
 (`9x16-01-sky.png` …); the controller sends them to the user and doesn't wait.
 
