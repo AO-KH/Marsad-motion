@@ -1,0 +1,110 @@
+# Marsad teaser, "The Observatory" — design
+
+Date: 2026-12-20. Status: approved by the user («امشي على التصور»), as proposed in the conversation.
+
+## Intent and why
+
+The user asked, after the "How Marsad works" film is delivered, for a new clip: a **teaser**, **with no UI** (no app
+screen at all), on a **new idea** («ابغى اسوي مقطع جديد بدون UI وفكره جديده ابغاه يكون تيزر»).
+
+Every one of Marsad's 17 films so far is built on the app's real screens. This is the first one without them: the story
+is told only with motion, symbols and two lines, in Marsad's main theme. The new idea comes from the name: «مرصد» is an
+observatory, the place the sky is watched from, and no film has used that meaning yet.
+
+What it is for: a short brand teaser for social media that makes a viewer stop, feel the idea of Marsad in seconds,
+and remember the name and the site. The user did not say what it leads to (a date, an event, a launch); see "My calls".
+
+## Goals
+
+- 15 s. Vertical 9:16 (1080 × 1920) first, for social; a 16:9 (1920 × 1080) copy from the same source.
+- One idea, readable without sound: a sky of your company's data, one change nobody noticed, Marsad catching it.
+- Ends on the Marsad mark and marsadnasl.com.
+
+## Non-goals
+
+- No app screen, page, dialog, chart, table, cursor or UI fragment of any kind.
+- No feature list, walkthrough, numbers, customer names or results.
+- No voiceover.
+
+## Anti-goals (a failure even if it plays)
+
+- Sci-fi clichés: HUD frames, radar sweeps, scrolling code, scanning grids, glitch.
+- Anything fast or showy: whips, spins, shakes, flashes, anything pulsing on the beat.
+- Words that claim more than the product does: prediction, AI, real time (see the banned list below).
+- The lenses used only as decoration again, so it looks like the other films with the screens removed.
+
+## Constraints (binding)
+
+- The main theme's exact values (`.claude/skills/marsad-campaign/references/main-theme.md`): stage `#06050E` with
+  dust, the `RIM` palette for any lens or ring, `jt` type in Inter 500 white, gradient words
+  `#DE0DFF → #F29BFF → #FFD9FA`, the mark with its own glow. No overshoot anywhere (the mark lands with
+  `0.86 + 0.14·ez.dec(p)`; ignore main-theme.md's "3% overshoot" line). No punch except at most one 1.5 % on the mark's
+  hit. Everything eases; nothing pulses on the beat.
+- English first; a natural Arabic sentence under every line in IBM Plex Sans Arabic 500 (`'PlexAR'`), ≥ 36 px at
+  1080 px wide (the main theme sets the Arabic under the English, smaller). Each line holds ≥ 3 s from its first word, its Arabic ≥ 1.3 s; every line
+  is fully formed for ≥ 1 s (`references/quality-bar.md`).
+- Banned in any on-screen text: real time, executed, purchase order, forecast, sovereign, PDPL, unhackable, blockchain,
+  certified, "how it works", "step(s)", AI, and their Arabic (الوقت الفعلي، أمر شراء، تنبؤ، سيادي، كيف يعمل، الخطوة،
+  الخطوات، الذكاء الاصطناعي).
+- Licensed music only, from `fit/` with its entry in `fit/CREDITS.md`, edited, never stretched. No voice.
+- One `film.js` renders both formats (the engine's `pick(a16, a916)`), in a new folder `films/marsad-teaser-observatory/`.
+- Final renders with motion blur (`SUB=4`), fast moves again with 16 samples (from a per-frame speed scan, ranges with
+  the end excluded); QA prints `RESULT PASS` (pulse ≤ 1.15, shake 0, −14 ± 1.5 LUFS, true peak ≤ −1 dBTP) for each
+  format; each MP4 < 29 MB.
+- The motion guide (`MOTION-GUIDE.md`) applies: calm entrances 0.6–1 s, one idea per moment, a line in the music's
+  pause where the music gives one.
+
+## Approaches considered
+
+1. **The observatory (chosen).** A sky of tiny lights (the company's data); one blinks out of step (a change nobody
+   noticed); a ring of light glides in and catches it; lines draw from it to other lights and a constellation forms;
+   the ring becomes the mark. New for Marsad, tells the product's idea without a screen, and the name explains itself.
+2. **Kinetic type only.** Big words on the dark stage, beat by beat. Cheapest, but close to the type moments every
+   film already has, so it is not a new idea.
+3. **Data streams into one lens.** Scattered streams converge into a glowing lens that becomes the mark. Too close to
+   the 48 s film's gather and the "How Marsad works" hook.
+
+The user took the observatory design whole («امشي على التصور»).
+
+## The film (15 s)
+
+Beat times are fitted to the track by the builder; the shape is fixed:
+
+| Time | What you see | Line |
+|---|---|---|
+| 0–3 s | Dark stage with dust. Hundreds of tiny lights fade in and drift very slowly, at different depths: the company's data, scattered. | — |
+| 3–6 s | One light blinks in a rhythm unlike the others (off the beat, small): a change nobody noticed. | "Something just changed." · «شيء تغيّر للتو.» |
+| 6–9 s | A ring of light (the `RIM` palette) glides in calmly, slows and comes to rest around the blinking light, which steadies and brightens in the gradient. | — |
+| 9–11.5 s | Thin glowing lines draw from that light to a few others, one after another; a constellation forms. | "Marsad saw it." · «مرصد رآه.» |
+| 11.5–15 s | On the music's hit the ring turns into the Marsad mark (its own glow); the constellation fades behind it; marsadnasl.com and the footer "NASL TECHNOLOGIES · RIYADH" appear and hold ≥ 2.5 s, to the last frame (a social video stops or loops on it). | — |
+
+- Vertical layout: the sky fills the frame; lines sit in the upper third, the mark at the centre, the URL below it,
+  all inside the area social apps leave clear (x 90–990, y 250–1520 of 1080 × 1920).
+- 16:9 layout: the same scene recomposed (lines left of centre or above, the ring and the mark centred).
+- Sound: the track's build under the sky and the catch, its hit on the mark. At most one soft cue when the ring
+  settles; nothing on the blinks or the lines.
+
+## My calls (the user can change them)
+
+- **The ending:** the mark, marsadnasl.com and the footer — not «قريباً». Marsad is already live (its launch and
+  campaign films end on the site), and the user didn't name a launch or date to tease. If the teaser leads to a date,
+  an event or the "How Marsad works" film, the end card swaps the URL for that line.
+- **The music:** Koi-discovery, "Oxforf by Night" (CC0, 96.67 BPM, E minor; `fit/koi-discovery-oxforf-by-night.mp3`):
+  its night feel suits the sky and it is no final film's track. The builder finds a 15 s edit with a quiet start, a
+  build and a clear hit for the mark (`tools/beats.py`); if none works, another track from `fit/CREDITS.md`, with the
+  reason.
+- **The lines:** "Something just changed." · «شيء تغيّر للتو.» and "Marsad saw it." · «مرصد رآه.» Both are true of a
+  monitoring rule catching a change, a live feature.
+- **No "Book your demo"** on the teaser's end: a teaser makes the name stick; the films ask for the demo.
+
+## Left to the builder
+
+The number, sizes and depths of the lights; the constellation's shape; which light blinks and where; the ring's path;
+the exact beat of each moment on the chosen track; the vertical and horizontal compositions; the check harness
+(modelled on `films/marsad-how-it-works/check.js`).
+
+## Delivery
+
+Both MP4s to the user, then into `Videos/Marsad/Campaigns/` as "Marsad Platform - Teaser, The Observatory (15s, 9x16)"
+and "(15s, 16x9)", with rows in `Videos/README.md` and `HANDOFF.md`. Work starts after the "How Marsad works" film is
+delivered.
