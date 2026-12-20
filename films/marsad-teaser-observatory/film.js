@@ -6,7 +6,8 @@
      0.1–1.8   a real night sky fades in with the music (fine stars, the Milky Way, a purple aurora either side), and
                over the stars the company's data, scattered as in the user's second clip: glittering shelves, dotted
                columns, streaks, glints and broken pixels of light, many along the odd light's level
-     3.0–6.8   one light blinks, in pairs, off the beat, flaring each time in the clip's soft cross:
+     3.0–6.6   one light blinks, in pairs, off the beat and three beats apart (never at the same place in the bar),
+               flaring each time in the clip's soft cross, which peaks with it:
                "Something just changed." · «شيء تغيّر للتو.»
      5.0–7.3   a ring of light glides in with the second swell and comes to rest around it; the cross holds
      7.7–9.1   in the music's breakdown five lines draw from it to five lights, a constellation: "Marsad saw it." · «مرصد رآه.»
@@ -19,7 +20,7 @@
    which check.js reads. */
 
 /* ---------------- timing (film beats) and layout ---------------- */
-const TM={sky:{in:[0,4.5]},blink:{peaks:[7.5,8.25,11.5,12.25,15.5,16.25,17.75],steady:[19,20]},
+const TM={sky:{in:[0,4.5]},blink:{peaks:[7.5,8.25,10.5,11.25,13.5,14.25,16.5,17.25],steady:[19,20]},
   line1:{at:7.5,out:16},ring:{in:13,rest:19},con:{at:20,step:0.6,each:1.25},
   line2:{at:20,out:28.5},mark:{hit:24,land:[24,25.5]},end:{url:28,fade:[24,26]}};
 window.TIMING=TM;
@@ -278,8 +279,8 @@ const SKY=(()=>{
   }
   const ramp=t=>dec(t,B(TM.sky.in[0]),B(TM.sky.in[1]));
   const PEAKS=TM.blink.peaks.map(B);
-  // one blink: up to 1 in 0.08 s, back down in 0.35 s, peaking on its own (off-beat) time
-  const env=d=>d<-0.08||d>0.35?0:d<0?ez.sin((d+0.08)/0.08):1-ez.dec(d/0.35);
+  // one blink: up to 1 in 0.2 s (with its flare), back down in 0.35 s, peaking on its own (off-beat) time
+  const env=d=>d<-0.2||d>0.35?0:d<0?ez.sin((d+0.2)/0.2):1-ez.dec(d/0.35);
   const blink=t=>Math.max(0,...PEAKS.map(p=>env(t-p)));
   const base=z=>0.16+0.62*(z-0.3)/0.7;
   // the constellation: line n draws from the odd light to CON[n] over its own beats; lineA is the lines' fade
@@ -316,8 +317,8 @@ const SKY=(()=>{
     return {x:c.x+c.vx*t,y:c.y+c.vy*t,a:k*(0.6+0.4*s),b:k*(0.6-0.4*s)};}
   // the odd light's flare, as at the heart of the clip: a thin cross whose arms grow with each blink and hold while the
   // ring holds the light, then fold away into the mark (sine eases: it never jumps)
-  // (it starts with the blink, 0.08 s before the light's peak, and blooms to its own peak 0.16 s after it)
-  const cenv=d=>d<-0.08||d>0.61?0:d<0.16?ez.sin((d+0.08)/0.24):1-ez.sin((d-0.16)/0.45);
+  // (it rises with the blink, from 0.2 s before the light's peak, peaks with it, off the beat, and fades in 0.45 s)
+  const cenv=d=>d<-0.2||d>0.45?0:d<0?ez.sin((d+0.2)/0.2):1-ez.sin(d/0.45);
   function crossAt(t){
     const k=Math.max(...PEAKS.map(p=>cenv(t-p)),ez.sin(P(t,B(TM.blink.steady[0]),B(TM.blink.steady[1]))));
     return {a:k**1.5*(1-ez.sin(P(t,B(TM.mark.hit),B(TM.mark.hit+1))))*ramp(t),h:LAY.cross[0]*(0.35+0.65*k),v:LAY.cross[1]*(0.35+0.65*k)};

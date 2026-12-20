@@ -22,7 +22,7 @@ const eq = (a, b) => assert.deepStrictEqual(a, b);
 const ok = (c, m) => assert.ok(c, m);
 const longestRun = bools => { let best = 0, run = 0; for (const b of bools) { run = b ? run + 1 : 0; if (run > best) best = run; } return best; };
 
-const T = { sky: { in: [0, 4.5] }, blink: { peaks: [7.5, 8.25, 11.5, 12.25, 15.5, 16.25, 17.75], steady: [19, 20] },
+const T = { sky: { in: [0, 4.5] }, blink: { peaks: [7.5, 8.25, 10.5, 11.25, 13.5, 14.25, 16.5, 17.25], steady: [19, 20] },
   line1: { at: 7.5, out: 16 }, ring: { in: 13, rest: 19 }, con: { at: 20, step: 0.6, each: 1.25 },
   line2: { at: 20, out: 28.5 }, mark: { hit: 24, land: [24, 25.5] }, end: { url: 28, fade: [24, 26] } };
 const SPEC = {
@@ -136,6 +136,10 @@ check('blink', 'the odd light blinks off the beat, then holds steady', async pag
     ok(Math.abs(t - B(T.peaks[i])) <= 1 / 30 + 1e-6, 'peak ' + i + ' at ' + t);
     const k = (t - PH) / MB; ok(Math.abs(k - Math.round(k)) >= 0.2 - 1 / 30 / MB, 'peak ' + i + ' on the beat');
   });
+  // a rhythm unlike the others (the spec): no two blinks at the same place in the bar, so the pattern never locks to it
+  const pos = peaks.map(t => (((t - PH) / MB) % 4 + 4) % 4);
+  pos.forEach((p, i) => pos.forEach((q, j) => { const d = Math.abs(p - q);
+    if (j > i) ok(Math.min(d, 4 - d) >= 0.15, 'blinks ' + i + ' and ' + j + ' at the same place in the bar'); }));
   ok(b.filter((_, i) => ts[i] >= B(T.steady[1])).every(v => Math.abs(v - 1) <= 0.001), 'not steady at 1.0');
 });
 lineChecks('l1');
@@ -254,12 +258,21 @@ check('data', 'glittering shelves and dotted columns of data, as in the clip, cl
 });
 check('data', 'the odd light flares in a thin cross while it holds, clear of the text, and folds into the mark', async (page, fmt) => {
   const T = SPEC.timing;
-  const s = await sweep(page, 0, LAST, 1 / 30, () => { const c = window.SKY.crossAt(window.__t); return [window.__t, c.a, c.h, c.v]; });
-  ok(s.filter(([t]) => t < B(T.blink.peaks[0]) - 0.1).every(([, a]) => a < 0.01), 'a cross before the first blink');
+  const s = await sweep(page, 0, LAST, 1 / 30, () => { const c = window.SKY.crossAt(window.__t);
+    return [window.__t, c.a, c.h, c.v, window.SKY.lightAt(window.SKY.ODD, window.__t).b]; });
+  // dark while the odd light rests: until its first blink starts to lift it above its rest (0.55)
+  const onset = s.find(x => x[4] > 0.56)[0];
+  ok(onset > B(T.blink.peaks[0]) - 0.5 && s.filter(([t]) => t < onset).every(([, a]) => a < 0.01), 'a cross before the first blink');
   const held = s.filter(([t]) => t >= B(T.blink.steady[1]) && t < B(T.mark.hit));
   ok(held.length > 0 && held.every(([, a, h]) => a >= 0.9 && h >= 0.2 * SIZE[fmt][0]), 'no full cross while the light holds');
   ok(s.filter(([t]) => t >= B(T.mark.hit + 1)).every(([, a]) => a < 0.01), 'the cross outlives the hit');
   ok(s.slice(1).every((x, i) => Math.abs(x[1] - s[i][1]) <= 0.35), 'the cross jumps');
+  // it flares with each blink and peaks with the light, so off the beat: one peak per blink, each on its blink's frame
+  const cp = s.filter((x, i) => i > 0 && i < s.length - 1 && x[0] < B(T.blink.steady[0]) && x[1] > 0.01 && x[1] > s[i - 1][1] && x[1] >= s[i + 1][1]).map(([t]) => t);
+  eq(cp.length, T.blink.peaks.length);
+  cp.forEach((t, i) => { const k = (t - PH) / MB;
+    ok(Math.abs(t - B(T.blink.peaks[i])) <= 1 / 30 + 1e-6, 'the cross peaks apart from its blink: ' + t.toFixed(3));
+    ok(Math.abs(k - Math.round(k)) >= 0.2 - 1 / 30 / MB, 'the cross peaks on the beat: ' + t.toFixed(3)); });
   // its upper arm stops 40 px short of line 2's text, which is on screen while it holds
   const gap = await at(page, B(T.con.at + 1), ([en, my]) => { const e = [...document.querySelectorAll('.jt')].find(j => __words(j) === en);
     const r = document.createRange(); let bottom = 0;
