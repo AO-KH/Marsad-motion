@@ -125,6 +125,33 @@ function lineChecks(key) {   // one .jt per line; its emphasis; its Arabic; its 
   });
 }
 lineChecks('hook'); lineChecks('problem');
+lineChecks('c1'); lineChecks('c2');
+check('c12', 'Odoo starts its Arabic line', async page => {          // Review Focus 2
+  const r = await at(page, B(40), () => { const ar = [...document.querySelectorAll('.jt .ar')].find(a => a.textContent.startsWith('Odoo'));
+    const tn = ar.firstChild, all = document.createRange(), odoo = document.createRange();
+    all.selectNodeContents(ar); odoo.setStart(tn, 0); odoo.setEnd(tn, 4);
+    return [getComputedStyle(ar).direction, all.getBoundingClientRect().right, odoo.getBoundingClientRect().right]; });
+  eq(r[0], 'rtl'); ok(Math.abs(r[1] - r[2]) <= 2);
+});
+check('c12', 'the real pages', async page => {
+  const bg = (t) => at(page, t, () => [...document.querySelectorAll('[data-ppx]')].filter(e => __vis(e) > 0.5)
+    .map(e => e.style.backgroundImage.split('/').pop().replace(/["')]/g, '')));
+  const a = await bg(B(35)); ok(a.includes('projects-base.png'));
+  ok(['projects-f1.png', 'projects-f2.png', 'projects-f3.png', 'projects-f4.png'].every(f => a.includes(f)));
+  ok((await bg(B(41))).includes('map.png'));
+  const m = await bg(B(47)); ok(m.includes('monitors-base.png') && m.includes('monitors-rule.png'));
+  ok((await bg(B(52.5))).includes('monitors-bell-pop.png'));
+});
+check('c12', 'the map lights its neighbours one per 8th', async page => {
+  const want = ['INV-2291', 'INV-2318', 'طلب توريد عاجل — متاجر الواحة', 'عقد توريد سنوي — متاجر الواحة'];
+  for (let i = 0; i < 4; i++) {
+    const v = await at(page, B(40 + 0.5 * i) + 0.3, l => __vis(document.querySelector(`.hw-outline[data-label="${l}"]`)), want[i]);
+    ok(v >= 0.9);
+    const before = await at(page, B(40 + 0.5 * i) - 0.05, l => __vis(document.querySelector(`.hw-outline[data-label="${l}"]`)), want[i]);
+    ok(before < 0.1);
+  }
+  ok(await at(page, B(39.5) + 0.3, () => __vis(document.querySelector('.hw-outline[data-label="متاجر الواحة"]'))) >= 0.9);
+});
 check('copy', 'no banned words, headings or Arabic-Indic digits', async page => {
   const txt = await page.evaluate(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT,
     { acceptNode: n => n.parentElement.closest('script,style') ? 2 : 1 }); let s = ''; while (w.nextNode()) s += w.currentNode.data + '\n'; return s; });

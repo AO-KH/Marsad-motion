@@ -252,5 +252,92 @@ M.track(t=>{
 });
 M.punch(T(24),{amp:0.015});
 
+/* ================= k32-56 chapters 1 and 2: Connect, Watch ================= */
+// Each chapter shows the real page as a plate with a glowing rim; the part that proves it lifts out of its blanked slot
+// (translateZ over the base, which is why a plate that carries parts has transform-style: preserve-3d).
+const C1=TM.ch[0], C2=TM.ch[1], PGW=1440, PGH=805;        // a page in app px (the captures are 2880 x 1610, dpr 2)
+const chapterLine=(c,words,ar)=>jt({y:40,size:50,arSize:38,at:T(c.k0+0.5),out:T(c.k1),words,ar,fade:[T(c.k1-1),T(c.k1)]});
+chapterLine(C1,['Odoo,','your','files,','your','chats.',{t:'One',g:1},{t:'map.',g:1}],'Odoo وملفاتك ومحادثاتك… في خريطة واحدة.');
+chapterLine(C2,['You','set','the','rules.',{t:'Marsad',g:1},{t:'watches.',g:1}],'أنت تضع القواعد… ومرصد يراقب.');
+const lift=(e,l,z)=>st(e,{transform:`translateZ(${f1(z*l)}px)`,boxShadow:l>0.01?glowRim(0.9*l):'none'});
+
+// ---- 1 A: Projects. The page swings in from the side (k32-34); its four file rows lift, one per 8th from k33 ----
+const S1A=shot(C1.k0,C1.cut), K1A=1.1;
+const PJ=plate(S1A.d3,IMG_APP+'projects-base.png',PGW,PGH,K1A,{cls:'rx-part hw-3d'});PJ.style.boxShadow=glowRim(0.85);
+const FROWS=[0,1,2,3].map(i=>over(PJ,IMG_APP+`projects-f${i+1}.png`,[101,349+76*i,374,72],[0,0],K1A,'rx-sub'));
+FROWS[1].dataset.threadIn=1;               // sales_by_branch_q3.csv (projects-f2.png)
+M.track(t=>{
+  if(!inShot(t,T(C1.k0),T(C1.cut)))return;
+  const pe=dec(t,T(32),T(34)), u=P(t,T(32),T(C1.cut));
+  st(PJ,{opacity:f3(dec(t,T(32),T(32)+0.45)),
+    transform:T3(960+900*(1-pe)-30*u,610,PGW*K1A,PGH*K1A,{z:-1100*(1-pe),rx:lerp(10,6,u)+14*(1-pe),ry:lerp(-9,-5,u)+56*(1-pe)})});
+  FROWS.forEach((f,i)=>lift(f,dec(t,T(33+0.5*i),T(33+0.5*i)+0.7),110));
+});
+paint(C1.k0,C1.cut,t=>{lens(1720+10*Math.sin(t*0.3),190,440,{lx:-0.15,ly:0.1});lens(120,940-8*Math.sin(t*0.25),390,{lx:0.2,ly:-0.2});});
+
+// ---- 1 B: the knowledge map flies over as a tilted plate; its links light, then its neighbours one per 8th (k40-41.5) ----
+// node boxes measured on map.png (app px): the customer «متاجر الواحة» and four neighbours; nothing lifts out of the map
+const S1B=shot(C1.cut,C1.k1), K1B=1.2;
+M.el('div','hw-fade',null,S1B.el);      // the map's own header fades into the dark under the line
+const MAP=plate(S1B.d3,IMG_APP+'map.png',PGW,PGH,K1B,{cls:'rx-part'});MAP.style.boxShadow=glowRim(0.85);
+const MB={hub:[546,520,79,40],inv1:[736,562,93,39],inv2:[632,695,92,39],wa:[460,695,172,39],doc:[365,562,162,39]};
+const MAPN=[['INV-2291',MB.inv1],['INV-2318',MB.inv2],['طلب توريد عاجل — متاجر الواحة',MB.wa],['عقد توريد سنوي — متاجر الواحة',MB.doc]];
+const mapSvg=document.createElementNS(NS,'svg');mapSvg.setAttribute('class','hw-links');mapSvg.setAttribute('viewBox',`0 0 ${PGW} ${PGH}`);
+mapSvg.setAttribute('width',f1(PGW*K1B));mapSvg.setAttribute('height',f1(PGH*K1B));MAP.appendChild(mapSvg);
+const outline=(label,b,pad)=>{const e=M.el('div','hw-outline',null,MAP);e.dataset.label=label;
+  st(e,{left:f1((b[0]-pad)*K1B)+'px',top:f1((b[1]-pad)*K1B)+'px',width:f1((b[2]+2*pad)*K1B)+'px',height:f1((b[3]+2*pad)*K1B)+'px'});return e;};
+const HUB=outline('متاجر الواحة',MB.hub,3);HUB.dataset.threadOut=1;
+const NOUT=MAPN.map(([l,b])=>outline(l,b,3));
+const edge=(b,to)=>{const cx=b[0]+b[2]/2,cy=b[1]+b[3]/2,dx=to[0]-cx,dy=to[1]-cy,s=Math.min(b[2]/2/Math.abs(dx||1e-6),b[3]/2/Math.abs(dy||1e-6));return [cx+dx*s,cy+dy*s];};
+const ctr=b=>[b[0]+b[2]/2,b[1]+b[3]/2];
+const mkLine=(a,b)=>{const p=sv(mapSvg,'path',{d:`M${f1(a[0])} ${f1(a[1])} L${f1(b[0])} ${f1(b[1])}`,fill:'none',stroke:'#FFD9FA','stroke-width':2.4,'stroke-linecap':'round'});
+  const L=p.getTotalLength();p.style.strokeDasharray=`${L} ${L}`;return {p,L};};
+const RUN=mkLine([590,362],[587,519]);                   // the light enters along the link above the customer and runs down to it
+const LNK=MAPN.map(([,b])=>mkLine(edge(MB.hub,ctr(b)),edge(b,ctr(MB.hub))));
+M.track(t=>{
+  if(!inShot(t,T(C1.cut),T(C1.k1)))return;
+  const pe=dec(t,T(38),T(39.2)), u=P(t,T(38),T(C1.k1));
+  st(MAP,{transform:T3(1110+700*(1-pe)-60*u,458+30*(1-pe),PGW*K1B,PGH*K1B,{z:-500*(1-pe),rx:lerp(18,12,u)+20*(1-pe),ry:lerp(-9,-6,u)-16*(1-pe)})});
+  const pr=dec(t,T(38.5),T(39.5));
+  RUN.p.style.strokeDashoffset=f1(RUN.L*(1-pr));RUN.p.style.opacity=f3(1-0.55*io(t,T(39.5),T(40.2)));
+  st(HUB,{display:pr>0.001?'block':'none',opacity:f3(pr)});
+  NOUT.forEach((o,i)=>{const k=40+0.5*i, pl=dec(t,T(k)-0.3,T(k)), po=dec(t,T(k),T(k)+0.25);
+    LNK[i].p.style.strokeDashoffset=f1(LNK[i].L*(1-pl));LNK[i].p.style.opacity=f3(0.55+0.45*(1-io(t,T(k)+0.2,T(k)+1.2)));
+    st(o,{display:po>0.001?'block':'none',opacity:f3(po)});});
+});
+paint(C1.cut,C1.k1,t=>{lens(960,2330,1420,{lx:0,ly:-0.1});haze(960,560,760,'150,40,220',0.14);});
+
+// ---- 2 A: Monitoring rules. The page swings in (k44-46); the rule row lifts out of its slot and glows on k45 ----
+const S2A=shot(C2.k0,C2.cut), K2A=1.2, RULE=[33,372.5,1118,61];
+const MN=plate(S2A.d3,IMG_OWN+'monitors-base.png',PGW,PGH,K2A,{cls:'rx-part hw-3d'});MN.style.boxShadow=glowRim(0.85);
+const RROW=over(MN,IMG_APP+'monitors-rule.png',RULE,[0,0],K2A,'rx-sub');RROW.dataset.threadIn=2;
+M.track(t=>{
+  if(!inShot(t,T(C2.k0),T(C2.cut)))return;
+  const pe=dec(t,T(44),T(46)), u=P(t,T(44),T(C2.cut));
+  st(MN,{opacity:f3(dec(t,T(44),T(44)+0.45)),
+    transform:T3(960-900*(1-pe)+30*u,650,PGW*K2A,PGH*K2A,{z:-1100*(1-pe),rx:lerp(10,6,u)+14*(1-pe),ry:lerp(9,5,u)-56*(1-pe)})});
+  lift(RROW,dec(t,T(45),T(45)+0.7),120);
+});
+paint(C2.k0,C2.cut,t=>{lens(250+10*Math.sin(t*0.3),230,450,{lx:0.15,ly:0.1});lens(1730,930-8*Math.sin(t*0.25),410,{lx:-0.2,ly:-0.2});});
+
+// ---- 2 B: a closer framing of the page's top; the alert panel drops from the bell (k50.5-51.5) and settles at <= its capture ----
+const S2B=shot(C2.cut,C2.k1), K2B=1.3, BELL=[66,12,40,40], POP=[66,60,384,145], PSET=1.45;
+const MN2=plate(S2B.d3,IMG_OWN+'monitors-base.png',PGW,PGH,K2B,{cls:'rx-part hw-3d'});MN2.style.boxShadow=glowRim(0.85);
+const RROW2=over(MN2,IMG_APP+'monitors-rule.png',RULE,[0,0],K2B,'rx-sub');           // the row stays lifted: its slot stays empty
+const BGLOW=over(MN2,null,BELL,[0,0],K2B,'rx-sub rx-glow v');BGLOW.style.borderRadius=f1(20*K2B)+'px';
+const BPOP=over(MN2,IMG_APP+'monitors-bell-pop.png',POP,[0,0],K2B,'rx-sub');BPOP.dataset.threadOut=2;
+BPOP.style.transformOrigin=`${f1((86-POP[0])*K2B)}px ${f1((52-POP[1])*K2B)}px`;     // the bell's foot
+M.track(t=>{
+  if(!inShot(t,T(C2.cut),T(C2.k1)))return;
+  const pe=dec(t,T(50),T(51)), u=P(t,T(50),T(C2.k1));
+  st(MN2,{transform:T3(1300-60*u+240*(1-pe),680-20*(1-pe),PGW*K2B,PGH*K2B,{z:-300*(1-pe),rx:lerp(12,8,u)+8*(1-pe),ry:lerp(10,6,u)-14*(1-pe)})});
+  lift(RROW2,1,60);RROW2.style.boxShadow=glowRim(0.35);
+  const pb=dec(t,T(50.5),T(50.9));BGLOW.style.opacity=f3(pb*(1-io(t,T(51.5),T(52.5))));
+  const pp=dec(t,T(50.5),T(51.5));
+  st(BPOP,{display:pp>0.001?'':'none',opacity:f3(Math.min(1,pp*2.5)),boxShadow:glowRim(0.9*pp),
+    transform:`translateZ(${f1(70*pp)}px) scale(${f3(lerp(0.12,PSET,pp))})`});
+});
+paint(C2.cut,C2.k1,t=>{lens(960,640,780,{lx:0.1,ly:-0.25});});
+
 
 M.start();

@@ -126,3 +126,10 @@
 .rx-label.lt .en{color:rgba(23,18,31,0.8);}
 .rx-label.lt .sep{color:rgba(23,18,31,0.35);}
 .rx-label.lt .ar{color:rgba(23,18,31,0.75);}
+
+/* chapters 1-2: plates that carry lifting parts keep their children in 3D; the map's glowing links and neighbour outlines */
+.hw-3d{transform-style:preserve-3d;}
+.hw-links{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 5px rgba(222,13,255,0.95)) drop-shadow(0 0 14px rgba(180,50,240,0.6));}
+.hw-outline{position:absolute;display:none;box-sizing:border-box;border-radius:6px;pointer-events:none;border:2px solid rgba(255,217,250,0.95);
+  box-shadow:0 0 14px 2px rgba(222,13,255,0.7),inset 0 0 12px rgba(222,13,255,0.35);}
+.hw-fade{position:absolute;left:0;top:0;width:1920px;height:270px;pointer-events:none;background:linear-gradient(rgba(6,5,14,0.97) 0,rgba(6,5,14,0.95) 130px,rgba(6,5,14,0) 270px);}
