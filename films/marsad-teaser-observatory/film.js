@@ -1,0 +1,100 @@
+/* Marsad — Teaser, "The Observatory" (15 s, no UI). 9:16 first, plus a 16:9 copy, from this one file.
+   Spec: docs/superpowers/specs/2026-12-20-marsad-teaser-observatory-design.md
+   Plan: docs/superpowers/plans/2026-12-20-marsad-teaser-observatory.md
+   The track is Lily J, "Other World" (140 BPM), played from 0 s: B(k) = 0.615 + 0.42857·k s.
+     0.2–1.9   a dark sky of tiny lights fades in with the first swell: the company's data
+     3.0–6.5   one light blinks, in pairs, off the beat: "Something just changed." · «شيء تغيّر للتو.»
+     4.9–7.0   a ring of light glides in with the second swell and comes to rest around it
+     7.5–9.0   in the silence five lines draw from it to five lights, a constellation: "Marsad saw it." · «مرصد رآه.»
+     9.19      the hit: the ring folds into the Marsad mark (no overshoot, no punch) and the constellation fades
+     10.9–15   marsadnasl.com and NASL TECHNOLOGIES · RIYADH, held to the last frame
+   Rules: the main theme's exact values; no UI of any kind; nothing pulses on the beat; no shake, whip, spin or flash;
+   English first with a natural Arabic sentence under it (PlexAR ≥ 36 px); in 9:16 all text and the mark stay inside
+   x 90–990, y 250–1520 (social apps cover the rest). Everything on the canvas is a pure function of t on window.SKY,
+   which check.js reads. */
+
+/* ---------------- timing (film beats) and layout ---------------- */
+const TM={sky:{in:[-1,3]},blink:{peaks:[5.5,6.25,8.5,9.25,11.5,12.25,13.75],steady:[15,16]},
+  line1:{at:5.5,out:13},ring:{in:10,rest:15},con:{at:16,step:0.6,each:1.25},
+  line2:{at:16,out:24},mark:{hit:20,land:[20,21.5]},end:{url:24,fade:[20,22]}};
+window.TIMING=TM;
+window.CUTS=[];                                   // one continuous shot
+const L16={MK:[960,500],ringR:64,markW:230,ringStart:[-420,260],
+  con:[[-380,-110],[-230,150],[170,170],[350,-40],[60,-175]],conBand:[300,700],lineY:110,en:76,ar:40,urlY:720,footY:1000};
+const L916={MK:[540,880],ringR:72,markW:300,ringStart:[-300,520],
+  con:[[-330,-170],[-200,170],[190,150],[340,-60],[50,-300]],conBand:[520,1090],lineY:330,en:62,ar:40,urlY:1120,footY:1450};
+const LAY=M.pick(L16,L916);
+// no text shows at t = 0, so nothing would ask for these faces before the first line: load them now, before the
+// renderer's document.fonts.ready
+for(const f of ['500 76px Inter','500 40px PlexAR','600 17px JBMono'])document.fonts.load(f);
+
+/* ---------------- helpers (the 48 s film's, films/style-jupiter/film.js, sized to M.W × M.H) ---------------- */
+const W=M.W, H=M.H;
+const B=M.B, S8=M.S8, ez=M.ez, P=M.P, st=M.st, lerp=M.lerp;
+const f1=x=>(+x).toFixed(1), f2=x=>(+x).toFixed(2), f3=x=>(+x).toFixed(3);
+const dec=(t,a,b)=>ez.dec(P(t,a,b)), io=(t,a,b)=>ez.ioC(P(t,a,b));
+const show=(e,v)=>{e.style.display=v?'':'none';return v;};
+const inShot=(t,a,b)=>t>=a&&t<b;
+const NS='http://www.w3.org/2000/svg';
+function sv(parent,tag,at){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);parent.appendChild(e);return e;}
+function svgLayer(parent){const s=document.createElementNS(NS,'svg');s.setAttribute('class','jp-svg');s.setAttribute('width',W);s.setAttribute('height',H);parent.appendChild(s);return s;}
+const GLOW=`<filter id="jglw" filterUnits="userSpaceOnUse" x="-200" y="-200" width="${W+400}" height="${H+400}"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+// film.css is the 48 s film's (1920 × 1080): its stage, line and footer widths follow the format here
+document.head.appendChild(Object.assign(document.createElement('style'),
+  {textContent:`.jp-stage{width:${W}px;height:${H}px}.jt,.jft{width:${W}px}`}));
+
+/* ---------------- the stage: near black, drifting dust, everything else painted on one canvas ---------------- */
+const BGL=M.layer('under'), TXT=M.layer('over');
+const stage=M.el('div','jp-stage',null,BGL);
+const cv=M.el('canvas',null,null,stage);cv.width=W;cv.height=H;const g=cv.getContext('2d');
+// a lens: dark body, the rim brightening from indigo through violet and magenta to pink-white
+const RIM=[[0,'#06050E'],[0.5,'#0A0717'],[0.7,'#150A31'],[0.82,'#2F1068'],[0.91,'#6420B8'],[0.965,'#BD3BE8'],[0.99,'#FF9BF0'],[1,'#FFD9FA']];
+const RING=[[0,'rgba(0,0,0,0)'],[0.78,'rgba(40,12,90,0)'],[0.9,'rgba(90,26,170,0.35)'],[0.96,'rgba(180,55,230,0.75)'],[0.99,'rgba(255,160,240,0.95)'],[1,'rgba(255,215,250,0.6)']];
+// the lit side: the gradient's inner point sits (lx, ly) x r from the centre, so the rim is widest on the opposite side
+function lens(x,y,r,o={}){
+  const a=o.a??1, lx=(o.lx??0.18)*r, ly=(o.ly??-0.2)*r, gc=o.gc??'206,64,240';
+  if((o.glow??1)>0){const og=g.createRadialGradient(x,y,r*0.97,x,y,r*1.16);
+    og.addColorStop(0,`rgba(${gc},${f3(0.32*a*(o.glow??1))})`);og.addColorStop(1,`rgba(${gc},0)`);
+    g.fillStyle=og;g.beginPath();g.arc(x,y,r*1.16,0,2*Math.PI);g.fill();}
+  const gr=g.createRadialGradient(x+lx,y+ly,0,x,y,r);for(const [s,c] of (o.pal??RIM))gr.addColorStop(s,c);
+  g.globalAlpha=a;g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill();g.globalAlpha=1;
+}
+function ring(x,y,r,a){g.globalCompositeOperation='screen';lens(x,y,r,{pal:RING,a,glow:0.5,lx:0.1,ly:0.12});g.globalCompositeOperation='source-over';}
+function haze(x,y,r,c,a){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${c},${f3(a)})`);gr.addColorStop(1,`rgba(${c},0)`);
+  g.fillStyle=gr;g.fillRect(0,0,W,H);}
+// dust: fine specks drifting up, each twinkling slowly (0.1-0.3 Hz, never on the beat)
+const DUST=[];{const r=M.mulberry(77);for(let i=0;i<170;i++)DUST.push({x:r()*W,y:r()*H,s:0.8+r()*1.9,vx:(r()-0.35)*7,vy:-(2+r()*8),ph:r()*6.3,f:0.4+r()*0.6});}
+function dust(t,a){const WW=W+20,HH=H+20;for(const d of DUST){const x=((d.x+d.vx*t)%WW+WW)%WW-10, y=((d.y+d.vy*t)%HH+HH)%HH-10,
+  tw=0.55+0.45*Math.sin(t*d.f*2+d.ph);g.fillStyle=`rgba(236,214,255,${f3(a*tw*0.55)})`;g.fillRect(x,y,d.s,d.s);}}
+// the painters: paint(k0, k1, fn) runs fn(t) every frame while B(k0) ≤ t ≤ B(k1), in the order registered
+const PAINT=[];
+const paint=(k0,k1,fn)=>{PAINT.push({a:B(k0),b:B(k1),fn});};
+M.track(t=>{
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  g.fillStyle='#06050E';g.fillRect(0,0,W,H);
+  for(const p of PAINT)if(t>=p.a&&t<=p.b)p.fn(t);
+  dust(t,0.5);
+});
+
+/* ---------------- type: words blur in (they keep their places), the Arabic after them ---------------- */
+function jt(o){
+  const e=M.el('div','jt'+(o.cls?' '+o.cls:''),null,TXT);st(e,{top:o.y+'px'});
+  if(o.x!=null)st(e,{left:o.x+'px',width:(o.w??W-o.x)+'px'});
+  const en=M.el('div','en',null,e);if(o.size)en.style.fontSize=o.size+'px';
+  const ws=[];for(const w of o.words){if(w==='\n'){en.appendChild(document.createElement('br'));continue;}
+    ws.push(typeof w==='string'?M.el('span','w',w,en):M.el('span','w'+(w.g?' g':'')+(w.d?' dim':''),w.t,en));}
+  const ar=o.ar?M.el('div','ar',o.ar,e):null;if(ar&&o.arSize)ar.style.fontSize=o.arSize+'px';
+  const T=ws.map((_,i)=>o.at+i*(o.step??S8)), tAr=o.arAt??(T[T.length-1]+S8);
+  M.track(t=>{
+    if(!show(e,inShot(t,o.at-0.001,o.out)))return;
+    const x=o.fade?io(t,o.fade[0],o.fade[1]):0;
+    e.style.opacity=f3(1-x);e.style.filter=x>0?`blur(${f2(8*x)}px)`:'none';
+    ws.forEach((s,i)=>{const p=dec(t,T[i],T[i]+0.5);st(s,{opacity:f3(p),filter:p<1?`blur(${f2((1-p)*12)}px)`:'none',transform:`translateY(${f1((1-p)*16)}px)`});});
+    if(ar){const p=dec(t,tAr,tAr+0.55);st(ar,{opacity:f3(p),filter:p<1?`blur(${f2((1-p)*8)}px)`:'none',transform:`translateY(${f1((1-p)*10)}px)`});}
+  });
+  return e;
+}
+const mark=(parent,w)=>{const e=M.el('div','jmark',`<img class="gl" src="assets_logo_m.png"><img class="m" src="assets_logo_m.png">`,parent);
+  st(e,{width:w+'px',height:f1(w*1637/2145)+'px'});return {e,m:e.querySelector('.m'),gl:e.querySelector('.gl')};};
+
+M.start();

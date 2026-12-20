@@ -1,0 +1,10 @@
+{
+  "title": "Marsad — Teaser, The Observatory (15 s, no UI)",
+  "duration": 15,
+  "formats": ["9x16", "16x9"],
+  "music": {"file": "fit/lilyj-other-world.mp3", "bpm": 140, "downbeat": 0.615, "start": 0, "fade_out": 1.6, "true_peak": -3},
+  "sfx": [
+    {"type": "swoosh", "beat": 15, "gain": -10, "seed": 71, "dur": 0.9, "rise": 0.7, "f0": 400, "f1": 2400, "f2": 700, "body": 0.35, "pan0": 0, "pan1": 0, "width": 0.4}
+  ],
+  "sfx_level": -23
+}

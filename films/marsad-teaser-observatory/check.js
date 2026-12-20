@@ -1,0 +1,124 @@
+/* Checks for the Marsad teaser "The Observatory" (Playwright). Build first: python3 tools/make_demo.py marsad-teaser-observatory
+   usage: node films/marsad-teaser-observatory/check.js [--format 9x16|16x9] [group ...]   (default: both formats, every group)
+   Fixed values come from the spec and the plan (SPEC). Everything that moves on the canvas is a pure function of t on
+   window.SKY, so these checks read the same numbers the painter draws. */
+const { chromium } = require('playwright');
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+
+const DIR = __dirname;
+const ROOT = path.resolve(DIR, '..', '..');
+const SLUG = 'marsad-teaser-observatory';
+const PH = 0.615, MB = 60 / 140;              // "Other World": 140 BPM, first downbeat 0.615 s
+const B = k => PH + k * MB;
+const LAST = 15 - 1 / 30;
+const SIZE = { '16x9': [1920, 1080], '9x16': [1080, 1920] };
+const SAFE = { '16x9': [54, 54, 1866, 1026], '9x16': [90, 250, 990, 1520] };      // x0, y0, x1, y1
+const LAYOUT = { '16x9': { MK: [960, 500], conBand: [300, 700] }, '9x16': { MK: [540, 880], conBand: [520, 1090] } };
+const eq = (a, b) => assert.deepStrictEqual(a, b);
+const ok = (c, m) => assert.ok(c, m);
+const longestRun = bools => { let best = 0, run = 0; for (const b of bools) { run = b ? run + 1 : 0; if (run > best) best = run; } return best; };
+
+const T = { sky: { in: [-1, 3] }, blink: { peaks: [5.5, 6.25, 8.5, 9.25, 11.5, 12.25, 13.75], steady: [15, 16] },
+  line1: { at: 5.5, out: 13 }, ring: { in: 10, rest: 15 }, con: { at: 16, step: 0.6, each: 1.25 },
+  line2: { at: 16, out: 24 }, mark: { hit: 20, land: [20, 21.5] }, end: { url: 24, fade: [20, 22] } };
+const SPEC = {
+  music: { file: 'fit/lilyj-other-world.mp3', bpm: 140, downbeat: 0.615, start: 0, fade_out: 1.6, true_peak: -3 },
+  sfx: [{ type: 'swoosh', beat: 15, gain: -10, seed: 71, dur: 0.9, rise: 0.7, f0: 400, f1: 2400, f2: 700, body: 0.35, pan0: 0, pan1: 0, width: 0.4 }],
+  timing: T,
+  copy: { l1: { en: 'Something just changed.', g: [], d: [], ar: 'شيء تغيّر للتو.', k0: T.line1.at, k1: T.line1.out },
+          l2: { en: 'Marsad saw it.', g: ['saw', 'it.'], d: [], ar: 'مرصد رآه.', k0: T.line2.at, k1: T.line2.out } },
+  banned: ['real time', 'executed', 'purchase order', 'forecast', 'sovereign', 'pdpl', 'unhackable', 'blockchain', 'certified',
+    'how it works', 'step', 'steps', 'ai', 'الوقت الفعلي', 'أمر شراء', 'تنبؤ', 'سيادي', 'كيف يعمل', 'الخطوة', 'الخطوات', 'الذكاء الاصطناعي'],
+};
+
+const checks = [];
+const check = (group, name, fn) => checks.push({ group, name, fn });
+
+// seek to t and run fn(arg) in the page (window.__t = t)
+const at = async (page, t, fn, arg) => page.evaluate(([t, src, arg]) => { window.SEEK(t); window.__t = t; return (0, eval)('(' + src + ')')(arg); }, [t, fn.toString(), arg]);
+// seek t0, t0+step, … up to t1 and run fn(arg) at each, in one call (window.__t = each time); returns the results
+const sweep = async (page, t0, t1, step, fn, arg) => page.evaluate(([t0, t1, step, src, arg]) => {
+  const f = (0, eval)('(' + src + ')'), out = [];
+  for (let i = 0; t0 + i * step <= t1 + 1e-9; i++) { const t = t0 + i * step; window.SEEK(t); window.__t = t; out.push(f(arg)); }
+  return out;
+}, [t0, t1, step, fn.toString(), arg]);
+
+// helpers installed in the page
+const PAGE_HELPERS = () => {
+  window.__vis = el => {
+    if (!el) return 0;
+    let o = 1;
+    for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return 0;
+      o *= parseFloat(cs.opacity);
+    }
+    return o;
+  };
+  window.__words = el => el ? [...el.querySelectorAll('.en .w')].map(w => w.textContent).join(' ') : '';
+};
+
+/* ---------------- config, no UI, banned words, safe area (Task 1) ---------------- */
+check('config', 'film.json', async () => {
+  const j = JSON.parse(fs.readFileSync(path.join(DIR, 'film.json'), 'utf8'));
+  eq(j.duration, 15); eq(j.formats, ['9x16', '16x9']); eq(j.music, SPEC.music); eq(j.sfx, SPEC.sfx); eq(j.sfx_level, -23);
+});
+check('config', 'page', async (page, fmt) => {
+  eq(await page.evaluate(() => [DEMO.duration, DEMO.bpm, DEMO.phase, window.CUTS, window.TIMING, M.W, M.H]), [15, 140, 0.615, [], SPEC.timing, ...SIZE[fmt]]);
+  ok(await page.evaluate(() => document.fonts.check("500 40px PlexAR") && document.fonts.check("500 76px Inter")));
+});
+check('noui', 'no app image, plate or cursor', async page => {        // Review Focus 5
+  const bad = await sweep(page, 0, LAST, 0.25, () => [...document.querySelectorAll('*')].filter(e => __vis(e) > 0.01 && (
+    /pages\//.test(getComputedStyle(e).backgroundImage) || (e.tagName === 'IMG' && !/assets_logo_m\.png$/.test(e.src)) ||
+    e.matches('.rx-part, .rx-sub, .jp-cursor, .jp-shot'))).map(e => e.className || e.tagName));
+  eq(bad.flat(), []);
+});
+check('banned', 'no banned word on screen', async page => {           // Review Focus 5
+  const txt = (await sweep(page, 0, LAST, 0.25, () => [...document.querySelectorAll('body *')]
+    .filter(e => e.children.length === 0 && __vis(e) > 0.01).map(e => e.textContent).join(' '))).join(' ').toLowerCase();
+  for (const w of SPEC.banned) ok(/[a-z]/.test(w) ? !new RegExp('\\b' + w + '\\b').test(txt) : !txt.includes(w), w);
+});
+check('layout', 'text and mark inside the safe area', async (page, fmt) => {   // Review Focus 1
+  const [x0, y0, x1, y1] = SAFE[fmt];
+  const out = await sweep(page, 0, LAST, 0.1, () => [...document.querySelectorAll('.jt .en, .jt .ar, .tz-mark, .tz-url, .tz-foot')]
+    .filter(e => __vis(e) > 0.05).map(e => { let b = e.getBoundingClientRect();
+      if (!e.matches('.tz-mark, .tz-url')) { const r = document.createRange(); r.selectNodeContents(e); b = r.getBoundingClientRect(); }
+      return [e.className, b.left, b.top, b.right, b.bottom]; }));
+  eq(out.flat().filter(([, l, t, r, b]) => l < x0 - 0.5 || t < y0 - 0.5 || r > x1 + 0.5 || b > y1 + 0.5), []);
+});
+
+/* ---------------- runner ---------------- */
+(async () => {
+  const args = process.argv.slice(2);
+  const fi = args.indexOf('--format');
+  const formats = fi >= 0 ? [args[fi + 1]] : ['9x16', '16x9'];
+  const groups = args.filter((a, i) => !a.startsWith('--') && !(fi >= 0 && i === fi + 1));
+  if (formats.some(f => !SIZE[f])) { console.error('unknown format: ' + formats.join(' ')); process.exit(2); }
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
+  let fails = 0;
+  for (const fmt of formats) {
+    const [w, h] = SIZE[fmt];
+    const page = await browser.newPage({ viewport: { width: w, height: h } });
+    const file = path.join(ROOT, 'build', `${SLUG}-${fmt}.html`);
+    let loadErr = null;
+    try {
+      if (!fs.existsSync(file)) throw new Error(`no ${path.relative(ROOT, file)} (run tools/make_demo.py ${SLUG} first)`);
+      await page.goto('file://' + file);
+      await page.waitForFunction('typeof window.SEEK === "function"', null, { timeout: 15000 });
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(PAGE_HELPERS);
+    } catch (e) { loadErr = String(e.message).split('\n')[0]; }
+    for (const c of checks) {
+      if (groups.length && !groups.includes(c.group)) continue;
+      try {
+        if (loadErr && c.fn.length > 0) throw new Error(loadErr);      // checks that need the page
+        await c.fn(page, fmt); console.log(`PASS ${fmt} ${c.group}/${c.name}`);
+      } catch (e) { fails++; console.log(`FAIL ${fmt} ${c.group}/${c.name}: ${String(e.message).split('\n')[0]}`); }
+    }
+    await page.close();
+  }
+  await browser.close();
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
