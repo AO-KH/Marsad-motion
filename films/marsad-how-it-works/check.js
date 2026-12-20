@@ -250,9 +250,13 @@ check('strip', 'the turn: lit one per 8th, then into the foot', async page => {
 });
 check('strip', 'the current step per chapter', async page => {
   const ch = (await page.evaluate(() => window.TIMING.ch));
-  for (const c of ch) { const p = await at(page, B((c.k0 + c.k1) / 2), pills);
+  for (const c of ch) { const p = await at(page, B((c.k0 + c.k1) / 2), pills); eq(p.length, 5);
     p.forEach((x, i) => { eq(x.on, i === c.n - 1); eq(x.past, i < c.n - 1); }); }
-  ok((await at(page, B(96.5), pills)).every(x => x.on));
+  const b = await at(page, B(96.5), pills); eq(b.length, 5); ok(b.every(x => x.on));
+});
+check('strip', 'the past steps keep their edge through the k96 cut', async page => {   // §5.5: it doesn't cut with the shots
+  for (const t of [B(96) - 1 / 30, B(96) + 1 / 30]) { const p = await at(page, t, pills); eq(p.length, 5);
+    p.slice(0, 4).forEach((x, i) => ok(x.past, `pill ${i + 1} loses its lit edge at ${t.toFixed(3)} s`)); }
 });
 check('strip', 'the light runs only in each chapter\'s last beat', async page => {
   for (const k of [44, 56, 70, 84]) { const lt = (t) => at(page, t, () => __vis(document.querySelector('#hw-strip .lt')));
@@ -272,6 +276,17 @@ check('thread', 'on its targets, one way', async page => {      // Review Focus 
     ok(up.every((h, i) => i === 0 || h.y <= up[i - 1].y + 0.5), `rise ${c.n} not one way`);
     ok(down.every((h, i) => i === 0 || h.y >= down[i - 1].y - 0.5), `descent ${c.n} not one way`);
     ok((await at(page, B(c.arrive + 2), headAnd, [null])).v < 0.05, `thread lingers ${c.n}`);
+  }
+});
+check('thread', 'the strip\'s light starts where the descent lands', async page => {   // chapters 1-4: one hand-off, no jump
+  const ch = (await page.evaluate(() => window.TIMING.ch)).filter(c => c.n < 5);
+  const ctr = sel => { const e = document.querySelector(sel), r = e.getBoundingClientRect();
+    return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, v: __vis(e) }; };
+  for (const c of ch) {
+    const h = await at(page, B(c.out + 1), ctr, '#hw-thread-head'), l = await at(page, B(c.out + 1) + 0.05, ctr, '#hw-strip .lt');
+    ok(h.v >= 0.5 && l.v >= 0.05, `chapter ${c.n}: the head or the light is not showing`);
+    const d = Math.hypot(h.x - l.x, h.y - l.y);
+    ok(d <= 40, `chapter ${c.n}: the light starts ${d.toFixed(0)} px from where the thread lands`);
   }
 });
 check('layout', 'lines clear of the label and the strip, inside the safe area', async page => {   // Review Focus 1

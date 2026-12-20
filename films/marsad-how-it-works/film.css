@@ -1,7 +1,7 @@
-/* films/style-jupiter (v2): the Marsad film in the grammar of Jupiter Exchange's launch video (ref 03_JupiterExchange.mp4),
-   at a slower pace and with more in each frame: near-black with drifting dust; big glowing lenses (dark bodies, bright
-   rims; here in Marsad's violet and magenta); medium-weight white type with grey and gradient words; the app's parts in
-   perspective with glowing rims; a carousel under a glowing dome; rings; two lenses joining; a glowing URL capsule. */
+/* films/marsad-how-it-works: "How Marsad works", the 60.5 s campaign film in the main theme. The first part is the 48 s
+   film's stylesheet (films/style-jupiter/film.css), copied whole, so a few of its rules go unused here: the stage with its
+   dust, the jt type with grey and gradient words, the mark, the hero, the app's parts with glowing rims, the end capsule.
+   This film's own rules follow from "chapters 1-2": the chapters' plates and outlines, the step strip and the thread. */
 #bg{visibility:hidden;}
 .jp-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#06050E;}
 .jp-stage canvas{position:absolute;left:0;top:0;}

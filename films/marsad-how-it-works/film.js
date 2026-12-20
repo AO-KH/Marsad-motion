@@ -37,7 +37,7 @@ const TM={
   problem:{k0:10,k1:24,chatIn:10.3,chatOut:21.75,lineIn:10.9,fade:[21.97,22.76],wait:{from:12.8125,to:21.8125,every:1.125},gather:[22,24]},
   turn:{k0:24,k1:32,mark:24,hero:[25.3,32],pills:[28,28.5,29,29.5,30],shrink:[30.5,32]},
   ch:[{n:1,k0:32,k1:44,cut:38,arrive:33,out:42},{n:2,k0:44,k1:56,cut:50,arrive:45,out:54},{n:3,k0:56,k1:70,cut:62,arrive:57,out:68},
-    {n:4,k0:70,k1:84,cut:76,arrive:71,out:82},{n:5,k0:84,k1:96,cut:90,arrive:85,out:94}],
+    {n:4,k0:70,k1:84,cut:76,arrive:72,out:82},{n:5,k0:84,k1:96,cut:90,arrive:86,out:94}],   // ch4-5 rise over two beats, onto the glow
   evidence:[63,64,65,66],                 // chapter 3's card evidence outlines
   press:[{at:73,target:'approve'},{at:78,target:'confirm'},{at:87,target:'passport'}],   // the press is 0.15 s before B(at); the result shows from B(at)
   passportRise:[87,88.5], seal:[91,92],
@@ -66,6 +66,8 @@ const over=(pl,src,[x,y,w,h],[px,py],k,cls='rx-sub',ppx)=>{const e=M.el('div',cl
 // a shot: a .jp-shot holding a .jp-3d in SCN, shown only for t in [T(k0),T(k1))
 function shot(k0,k1){const el=M.el('div','jp-shot',null,SCN), d3=M.el('div','jp-3d',null,el);
   M.track(t=>{show(el,inShot(t,T(k0),T(k1)));});return {el,d3};}
+// a slow push on a whole shot (by amp, eased over [a, b]), centred on the frame: its cursor is in it, so presses stay on target
+const pushShot=(sh,t,a,b,amp)=>st(sh.el,{transformOrigin:'960px 540px',transform:`scale(${(1+amp*ez.sin(P(t,a,b))).toFixed(4)})`});
 
 const glowRim=(l,c='236,205,255',g2='206,64,240')=>`0 0 0 ${f2(2*l)}px rgba(${c},${f3(0.9*l)}),0 0 ${f1(40*l)}px ${f1(5*l)}px rgba(${g2},${f3(0.45*l)}),0 ${f1(24*l)}px ${f1(50*l)}px rgba(6,2,20,${f3(0.5*l)})`;
 const CURSVG=`<svg viewBox="0 0 32 32" width="54" height="54"><path d="M6 3 L26 17 L16.6 18.6 L21.4 28.2 L17.6 30 L12.8 20.4 L6 26 Z" fill="#fff" stroke="#140B24" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
@@ -350,6 +352,7 @@ const T_AP=T(TM.press[0].at), T_OKP=T(TM.press[1].at), PRE=0.15;     // the dial
 // ---- 3 A: the Decisions page swings in from the right (k56-58); the card lifts out of its slot and comes forward on k57 ----
 const S3A=shot(C3.k0,C3.cut), K3A=1.1;
 M.el('div','hw-fade',null,S3A.el);
+M.el('div','hw-fade-b',null,S3A.el);      // the next card down (Jeddah) stays soft under the strip; the Riyadh card ends above it
 const DP=plate(S3A.d3,IMG_OWN+'decisions-base.png',PGW,PGH,K3A,{cls:'rx-part hw-3d'});DP.style.boxShadow=glowRim(0.85);
 const DC=over(DP,IMG_SJ+'decisions-card.png',DCARD,[0,0],K3A,'rx-sub');DC.dataset.threadIn=3;
 M.track(t=>{
@@ -408,6 +411,7 @@ const D4A=plate(S4A.d3,IMG_SJ+'confirm-dialog.png',DLG[2],DLG[3],SC.dlg.K,{cls:'
 const CUR4A=cursorIn(S4A);
 M.track(t=>{
   if(!inShot(t,T(C4.k0),T(C4.cut)))return;
+  pushShot(S4A,t,T(C4.arrive),T(C4.cut),0.025);                // from the thread's arrival: the k70 match cut and the rise stay still
   const q=cardPose(t);
   st(C4A,{opacity:f3(dimOf(t)),transform:T3(SC.card.x,SC.card.y,DCARD[2]*SC.card.K,DCARD[3]*SC.card.K,{rx:q.rx,ry:q.ry})});
   APV.style.boxShadow=`0 0 0 ${f2(2*dec(t,T(72),T(72.6)))}px rgba(255,217,250,${f3(0.8*dec(t,T(72),T(72.6)))})`;
@@ -427,6 +431,7 @@ const DN=plate(S4B.d3,IMG_SJ+'done-dialog.png',DONE[2],DONE[3],KD,{cls:'rx-part'
 const CUR4B=cursorIn(S4B);
 M.track(t=>{
   if(!inShot(t,T(C4.cut),T(C4.k1)))return;
+  pushShot(S4B,t,T(C4.cut),T(C4.k1),0.03);
   const done=t>=T_OKP, pt=dec(t,T_OKP,T_OKP+0.22), dim=dimOf(t);
   const cardTr=T3(FB.x,FB.y,DCARD[2]*KB,DCARD[3]*KB,{});
   st(C4B,{display:done?'none':'',opacity:f3(dim),transform:cardTr});st(C4BA,{display:done?'':'none',opacity:f3(dim),transform:cardTr});
@@ -446,7 +451,7 @@ const T_PP=T(TM.press[2].at);                                                  /
 const IMG_PB=IMG_OWN+'passport-base.png', IMG_PS=IMG_OWN+'passport-seal.png';
 
 // ---- 5 A: the approved card reads «موافق»; the cursor presses «جواز القرار» 0.15 s before k87; the passport rises as a cream page in perspective ----
-const S5A=shot(C5.k0,C5.cut), CARD5={x:960,y:640,K:1.5}, KPA=0.7, PPOS={x:960,y:662};
+const S5A=shot(C5.k0,C5.cut), CARD5={x:960,y:640,K:1.5}, KPA=0.6, PPOS={x:960,y:596};   // the lineage clears the strip
 const C5A=plate(S5A.d3,IMG_SJ+'after-card.png',DCARD[2],DCARD[3],CARD5.K,{cls:'rx-part'});C5A.style.boxShadow=glowRim(0.85);
 const PASSV=over(C5A,null,PASSB,DCARD,CARD5.K,'rx-sub');PASSV.dataset.threadIn=5;PASSV.dataset.press='passport';
 const PASSBTN=sceneAt(0,PASSB,DCARD,DCARD[2],DCARD[3],CARD5);
@@ -459,6 +464,7 @@ const curScene5=t=>{
 };
 M.track(t=>{
   if(!inShot(t,T(C5.k0),T(C5.cut)))return;
+  pushShot(S5A,t,T(C5.arrive),T(C5.cut),0.025);                // from the thread's arrival on «جواز القرار»
   st(C5A,{opacity:f3(1-0.55*dec(t,T_PP,T_PP+0.25)),transform:T3(CARD5.x,CARD5.y,DCARD[2]*CARD5.K,DCARD[3]*CARD5.K,{})});
   PASSV.style.boxShadow=`0 0 0 ${f2(2*dec(t,T(86),T(86.6)))}px rgba(255,217,250,${f3(0.8*dec(t,T(86),T(86.6)))})`;
   // the page rises and swings in from the left, the way the whoosh pans (left to right)
@@ -493,6 +499,7 @@ jt({at:T(TM.breath.lineIn),out:T(TM.breath.k1),y:352,size:84,arSize:44,words:['M
 
 /* ================= k104-116 the end: the 48 s film's, with K = k104 ================= */
 const K_END=T(TM.end.k0);
+paint(TM.end.k0,TM.end.k1,t=>haze(960,540,1000,'150,40,220',0.16*P(t,K_END,K_END+0.5)));   // a soft haze behind the capsule (the 48 s film's)
 jt({at:K_END+0.25,out:T(108),y:466,size:64,step:S16,words:['Book','your','demo.'],ar:'احجز عرضك التجريبي.',arSize:40,fade:[T(107),T(107.6)]}).style.zIndex='2';   // over the capsule
 const CAP=M.el('div','jcap','<span>marsadnasl.com</span>',TXT), capT=CAP.firstChild;
 const MKE=M.el('img','jmk',null,TXT);MKE.src='assets_logo_m.png';
@@ -538,7 +545,7 @@ M.track(t=>{
       on=t>=T(TU.pills[i])&&ahead>=0.5;f=lit(TU.pills[i])*ahead;}
     else if(c){const n=c.n-1;on=i===n;past=i<n;              // a chapter: its step lights on the cut, the one before keeps its edge
       f=i===n?(n===0?1:lit(c.k0)):i===n-1?1-lit(c.k0):0;}
-    else{on=true;f=i===4?1:lit(BR.pillsLit);}                // the breath: all five lit
+    else{on=true;past=i<4;f=i===4?1:lit(BR.pillsLit);}       // the breath: all five lit (the four past ones keep their edge)
     p.classList.toggle('on',on);p.classList.toggle('past',past);
     PFILL[i].style.opacity=f3(f);p.style.color=`rgba(244,241,250,${f3(lerp(past?0.82:0.42,1,f))})`;
   });
@@ -555,9 +562,9 @@ M.track(t=>{
   else SLT.style.display='none';
 });
 
-// The thread: a glowing line in the gradient words' colours with a bright head. In each chapter's first beat it rises
-// from the lit pill into the part the chapter lifts, and its tail catches up within the next beat; in its last beats it
-// runs down from the chapter's result into the pill, and in chapters 1-4 the strip's light carries it on to the next pill.
+// The thread: a glowing line in the gradient words' colours with a bright head. In each chapter's first beat (chapters 4-5:
+// its first two) it rises from the lit pill into the part the chapter lifts, and its tail catches up within the next beat; in
+// its last beats it runs down from the chapter's result into the pill, and in chapters 1-4 the strip's light carries it on.
 // It moves one way: up, down, along.
 // Each frame it reads where the pill and the part are, relative to its own layer, so the camera's drift and punches cancel
 // (this track is registered after every shot's track, so the parts are already placed for this frame).
@@ -574,19 +581,24 @@ M.track(t=>{
   const L=THR.getBoundingClientRect(), K=1920/L.width;
   const where=(e,top)=>{const r=e.getBoundingClientRect();return {x:((r.left+r.right)/2-L.left)*K,y:((top?r.top:(r.top+r.bottom)/2)-L.top)*K};};
   const pill=where(PILL[c.n-1],true);
+  // in chapters 1-4 the descent lands on the pill's top-right corner, 18 px in, so the strip's light leaves about 30 px from it
+  const corner=e=>{const r=e.getBoundingClientRect();return {x:(r.right-L.left)*K-18,y:(r.top-L.top)*K};};
   let A,Z,p,q,o;                                              // from A to Z; head and tail as fractions of the path; the head's opacity
   const sn=(a,b)=>ez.sin(P(t,a,b));                           // the descent and the tails: ez.sin, a gentle peak speed (quality-bar)
-  // the rise eases in and arrives at 0.6x its average speed (2.4s^2 - 1.4s^3): the parts of chapters 1-3 are still settling
-  // downward at `arrive` (2-5 px a frame), and a head that came to rest on them would sink with them; this one keeps rising
-  const rise=s=>s*s*(2.4-1.4*s);
+  // chapters 1-3: the rise eases in and arrives at 0.6x its average speed (2.4s^2 - 1.4s^3): their parts are still settling
+  // downward at `arrive` (2-5 px a frame), and a head that came to rest on them would sink with them; this one keeps rising.
+  // Chapters 4-5: the buttons stand still, so the head rises over two beats with ez.sin and comes to rest on the button as it
+  // starts to glow (k72, k86); head and line fade within half a beat, before the cursor arrives
+  const rise=s=>s*s*(2.4-1.4*s), late=c.n>3;
   if(ph==='up'){A=pill;Z=where(document.querySelector(`[data-thread-in="${c.n}"]`));
-    p=rise(P(t,T(c.k0),T(c.arrive)));q=sn(T(c.arrive),T(c.arrive+1));o=dec(t,T(c.k0),T(c.k0)+0.15)*(1-io(t,T(c.arrive)+0.1,T(c.arrive+1)));}
-  else{A=where(document.querySelector(`[data-thread-out="${c.n}"]`));Z=pill;
+    p=(late?ez.sin:rise)(P(t,T(c.k0),T(c.arrive)));q=sn(T(c.arrive),T(c.arrive+1));
+    o=dec(t,T(c.k0),T(c.k0)+0.15)*(1-(late?io(t,T(c.arrive),T(c.arrive+0.5)):io(t,T(c.arrive)+0.1,T(c.arrive+1))));}
+  else{A=where(document.querySelector(`[data-thread-out="${c.n}"]`));Z=c.n<5?corner(PILL[c.n-1]):pill;
     p=sn(T(c.out),T(c.out+1));q=sn(T(c.out+1),T(c.out+1.75));o=dec(t,T(c.out),T(c.out)+0.15)*(1-io(t,T(c.out+1),T(c.out+1.6)));}
   const my=(A.y+Z.y)/2;                                       // leaves A and meets Z vertically: y and x both run one way along it
   THD.setAttribute('d',`M${f1(A.x)} ${f1(A.y)} C${f1(A.x)} ${f1(my)} ${f1(Z.x)} ${f1(my)} ${f1(Z.x)} ${f1(Z.y)}`);
   const len=THD.getTotalLength(), hd=THD.getPointAtLength(p*len), tl=THD.getPointAtLength(q*len);
-  st(THD,{strokeDasharray:`${f1((p-q)*len)} ${f1(2*len+10)}`,strokeDashoffset:f1(-q*len),opacity:f3(Math.min(1,o*4))});
+  st(THD,{strokeDasharray:`${f1((p-q)*len)} ${f1(2*len+10)}`,strokeDashoffset:f1(-q*len),opacity:f3(late&&ph==='up'?o:Math.min(1,o*4))});
   [['x1',tl.x],['y1',tl.y],['x2',hd.x],['y2',hd.y]].forEach(([a,v])=>TGR.setAttribute(a,f1(v)));
   THH.setAttribute('transform',`translate(${f1(hd.x)} ${f1(hd.y)})`);THH.style.opacity=f3(o);
 });
