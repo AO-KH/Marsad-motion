@@ -7,15 +7,17 @@
                over the stars the company's data as glowing stars, scattered and twinkling slowly
      3.0–6.6   one light blinks, in pairs, off the beat and three beats apart (never at the same place in the bar),
                flaring each time in the clip's soft cross, which peaks with it
-     5.0–7.3   a ring of light glides in with the second swell and comes to rest around it, the cross at its fullest
+     6.2–7.3   a shooting star falls from beyond the top left, its tail drawing in as it slows, and comes to rest in the
+               light on k19, where it is spent within a beat; the light steadies, the cross at its fullest
      7.7–8.9   Marsad has seen the change: in the music's breakdown five links draw out of it, one every half beat, and
                each record they reach opens as a small lens; the cross gives way to them
      9.2–10.1  on the bass return links reach eight more records, then the records link to each other: the ontology
-     10.7      the hit, the strongest kick: the web draws back into the centre, the outer links first, and the ring
-               folds into the Marsad mark (no overshoot, no punch)
+     10.7      the hit, the strongest kick: the web draws back into the centre, the outer links first, and the light
+               becomes the Marsad mark (no overshoot, no punch)
      11.3–15   the mark alone, to the last frame
    The user's changes (2026-12-20): «شيل الكلام ابغاها تصير رمزيه», so no words at all (the link goes in the post's
    caption); «وابغاك توضح ال ontology والترابط إذا مرصد شاف التغيير», so the ontology and its links once Marsad sees it.
+   (2026-12-21) «ابغى اغير الدائره اخليها شهاب»: the ring that caught the light is now a shooting star.
    Rules: the main theme's exact values; no UI and no text of any kind; nothing pulses on the beat; no shake, whip,
    spin or flash; in 9:16 the mark and the web stay inside x 90–990, y 250–1520 (social apps cover the rest).
    Everything on the canvas is a pure function of t on window.SKY, which check.js reads. */
@@ -24,7 +26,7 @@
 // con: the first wave's links, one every half beat, so each reaches its record a quarter beat off the beat; out and web:
 // the second wave's (two slots each, on the half beats); end.gather: the outer links draw back, then the five
 const TM={sky:{in:[0,4.5]},blink:{peaks:[7.5,8.25,10.5,11.25,13.5,14.25,16.5,17.25],steady:[19,20]},
-  flare:{out:[20.5,22.5]},ring:{in:13,rest:19},con:{at:20,step:0.5,each:1.25},
+  flare:{out:[20.5,22.5]},aur:{rise:[13,19]},meteor:{in:16,at:19},con:{at:20,step:0.5,each:1.25},
   out:{at:[24,24.5],each:0.75},web:{at:[25,25.5],each:0.75},mark:{hit:28,land:[28,29.5]},
   end:{gather:[[28,29],[28.5,29.5]],fade:[28,30],dip:[29,33]}};
 window.TIMING=TM;
@@ -34,12 +36,12 @@ window.CUTS=[];                                   // one continuous shot
 // web.at]; node, the lenses' radii (the five, the eight). Laid out so no two links cross, no link runs over a record,
 // every record keeps clear of the mark and of the other lights, and all of it stays in the safe area (in 9:16 the
 // lower records sit in the dark between the aurora's walls, so they keep their contrast)
-const L16={MK:[960,500],ringR:64,markW:230,ringPath:[[-130,700],[250,780]],
+const L16={MK:[960,500],markW:230,meteor:{from:[83,-70],tail:400,w:3.2,glow:46},hub:12,
   con:[[-380,-110],[-230,150],[170,170],[350,-40],[60,-175]],
   out:[[4,-250,-300,0],[4,330,-330,0],[3,680,-150,0],[2,430,340,0],[2,60,400,0],[1,-440,330,1],[0,-640,-330,1],[0,-700,30,1]],
   web:[[0,4,0],[1,2,0],[4,3,0],[11,5,1],[12,10,1],[6,7,1]],node:[11,8],
   band:[[1500,1080],[480,0]],bandW:150,aur:{ch:[0.26,0.84],rIn:90,rOut:300},cross:[760,170,150],glow:110};
-const L916={MK:[540,880],ringR:72,markW:300,ringPath:[[-140,1180],[160,1200]],
+const L916={MK:[540,880],markW:300,meteor:{from:[-80,260],tail:340,w:3.2,glow:46},hub:12,
   con:[[-330,-170],[-200,170],[190,150],[340,-60],[50,-300]],
   out:[[4,-140,-540,0],[4,260,-470,0],[3,400,-330,0],[2,230,410,0],[2,20,530,0],[1,-310,430,1],[0,-400,-400,1],[0,-420,40,1]],
   web:[[0,4,0],[1,2,0],[4,3,0],[11,5,1],[12,10,1],[6,7,1]],node:[12,8.5],
@@ -255,7 +257,7 @@ const SKY=(()=>{
   const env=d=>d<-0.2||d>0.35?0:d<0?ez.sin((d+0.2)/0.2):1-ez.dec(d/0.35);
   const blink=t=>Math.max(0,...PEAKS.map(p=>env(t-p)));
   const base=z=>0.16+0.62*(z-0.3)/0.7;
-  const fold=t=>dec(t,B(TM.mark.hit),B(TM.mark.hit+1));            // the ring folding into the mark
+  const fold=t=>dec(t,B(TM.mark.hit),B(TM.mark.hit+1));            // the odd light folding into the mark
   const dim=t=>lerp(1,0.6,dec(t,B(TM.end.fade[0]),B(TM.end.fade[1])));   // the sky dims to 60 % as the web gathers
   const oddRaw=t=>Math.max(0.55+0.45*blink(t),lerp(0.55,1,ez.dec(P(t,B(TM.blink.steady[0]),B(TM.blink.steady[1])))));
   function lightAt(i,t){
@@ -266,18 +268,19 @@ const SKY=(()=>{
     b*=i===ODD?1-fold(t):dim(t);
     return {x,y,b:Math.min(1,b*ramp(t))};
   }
-  // the ring sweeps in from beyond the left edge like a telescope lens (the user's «١», 2026-12-21): from ringPath's
-  // start, wholly outside the frame with its glow, on a gentle arc (a quadratic curve through ringPath's control point)
-  // to the odd light; at full strength, so the frame's edge reveals it; a sine ease-out, so it crosses the edge already
-  // moving and slows into its rest, its radius easing from 1.5x to 1x; on the hit it widens to the mark's half width
-  // as it fades
-  function ringAt(t){
-    const [[sx,sy],[cx,cy]]=LAY.ringPath, p=P(t,B(TM.ring.in),B(TM.ring.rest)), e=Math.sin(Math.PI/2*p), u=1-e, f=fold(t);
-    return {x:u*u*sx+2*u*e*cx+e*e*mx,y:u*u*sy+2*u*e*cy+e*e*my,r:lerp(lerp(1.5*LAY.ringR,LAY.ringR,e),LAY.markW/2,f),
-      a:(t>=B(TM.ring.in)?1:0)*(1-f)};
+  // the shooting star (the user's change, 2026-12-21: «ابغى اغير الدائره اخليها شهاب», instead of the ring): from its
+  // beat it falls from meteor.from, wholly beyond the frame with its glow, on a straight line to the odd light, landing
+  // on beat 19 (the swoosh's); a sine ease-out, so it streaks in already moving and slows into the light; its tail lies
+  // back along its path as long as its speed makes it (meteor.tail at the start, nothing as it lands); landed, it sinks
+  // into the light within a beat (a) while the light steadies and its cross grows
+  const MF=LAY.meteor.from, MD=Math.hypot(mx-MF[0],my-MF[1]), MU=[(mx-MF[0])/MD,(my-MF[1])/MD];
+  function meteorAt(t){
+    const p=P(t,B(TM.meteor.in),B(TM.meteor.at)), e=Math.sin(Math.PI/2*p), on=t>=B(TM.meteor.in)?1:0;
+    return {x:lerp(MF[0],mx,e),y:lerp(MF[1],my,e),ux:MU[0],uy:MU[1],tail:on*LAY.meteor.tail*Math.cos(Math.PI/2*p),
+      glow:LAY.meteor.glow,a:on*(1-ez.sin(P(t,B(TM.meteor.at),B(TM.meteor.at+1))))};
   }
   // a link draws out over its beats (p); on the hit it draws back into the record it came from (r), the outer links
-  // first, then the five into the ring, and fades out at the very end of it (a)
+  // first, then the five into the light, and fades out at the very end of it (a)
   const linesAt=t=>LINKS.map(l=>{const p=ez.ioC(P(t,B(l.k0),B(l.k0+l.each))), [g0,g1]=TM.end.gather[l.lv===1?1:0], r=ez.ioC(P(t,B(g0),B(g1)));
     return {i:l.i,j:l.j,lv:l.lv,p,r,a:1-ez.sin(P(r,0.75,1))};});
   // a record opens as a small lens as its link reaches it, slowing into its size (0.46 s), with a soft bloom that
@@ -294,22 +297,22 @@ const SKY=(()=>{
     return {x:d.x+d.vx*t,y:d.y+d.vy*t,b:Math.min(1,(0.42+0.4*d.z)*(0.8+0.2*Math.sin(TAU*t/d.pd+d.ph))+0.45*g)*ramp(t)*dim(t)};
   }
   // the odd light's flare, as at the heart of the clip: a thin cross whose arms grow with each blink and reach their
-  // fullest as the ring holds the light, then give way to the first links (sine eases: it never jumps)
+  // fullest as the shooting star lands in the light, then give way to the first links (sine eases: it never jumps)
   // (it rises with the blink, from 0.2 s before the light's peak, peaks with it, off the beat, and fades in 0.45 s)
   const cenv=d=>d<-0.2||d>0.45?0:d<0?ez.sin((d+0.2)/0.2):1-ez.sin(d/0.45);
   function crossAt(t){
     const k=Math.max(...PEAKS.map(p=>cenv(t-p)),ez.sin(P(t,B(TM.blink.steady[0]),B(TM.blink.steady[1]))));
     return {a:k**1.5*(1-ez.sin(P(t,B(TM.flare.out[0]),B(TM.flare.out[1]))))*ramp(t),h:LAY.cross[0]*(0.35+0.65*k),v:LAY.cross[1]*(0.35+0.65*k)};
   }
-  // the aurora: in with the sky to 0.65, up to 0.95 with the ring's glide, back to 0.55 under the mark (sine eases:
+  // the aurora: in with the sky to 0.65, up to 0.95 from k13 to k19 (aur.rise), back to 0.55 under the mark (sine eases:
   // at most 0.018 a frame); its two layers drift apart, turn a degree or so and breathe on slow periods of their own
   function auroraAt(t){
-    const a=0.65*ez.sin(P(t,B(TM.sky.in[0]),B(TM.sky.in[1]+1)))+0.3*ez.sin(P(t,B(TM.ring.in),B(TM.ring.rest)))
+    const a=0.65*ez.sin(P(t,B(TM.sky.in[0]),B(TM.sky.in[1]+1)))+0.3*ez.sin(P(t,B(TM.aur.rise[0]),B(TM.aur.rise[1])))
       -0.4*ez.sin(P(t,B(TM.end.dip[0]),B(TM.end.dip[1]))), u=t/15;
     return {a,A:{x:-6*t,y:-3.5*t,rot:0.022*u,s:1+0.05*u,k:0.9+0.1*Math.sin(TAU*t/9.7+0.8)},
       B:{x:5*t,y:3*t,rot:-0.018*u,s:1.06-0.06*u,k:0.5+0.08*Math.sin(TAU*t/7.3+2.1)}};
   }
-  return {LIGHTS,ODD,CON,OUT,NODES,LINKS,FIELD,DATA,lightAt,dataAt,crossAt,ringAt,linesAt,nodeAt,auroraAt,ramp,dim};
+  return {LIGHTS,ODD,CON,OUT,NODES,LINKS,FIELD,DATA,HUB:LAY.hub,lightAt,dataAt,crossAt,meteorAt,linesAt,nodeAt,auroraAt,ramp,dim};
 })();
 window.SKY=SKY;
 function drawBand(t){const k=SKY.ramp(t)*SKY.dim(t);if(k<0.004)return;
@@ -395,13 +398,13 @@ paint(-1.5,KEND,drawData);
 paint(-1.5,KEND,drawSky);
 paint(-1.5,KEND,drawCross);
 
-/* ================= k13 to the hit: the ring glides in and rests; from the breakdown the ontology draws out ================= */
-// each link runs from just outside its first record (the ring, for the five from the odd light) to just short of its
+/* ================= k16 to the hit: the shooting star falls into the light; from the breakdown the ontology draws out ================= */
+// each link runs from just outside its first record (outside the light's core, HUB, for the five from the odd light) to just short of its
 // second, in the brand gradient with a soft glow, finer further out; it is drawn between the two lights' current
 // positions every frame, so it follows them as they drift; a bright head leads it out, and leads it back on the hit
 const LW={1:[1.5,7,1],2:[1.3,6,0.92],3:[1.1,5,0.82]};             // per level: width, glow, alpha
 function drawLines(t){
-  const rad=i=>{const m=SKY.NODES.findIndex(n=>n.i===i);return m<0?SKY.ringAt(t).r+3:SKY.NODES[m].R;};
+  const rad=i=>{const m=SKY.NODES.findIndex(n=>n.i===i);return m<0?SKY.HUB:SKY.NODES[m].R;};
   for(const {i,j,lv,p,r,a} of SKY.linesAt(t)){
     const v=p*(1-r);if(v<=0||a<=0.002)continue;
     const o=SKY.lightAt(i,t), f=SKY.lightAt(j,t), d=Math.hypot(f.x-o.x,f.y-o.y), ux=(f.x-o.x)/d, uy=(f.y-o.y)/d;
@@ -416,7 +419,7 @@ function drawLines(t){
     g.restore();
   }
 }
-// a record: a small ring of light like the one round the odd light (Marsad's lens, small, on each record it reaches),
+// a record: a small ring of light (Marsad's lens, small, on each record it reaches),
 // the light at its heart, in a soft halo that blooms as its link arrives
 function drawNodes(t){
   for(let m=0;m<SKY.NODES.length;m++){
@@ -428,13 +431,29 @@ function drawNodes(t){
     g.fillStyle=`rgba(255,217,250,${f3(q.a)})`;g.beginPath();g.arc(q.x,q.y,(SKY.NODES[m].lv===1?2.2:1.7)*q.open,0,2*Math.PI);g.fill();
   }
 }
-function drawRing(t){const r=SKY.ringAt(t);if(r.a>0.002)ring(r.x,r.y,r.r,r.a);}
+// the shooting star: a white-hot head in a pink and magenta glow; its tail a thin streak tapering behind it in the
+// brand gradient inside a wider soft glow, as long as its speed makes it, so it draws in as the star slows
+function drawMeteor(t){
+  const m=SKY.meteorAt(t);if(m.a<0.002)return;
+  const {x,y,ux,uy,tail:L,a}=m, nx=-uy, ny=ux;g.save();g.globalCompositeOperation='lighter';
+  if(L>1){const tx=x-ux*L, ty=y-uy*L;
+    for(const [w,k] of [[4*LAY.meteor.w,0.24],[LAY.meteor.w,1]]){
+      const gr=g.createLinearGradient(x,y,tx,ty);
+      gr.addColorStop(0,`rgba(255,240,252,${f3(0.95*k*a)})`);gr.addColorStop(0.12,`rgba(255,217,250,${f3(0.7*k*a)})`);
+      gr.addColorStop(0.4,`rgba(242,155,255,${f3(0.32*k*a)})`);gr.addColorStop(0.75,`rgba(222,13,255,${f3(0.12*k*a)})`);gr.addColorStop(1,'rgba(150,40,220,0)');
+      g.fillStyle=gr;g.beginPath();g.moveTo(x+nx*w/2,y+ny*w/2);g.lineTo(tx,ty);g.lineTo(x-nx*w/2,y-ny*w/2);g.closePath();g.fill();}}
+  const R=m.glow, hg=g.createRadialGradient(x,y,0,x,y,R);
+  hg.addColorStop(0,`rgba(255,255,255,${f3(a)})`);hg.addColorStop(0.07,`rgba(255,236,252,${f3(0.95*a)})`);
+  hg.addColorStop(0.2,`rgba(242,155,255,${f3(0.42*a)})`);hg.addColorStop(0.5,`rgba(222,13,255,${f3(0.12*a)})`);hg.addColorStop(1,'rgba(150,40,220,0)');
+  g.fillStyle=hg;g.beginPath();g.arc(x,y,R,0,2*Math.PI);g.fill();
+  g.restore();
+}
 paint(TM.con.at,KEND,drawLines);
 paint(TM.con.at,KEND,drawNodes);
-paint(TM.ring.in,KEND,drawRing);
+paint(TM.meteor.in,TM.meteor.at+1.5,drawMeteor);
 
-/* ================= the hit to the end: the ring folds into the mark, which holds alone to the last frame ================= */
-// the mark lands as in the 48 s film: in with the ring's fold, slowing into its size and never past it (no overshoot,
+/* ================= the hit to the end: the light becomes the mark, which holds alone to the last frame ================= */
+// the mark lands as in the 48 s film: in as the odd light folds into it, slowing into its size and never past it (no overshoot,
 // no punch); its own glow blooms on the hit and settles
 const MKE=mark(TXT,LAY.markW);MKE.e.classList.add('tz-mark');
 const MW=LAY.markW, MH=MW*1637/2145;

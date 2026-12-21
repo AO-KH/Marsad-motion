@@ -4,7 +4,7 @@ The 15 s teaser was built on 2026-12-20 from
 [the plan](../../docs/superpowers/plans/2026-12-20-marsad-teaser-observatory.md) and
 [the design](../../docs/superpowers/specs/2026-12-20-marsad-teaser-observatory-design.md),
 task by task in one session (the client's choice), then reviewed as a whole by
-a fresh reviewer, with one fix wave. Final check suite: 48 PASS after decision 36.
+a fresh reviewer, with one fix wave. Final check suite: 50 PASS after decision 37.
 
 The plan's music block and timing table describe Lily J's "Other World" at
 140 BPM. The film now runs on the client's clip at 158.66 BPM (decisions
@@ -190,6 +190,38 @@ Then, at the client's request, no words and the ontology:
     in both formats; QA PASS (9:16 pulse 0.92x, 16:9 0.87x). The swoosh (beat
     19) and the aurora's rise are unchanged. If wrong: `ringPath`'s two points
     per format and a re-render of those frames.
+37. A shooting star instead of the ring («ابغى اغير الدائره اخليها شهاب»,
+    2026-12-21). The client asked to change the circle into a shooting star,
+    so the ring is gone everywhere: none comes in, none holds the light while
+    the web draws out, none folds into the mark (decision 36's entrance went
+    with it). From beat 16 (6.18 s) a shooting star falls from beyond the
+    frame's top left (`meteor.from`: (83, -70) in 16:9, (-80, 260) in 9:16,
+    wholly outside with its glow) on a straight line to the odd light, landing
+    on beat 19 (7.31 s), where the swoosh peaks and the ring used to rest. Its
+    look: a white-hot head in a pink and magenta glow (46 px), a 3.2 px tail
+    tapering behind it in the brand gradient inside a soft glow four times as
+    wide. The tail is as long as the star's speed makes it (400 px in 16:9 and
+    340 in 9:16 at the start, nothing as it lands), so it draws in as the star
+    slows. A sine ease-out: in already moving (its fastest, about 48 px a frame
+    in 16:9 and 40 in 9:16), slowing into the light, where it sinks in within a
+    beat as the light steadies and its cross grows; no extra bloom, since
+    nothing pulses on the beat. Beats 16-19 keep the flight brisk, like a
+    shooting star, and put the last blink pair (16.5, 17.25) under it; from
+    beat 13 to 16 the light blinks alone. The links now start just outside the
+    light's core (`hub`, 12 px, plus the usual 5 px gap), and on the hit the
+    light alone becomes the mark (it already folded into it; the ring's
+    widening is gone). The aurora's rise keeps its beats (13-19, now
+    `aur.rise`). The records still open as small rings of light. Checks: the
+    ring check became two, both RED on the old film and GREEN after. The
+    shooting star: from beyond the frame and at full strength, a straight line
+    that falls and nears the light every step, a tail along its path of 250 px
+    or more that only shrinks and is in as it lands, 20-56 px a frame, under 2
+    px a frame as it lands, on the light, and spent a beat later. No ring round
+    the light: at k23, between the links, the old ring's radius sits at the
+    sky's level (the old film's rim stood 157-164 above it). Frames 148-345
+    re-rendered at 16 sub-frames in both formats; QA PASS (9:16 pulse 0.87x,
+    16:9 0.84x). The swoosh is unchanged. If wrong: `meteor` in `LAY` and
+    `TM`, `drawMeteor`, and a re-render of those frames.
 
 The reviewer set these aside, and they stand: the unlicensed music (the
 client's choice); whether @klsr.av is the client's own post (unverifiable);

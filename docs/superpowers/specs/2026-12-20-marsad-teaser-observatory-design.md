@@ -146,6 +146,14 @@ Beat times are fitted to the track by the builder; the shape is fixed:
   it sweeps in from beyond the left edge, wholly outside the frame at first and at full strength (the edge reveals
   it), along a gentle arc, already moving as it crosses the edge and slowing into its rest on the odd light at 7.3 s
   (unchanged), with no overshoot. This replaces "glides in calmly" in the film table's 6–9 s row.
+- **A shooting star instead of the ring (the user's change, 2026-12-21):** «ابغى اغير الدائره اخليها شهاب» (I want
+  to change the circle, make it a shooting star). So the ring is gone: none comes in, none holds the light and none
+  folds into the mark. From 6.2 s (beat 16) a shooting star falls from beyond the frame's top left on a straight
+  line, a white-hot head in a pink and magenta glow with a thin tail in the brand gradient, the tail as long as its
+  speed makes it, so it draws in as the star slows into the light. It lands at 7.3 s (beat 19, where the swoosh
+  peaks) and sinks into the light within a beat as the light steadies and its cross grows. The links draw out of the
+  light itself, and on the hit the light becomes the mark. This replaces the previous bullet's entrance. The records
+  still open as small rings of light.
 
 ## Left to the builder
 
