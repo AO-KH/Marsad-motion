@@ -164,6 +164,17 @@ Beat times are fitted to the track by the builder; the shape is fixed:
   like the clip's: from 7.7 s sixteen links sweep out of the light to sixteen records, at 9.2 s eight children light
   further out, then thirty-two links join the records, whole by 10.1 s; each record is a small star in its lens. The
   gather and the mark are unchanged. This replaces the previous bullet's straight fall and the five-and-eight web.
+- **Real, like the user's second reference (the user's change, 2026-12-21):** the user sent a 22 s clip of a real
+  starfield (white stars on a near-black sky, star clusters, a slow push in, then a flight through the stars and a
+  constellation that draws the Marsad mark) with «شف هذا كيف واقعي» (look how real this is), and chose option 1: keep
+  this story and make its sky real. So the camera moves slowly in towards the odd light the whole time: the sky's
+  lights, the glowing stars, two or three globular star clusters and the dust stream straight out from it, the nearer
+  the faster, never faster than 2.5 px a frame (no warp). The fine stars, the Milky Way, the aurora, the odd light and
+  the records are at infinity and stay put. The stars are white, blue-white or warm; the night is near black (median
+  luma about 11, the reference's 9). The aurora stays (the user's call) but much fainter, its faint veil cut to black so
+  only its clouds glow. The web is the reference's constellation: thin lavender-white lines between white stars, with a
+  small star halfway along each spoke and each child's link. The shooting star, the burst and the mark keep Marsad's
+  purples (the previous bullet).
 
 ## Left to the builder
 

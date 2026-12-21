@@ -4,7 +4,7 @@ The 15 s teaser was built on 2026-12-20 from
 [the plan](../../docs/superpowers/plans/2026-12-20-marsad-teaser-observatory.md) and
 [the design](../../docs/superpowers/specs/2026-12-20-marsad-teaser-observatory-design.md),
 task by task in one session (the client's choice), then reviewed as a whole by
-a fresh reviewer, with one fix wave. Final check suite: 54 PASS after decision 38.
+a fresh reviewer, with one fix wave. Final check suite: 64 PASS after decision 39.
 
 The plan's music block and timing table describe Lily J's "Other World" at
 140 BPM. The film now runs on the client's clip at 158.66 BPM (decisions
@@ -288,6 +288,69 @@ Then, at the client's request, no words and the ontology:
     16 sub-frames; QA PASS (9:16 pulse 0.96x, 16:9 0.95x). If wrong: `meteor`,
     `burst` and `web` in `LAY`, the timings in `TM`, `drawMeteor`, `drawBurst`,
     `drawLines`, `drawNodes`, and a full re-render.
+39. A real sky, like the client's second reference («شف هذا كيف واقعي»,
+    then «1», 2026-12-21). The client sent a 22 s clip of a real starfield
+    (white stars on a near-black sky, star clusters, a slow push in, a flight
+    through the stars, a constellation drawing the mark) and chose option 1 of
+    three: keep this story (the blink, the shooting star, the burst, the web
+    and the mark) and make the sky real like the clip's. Option 2 would have
+    added the clip's flight and constellation mark; option 3 was a new teaser.
+    Depth: the camera moves slowly in towards the odd light the whole time. A
+    thing at depth rate k seen at p0 at t = 0 is at MK + (p0 - MK)/(1 - k t)
+    at t (`fly`), 1/(1 - k t) times nearer. The 234 lights run at k 0.002-0.03
+    by their z, a little brighter (f^0.7) and larger (f^0.5) as they near. The
+    glowing stars run at 0.003-0.012 and the clusters at 0.008-0.012. The 170
+    specks of dust run at 0.024-0.032; they used to stream up, which a camera
+    moving in contradicts. The fastest, a speck at the frame's far corner at
+    15 s, moves about 2.3 px a frame. The fine stars, the Milky Way, the aurora,
+    the odd light and the records are at infinity, so the records no longer
+    drift at all. The lights keep clear of every record along their paths over
+    7-12 s. The glowing stars keep clear of the records and links along theirs
+    while the web is up, and of the clusters the whole time.
+    Clusters: globular and white (15 % of their stars warm), a Plummer profile
+    cut at R, in a faint unresolved glow. There are three in 16:9 (R 55, 65 and
+    40, with 480, 600 and 320 stars) and two in 9:16 (R 60 and 65, with 520 and
+    600 stars). They are placed by hand clear of the odd light (260 px plus R),
+    the web, the mark and the frame's edges as they come in.
+    Colour and darkness: the lights take a real sky's colours (white,
+    blue-white, a few warm), not lavender. The odd light is white at its heart
+    in a faint violet haze, and its cross is white with a violet falloff. The
+    glowing stars take real star colours with a tighter, fainter bloom (0.42 at
+    its centre, was 0.62), and spikes on about 9 % of them (30 % of those with
+    z 0.8 or more; it was 41 of 90 in 9:16). The Milky Way has two thirds of
+    its glow and is more neutral. The aurora stays (the client's call, 20
+    December) at 0.24, rising to 0.36 and back to 0.24 under the mark (it was
+    0.65, 0.95 and 0.55). Its two textures get a black point: black under luma
+    32, whole over 90, eased between. Measured without the aurora, the sky's
+    median luma was 9.4 (the reference's is 9); with the aurora at 0.24-0.36
+    it was still 15-17, all from its faint veil. It is now 10.9-11.4 in 9:16
+    (p90 27-36) and about 9.5 in 16:9.
+    The web: thin lavender-white lines (1.4, 1.2 and 1 px, in a faint violet
+    glow) replace the brand gradient. Each record is a white star, a crisp core
+    in a soft lavender glow that blooms as its link arrives, where a small lens
+    was. A small star sits halfway along each spoke and each child's link (24).
+    Each lights as the stroke's head passes it, over 0.3 s, and goes in the
+    first 0.45 of the gather, before the stroke draws back past it. The
+    shooting star, the burst and the mark keep Marsad's purples (decision 38,
+    the client's «بنفسجي»).
+    Checks: the sky's and the glowing stars' drift limits (0.3 px a frame)
+    gave way to a depth check and a cluster check. The depth check wants
+    everything that moves to head straight out from the odd light within 2
+    degrees, the nearest quarter of the lights at least 2.5 times as fast as
+    the farthest, the nearer half at least 0.12 px a frame at 1, 7 and 14 s,
+    and nothing over 2.5 px a frame. New checks: the lights are white (no green
+    deficit on 80 % of the bright ones); the night is near black (median luma
+    14 or less and p90 40 or less, at 5 s, 7.12 s and beat 27); the links are
+    thin and white; the records are stars with no rim; the small stars sit
+    along the strokes. The aurora's bounds are now 0.22-0.38 at its fullest
+    and 5-70 % cover. The cluster check first counted an aurora cloud behind a
+    9:16 cluster as the cluster's colour (median chroma 0.149); it now measures
+    each point's own light, its pixel less the sky behind it. 64 PASS.
+    Rendered whole (everything with depth moves), then the same fast ranges at
+    16 sub-frames; QA PASS in both formats (pulse 0.88x, shake 0, -14.1 LUFS,
+    -3.0 dBTP). If wrong: `DEPTH`, `glob` in `LAY`, `fly`, the aurora's
+    `floor` and its levels in `auroraAt`, `LW`, `drawNodes`, `drawLinkStars`,
+    and a full re-render.
 
 The reviewer set these aside, and they stand: the unlicensed music (the
 client's choice); whether @klsr.av is the client's own post (unverifiable);
@@ -317,6 +380,6 @@ These came from the final review and were left as they are; each is small.
 6. (No longer open: the footer is gone, decision 27.)
 7. (No longer open: the cross gives way as the links draw, decision 31.)
 8. (No longer open: the records open as small rings of light, decision 29.)
-9. The fast-motion scan ignores the cross and the records' lenses, assumes 450
+9. The fast-motion scan ignores the cross and the records' stars, assumes 450
    frames and stops after one format unless one is named.
 10. Nothing in git says where the clip is kept.
