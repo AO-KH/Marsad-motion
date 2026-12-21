@@ -38,7 +38,10 @@ const T = { sky: { in: [0, 4.5] }, blink: { peaks: [7.5, 8.25, 10.5, 11.25, 13.5
   end: { gather: [[28, 29], [28.5, 29.5]], fade: [28, 30], dip: [29, 33] } };
 const SPEC = {
   music: { file: 'fit/marsad-teaser-music.wav', bpm: 158.66, downbeat: 0.028, start: 4.44, fade_in: 1.5, fade_out: 1.6, true_peak: -3 },
-  sfx: [{ type: 'swoosh', beat: 19, gain: -19, seed: 71, dur: 0.9, rise: 0.7, f0: 400, f1: 2400, f2: 700, body: 0.35, pan0: 0, pan1: 0, width: 0.4 }],
+  // one soft swoosh as the ring settles; the effects are levelled as one stem (sfx_level), so with a single effect that
+  // level alone sets it: -35 LUFS puts its peak about 16 dB under the music there («قلل من صوت ال whoosh», 2026-12-21)
+  sfx: [{ type: 'swoosh', beat: 19, seed: 71, dur: 0.9, rise: 0.7, f0: 400, f1: 2400, f2: 700, body: 0.35, pan0: 0, pan1: 0, width: 0.4 }],
+  sfx_level: -35,
   timing: T,
   onto: { spokes: 5, children: 8, cross: 6 },
 };
@@ -72,7 +75,7 @@ const PAGE_HELPERS = () => {
 /* ---------------- config, no UI, no text, safe area (Task 1) ---------------- */
 check('config', 'film.json', async () => {
   const j = JSON.parse(fs.readFileSync(path.join(DIR, 'film.json'), 'utf8'));
-  eq(j.duration, 15); eq(j.formats, ['9x16', '16x9']); eq(j.music, SPEC.music); eq(j.sfx, SPEC.sfx); eq(j.sfx_level, -23);
+  eq(j.duration, 15); eq(j.formats, ['9x16', '16x9']); eq(j.music, SPEC.music); eq(j.sfx, SPEC.sfx); eq(j.sfx_level, SPEC.sfx_level);
 });
 check('config', 'page', async (page, fmt) => {
   eq(await page.evaluate(() => [DEMO.duration, DEMO.bpm, DEMO.phase, window.CUTS, window.TIMING, M.W, M.H]), [15, SPEC.music.bpm, PH, [], SPEC.timing, ...SIZE[fmt]]);

@@ -4,7 +4,7 @@ The 15 s teaser was built on 2026-12-20 from
 [the plan](../../docs/superpowers/plans/2026-12-20-marsad-teaser-observatory.md) and
 [the design](../../docs/superpowers/specs/2026-12-20-marsad-teaser-observatory-design.md),
 task by task in one session (the client's choice), then reviewed as a whole by
-a fresh reviewer, with one fix wave. Final check suite: 48 PASS on e5320a0 (after decision 34).
+a fresh reviewer, with one fix wave. Final check suite: 48 PASS after decision 35.
 
 The plan's music block and timing table describe Lily J's "Other World" at
 140 BPM. The film now runs on the client's clip at 158.66 BPM (decisions
@@ -55,7 +55,8 @@ with what it costs if it was wrong, and the small items left open.
 12. Task 5's progress stills are the new-sky review stills already sent. If
     wrong: none.
 13. The swoosh is 9 dB quieter (-10 to -19 dB), as asked. If wrong: one
-    number and an audio-only re-mux.
+    number and an audio-only re-mux. (Wrong: this never reached the mix; see
+    decision 35.)
 14. The music became the client's clip (@klsr.av), used as is: Demucs puts
     its voice stem at -70 LUFS against -18.2 LUFS of music, so it has no
     voices. It is cut at 21.70 s, before the clip's silence and TikTok's
@@ -158,6 +159,15 @@ Then, at the client's request, no words and the ontology:
 34. The glowing stars were re-scattered (same seed) clear of the whole web and
     no longer kept off the text rows, so their places changed; their number,
     look and twinkle did not. If wrong: they can be kept off more of the frame.
+35. The swoosh is quieter («قلل من صوت ال whoosh», 2026-12-21), and this time
+    in the mix. Decision 13's cut never reached it: the effects are levelled
+    as one stem (`sfx_level`), and with a single effect that level alone sets
+    it, so the stem went straight back to -23 LUFS. Now `sfx_level` is -35
+    LUFS (12 dB lower) and the swoosh has no gain of its own: its peak sits
+    about 16 dB under the music where it plays, against 4 dB before (measured
+    on the stems). In the final mix the moment at 7.4 s drops from -13.8 to
+    -15.1 LUFS momentary and nothing else changes. Audio-only: the picture is
+    the same render. If wrong: one number in `film.json` and a re-mux.
 
 The reviewer set these aside, and they stand: the unlicensed music (the
 client's choice); whether @klsr.av is the client's own post (unverifiable);
