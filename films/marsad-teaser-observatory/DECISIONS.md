@@ -4,7 +4,7 @@ The 15 s teaser was built on 2026-12-20 from
 [the plan](../../docs/superpowers/plans/2026-12-20-marsad-teaser-observatory.md) and
 [the design](../../docs/superpowers/specs/2026-12-20-marsad-teaser-observatory-design.md),
 task by task in one session (the client's choice), then reviewed as a whole by
-a fresh reviewer, with one fix wave. Final check suite: 50 PASS after decision 37.
+a fresh reviewer, with one fix wave. Final check suite: 54 PASS after decision 38.
 
 The plan's music block and timing table describe Lily J's "Other World" at
 140 BPM. The film now runs on the client's clip at 158.66 BPM (decisions
@@ -222,6 +222,72 @@ Then, at the client's request, no words and the ontology:
     re-rendered at 16 sub-frames in both formats; QA PASS (9:16 pulse 0.87x,
     16:9 0.84x). The swoosh is unchanged. If wrong: `meteor` in `LAY` and
     `TM`, `drawMeteor`, and a re-render of those frames.
+
+38. The shooting star, the burst and the web like the client's reference clip
+    («ابغى شي قريب من هذا», then «بنفسجي», 2026-12-21). The client sent a 10 s
+    clip (a star trailing twisting ribbons swoops, loops and dives into a fixed
+    star, which bursts; then spokes and a web) and asked for something close
+    to it, in purple: Marsad's palette, not the clip's blue and gold.
+    The star: from beat 10 (3.91 s), from beyond the top left, along a smooth
+    curve (centripetal Catmull-Rom through `meteor.path`, so no cusps at the
+    tight turns) down and along the bottom, round one loop that crosses its
+    own track, up the right side and over, diving into the light on beat 19
+    (7.31 s, unchanged). One speed (about 48 px a frame in 16:9 and 45 in
+    9:16), slowing evenly over the last quarter of the flight to rest in the
+    light. Its look: three translucent ribbons (40, 30 and 22 px wide in 16:9;
+    34, 26 and 18 in 9:16) that sway across the path and twist, narrowing where
+    they turn edge-on, with glowing edges, gathering into the head and
+    spreading and fading behind it over 0.6 s of flight; a hot core along its
+    last 0.22 s of path; 460 specks of glitter shed along the path, each gone
+    within a second; a 72 px glow with a lens star (four fixed spikes, so
+    nothing spins) and an anamorphic streak. The burst, on beat 19: a core
+    that swells in 0.12 s and settles, 22 spiky rays, a bubble lit near its
+    edge, its ragged edge glowing in three wispy layers, growing to 400 px
+    (16:9) and 360 (9:16) over 1.5 beats and never past it, gone by beat 22
+    (8.45 s); 420 and 380 sparks fly out, slowing, each gone within a second.
+    The theme says no flash: the burst is the clip's own moment and the client
+    asked for it, so it stays, but it rises over 0.12 s rather than in a frame,
+    and QA's pulse (a median over every beat) stays under its limit. The web
+    is radial like the clip's: 16 records on rays round the light, clockwise
+    from the top and each turned up to 5.7° at random, every other one near
+    (each of those with a child near the edge of `web.ell`, 600 x 370 in 16:9
+    and 300 x 600 in 9:16, the dark channel between the aurora's walls), all
+    clear of the mark's box with their lens and 30 px; the rays keep their
+    order, so no two links cross. From beat 20 the 16 spokes sweep out of the
+    light, one every eighth of a beat, all at one speed (`web.rate`, 440 px a
+    beat in 16:9 and 400 in 9:16), slowing into their records. A sixteenth of
+    a beat lit six records within 0.09 s in 16:9; an eighth spreads the 16
+    over about 0.9 s, like a sweep round the light. On beat 24 eight children
+    further out along the near records' rays, at the same speed; from beat 25
+    the 32 links between records (each record to its neighbour round the light,
+    each child to the records on the rays either side of its own), one every
+    thirty-second of a beat, half a beat each, whole by beat 26.5. The links
+    are brighter (2, 1.7 and 1.3 px with a 12, 10 and 8 px glow; the spokes in
+    the brand gradient, the children's lavender, the links between records
+    violet), and each record is a small star (four thin spikes and a white
+    core) in its lens. The gather and the mark are as before. The sky's 234
+    lights and the glowing stars were placed again round the 24 records (the
+    lights keep 40 px from each record over 7-12 s as they drift); the fine
+    stars, the Milky Way and the aurora are as they were. Checks, 54 PASS, the
+    new ones RED on the old film first: the star (from beyond the frame at full
+    strength, a loop that crosses its own track, 20-60 px a frame and under 2
+    as it lands, on the light, a trail of 300 px or more that is in the light
+    within two beats, spent a beat later); its glitter (each speck born within
+    60 px of the path, none before the star comes in, none from beat 22); the
+    burst (nothing before the landing, the shockwave growing to 25-45 % of the
+    frame's short side and never past it, gone by beat 22, 100 or more sparks
+    that only fly outward and fade); the spokes (16, one every eighth of a
+    beat, one speed within 1 %, never more than five records lit within 0.1
+    s); the children (8, along their records' rays within 2 degrees, the same
+    speed, from beat 24); the links between records (32, both records lit
+    first); the lens sizes for 16 and 8. The aurora's coverage is now measured
+    half a beat before the landing (at beats 20 and 23 the burst's bubble and
+    the web's glow counted as aurora); the no-ring check looks between the 16
+    spokes, every degree and 7 degrees clear of each. Rendered whole (the
+    lights moved), then frames 116-261 (16:9: 116-259), 275-305 and 321-338 at
+    16 sub-frames; QA PASS (9:16 pulse 0.96x, 16:9 0.95x). If wrong: `meteor`,
+    `burst` and `web` in `LAY`, the timings in `TM`, `drawMeteor`, `drawBurst`,
+    `drawLines`, `drawNodes`, and a full re-render.
 
 The reviewer set these aside, and they stand: the unlicensed music (the
 client's choice); whether @klsr.av is the client's own post (unverifiable);

@@ -154,6 +154,16 @@ Beat times are fitted to the track by the builder; the shape is fixed:
   peaks) and sinks into the light within a beat as the light steadies and its cross grows. The links draw out of the
   light itself, and on the hit the light becomes the mark. This replaces the previous bullet's entrance. The records
   still open as small rings of light.
+- **Like the user's reference clip, in purple (the user's change, 2026-12-21):** the user sent a 10 s clip (a star
+  trailing twisting ribbons swoops, loops and dives into a star, which bursts; then spokes and a web) with «ابغى شي
+  قريب من هذا» (I want something close to this), and chose «بنفسجي» (purple), Marsad's palette, over the clip's blue
+  and gold. So from 3.9 s (beat 10) the shooting star swoops in from beyond the top left trailing three twisting
+  translucent ribbons and glitter: down and along the bottom, round one loop that crosses its own track, up the right
+  side and over, diving into the light at 7.3 s (beat 19, unchanged). The light bursts there: a core that swells and
+  settles, spiky rays, a shockwave with a ragged glowing edge, sparks flying out, all gone by 8.4 s. The web is radial
+  like the clip's: from 7.7 s sixteen links sweep out of the light to sixteen records, at 9.2 s eight children light
+  further out, then thirty-two links join the records, whole by 10.1 s; each record is a small star in its lens. The
+  gather and the mark are unchanged. This replaces the previous bullet's straight fall and the five-and-eight web.
 
 ## Left to the builder
 
