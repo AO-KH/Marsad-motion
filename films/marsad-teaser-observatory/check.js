@@ -248,12 +248,29 @@ check('data', 'the odd light flares in a thin cross with each blink and as the r
 });
 
 /* ---------------- the ring (Task 3) ---------------- */
-check('ring', 'glides in and comes to rest around the odd light', async page => {   // Review Focus 3
-  const T = SPEC.timing.ring;
+// the user's choice (2026-12-21), asked where the ring comes from: «١», from the frame's edge, like a telescope lens
+// sweeping the sky, and it stops on the light
+check('ring', 'sweeps in from beyond the frame like a telescope lens and comes to rest around the odd light', async (page, fmt) => {   // Review Focus 3
+  const T = SPEC.timing.ring, [W, H] = SIZE[fmt];
   const s = await sweep(page, B(T.in) - 0.5, B(SPEC.timing.mark.hit), 1 / 30, () => { const S = window.SKY, t = window.__t, r = S.ringAt(t), o = S.lightAt(S.ODD, t);
     return [t, r.a, Math.hypot(r.x - o.x, r.y - o.y), r.r, r.x, r.y]; });
   ok(s.filter(([t]) => t < B(T.in)).every(([, a]) => a < 0.01), 'visible before its beat');
   const glide = s.filter(([t]) => t >= B(T.in) && t <= B(T.rest));
+  // the frame's edge reveals it: on its beat the whole ring, its glow included (1.16 r), is beyond the frame, at full
+  // strength rather than fading in, and by its rest it is wholly inside
+  const outside = ([, , , r, x, y]) => x + 1.16 * r < 0 || x - 1.16 * r > W || y + 1.16 * r < 0 || y - 1.16 * r > H;
+  const inside = ([, , , r, x, y]) => x - 1.16 * r >= 0 && x + 1.16 * r <= W && y - 1.16 * r >= 0 && y + 1.16 * r <= H;
+  ok(outside(glide[0]), 'starts inside the frame');
+  ok(inside(glide[glide.length - 1]), 'not wholly inside the frame at rest');
+  ok(glide.every(([, a]) => a >= 0.99), 'fades in instead of coming in from the edge');
+  // a sweep, not a slide: it bends off the straight line by at least 5 % of it, crosses the edge already moving
+  // (≥ 4 px a frame), and stays calm (≤ 28 px a frame)
+  const [, , , , ax, ay] = glide[0], [, , , , bx, by] = glide[glide.length - 1];
+  const bend = Math.max(...glide.map(([, , , , x, y]) => segDist(x, y, [ax, ay], [bx, by])));
+  ok(bend >= 0.05 * Math.hypot(bx - ax, by - ay), `goes straight (bends ${bend.toFixed(1)} px)`);
+  const steps = glide.slice(1).map((x, i) => Math.hypot(x[4] - glide[i][4], x[5] - glide[i][5]));
+  ok(steps[0] >= 4, `starts from rest (${steps[0].toFixed(1)} px)`);
+  ok(Math.max(...steps) <= 28, `too fast (${Math.max(...steps).toFixed(1)} px a frame)`);
   glide.slice(1).forEach((x, i) => { ok(x[2] <= glide[i][2] + 1e-6, 'distance one way'); ok(x[3] <= glide[i][3] + 1e-6, 'radius one way'); });
   const [p, q] = glide.slice(-2);
   ok(q[2] < 1, 'not on the light'); ok(Math.hypot(q[4] - p[4], q[5] - p[5]) <= 1, 'still moving when it arrives');

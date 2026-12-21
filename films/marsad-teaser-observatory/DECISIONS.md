@@ -4,7 +4,7 @@ The 15 s teaser was built on 2026-12-20 from
 [the plan](../../docs/superpowers/plans/2026-12-20-marsad-teaser-observatory.md) and
 [the design](../../docs/superpowers/specs/2026-12-20-marsad-teaser-observatory-design.md),
 task by task in one session (the client's choice), then reviewed as a whole by
-a fresh reviewer, with one fix wave. Final check suite: 48 PASS after decision 35.
+a fresh reviewer, with one fix wave. Final check suite: 48 PASS after decision 36.
 
 The plan's music block and timing table describe Lily J's "Other World" at
 140 BPM. The film now runs on the client's clip at 158.66 BPM (decisions
@@ -168,6 +168,28 @@ Then, at the client's request, no words and the ontology:
     on the stems). In the final mix the moment at 7.4 s drops from -13.8 to
     -15.1 LUFS momentary and nothing else changes. Audio-only: the picture is
     the same render. If wrong: one number in `film.json` and a re-mux.
+36. The ring sweeps in from beyond the frame's edge («الدائره من وين جايه؟»,
+    then «١», 2026-12-21). Asked where the ring comes from, the client was
+    offered three entrances (from the frame's edge like a telescope lens
+    sweeping the sky, out of the light itself, or as it was) and chose the
+    first; it used to fade in out of nowhere below left of the light. On its
+    beat (13, 5.04 s) it now starts wholly beyond the left edge, glow included
+    (`ringPath`'s start: (-130, 700) in 16:9, (-140, 1180) in 9:16), at full
+    strength, so the edge reveals it, and sweeps on a gentle arc (a quadratic
+    curve through `ringPath`'s control point, bending about 7 % of its length
+    in 16:9 and 9 % in 9:16) to the odd light, resting on it at beat 19 (7.31
+    s) as before. A sine ease-out: it crosses the edge already moving (its
+    fastest, about 18 px a frame in 16:9 and 14 in 9:16), within a tenth of a
+    second of its beat, and slows into its rest with no overshoot; the radius still eases
+    from 1.5x to 1x. The left edge keeps the old approach from below left. The
+    ring check now asserts the entrance (wholly
+    outside the frame on its beat, at full strength from then, wholly inside at
+    rest, bending at least 5 % off the straight line, crossing the edge at 4 px
+    a frame or more and never faster than 28), RED on the old film ("starts
+    inside the frame"), GREEN after. Frames 148-224 re-rendered at 16 sub-frames
+    in both formats; QA PASS (9:16 pulse 0.92x, 16:9 0.87x). The swoosh (beat
+    19) and the aurora's rise are unchanged. If wrong: `ringPath`'s two points
+    per format and a re-render of those frames.
 
 The reviewer set these aside, and they stand: the unlicensed music (the
 client's choice); whether @klsr.av is the client's own post (unverifiable);

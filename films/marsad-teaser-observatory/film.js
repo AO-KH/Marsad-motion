@@ -34,12 +34,12 @@ window.CUTS=[];                                   // one continuous shot
 // web.at]; node, the lenses' radii (the five, the eight). Laid out so no two links cross, no link runs over a record,
 // every record keeps clear of the mark and of the other lights, and all of it stays in the safe area (in 9:16 the
 // lower records sit in the dark between the aurora's walls, so they keep their contrast)
-const L16={MK:[960,500],ringR:64,markW:230,ringStart:[-420,260],
+const L16={MK:[960,500],ringR:64,markW:230,ringPath:[[-130,700],[250,780]],
   con:[[-380,-110],[-230,150],[170,170],[350,-40],[60,-175]],
   out:[[4,-250,-300,0],[4,330,-330,0],[3,680,-150,0],[2,430,340,0],[2,60,400,0],[1,-440,330,1],[0,-640,-330,1],[0,-700,30,1]],
   web:[[0,4,0],[1,2,0],[4,3,0],[11,5,1],[12,10,1],[6,7,1]],node:[11,8],
   band:[[1500,1080],[480,0]],bandW:150,aur:{ch:[0.26,0.84],rIn:90,rOut:300},cross:[760,170,150],glow:110};
-const L916={MK:[540,880],ringR:72,markW:300,ringStart:[-300,520],
+const L916={MK:[540,880],ringR:72,markW:300,ringPath:[[-140,1180],[160,1200]],
   con:[[-330,-170],[-200,170],[190,150],[340,-60],[50,-300]],
   out:[[4,-140,-540,0],[4,260,-470,0],[3,400,-330,0],[2,230,410,0],[2,20,530,0],[1,-310,430,1],[0,-400,-400,1],[0,-420,40,1]],
   web:[[0,4,0],[1,2,0],[4,3,0],[11,5,1],[12,10,1],[6,7,1]],node:[12,8.5],
@@ -266,12 +266,15 @@ const SKY=(()=>{
     b*=i===ODD?1-fold(t):dim(t);
     return {x,y,b:Math.min(1,b*ramp(t))};
   }
-  // the ring glides in with the second swell, its radius easing from 1.5x to 1x, and comes to rest on the odd light;
-  // on the hit it widens to the mark's half width as it fades
+  // the ring sweeps in from beyond the left edge like a telescope lens (the user's «١», 2026-12-21): from ringPath's
+  // start, wholly outside the frame with its glow, on a gentle arc (a quadratic curve through ringPath's control point)
+  // to the odd light; at full strength, so the frame's edge reveals it; a sine ease-out, so it crosses the edge already
+  // moving and slows into its rest, its radius easing from 1.5x to 1x; on the hit it widens to the mark's half width
+  // as it fades
   function ringAt(t){
-    const [dx,dy]=LAY.ringStart, p=P(t,B(TM.ring.in),B(TM.ring.rest)), e=ez.sin(p), f=fold(t);
-    return {x:lerp(mx+dx,mx,e),y:lerp(my+dy,my,e),r:lerp(lerp(1.5*LAY.ringR,LAY.ringR,ez.dec(p)),LAY.markW/2,f),
-      a:dec(t,B(TM.ring.in),B(TM.ring.in+1))*(1-f)};
+    const [[sx,sy],[cx,cy]]=LAY.ringPath, p=P(t,B(TM.ring.in),B(TM.ring.rest)), e=Math.sin(Math.PI/2*p), u=1-e, f=fold(t);
+    return {x:u*u*sx+2*u*e*cx+e*e*mx,y:u*u*sy+2*u*e*cy+e*e*my,r:lerp(lerp(1.5*LAY.ringR,LAY.ringR,e),LAY.markW/2,f),
+      a:(t>=B(TM.ring.in)?1:0)*(1-f)};
   }
   // a link draws out over its beats (p); on the hit it draws back into the record it came from (r), the outer links
   // first, then the five into the ring, and fades out at the very end of it (a)

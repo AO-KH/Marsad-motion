@@ -140,6 +140,12 @@ Beat times are fitted to the track by the builder; the shape is fixed:
   mark, which holds alone from 11.3 s to the last frame. The records carry no names (no words). This replaces the
   film table's rows from 9 s on and its "Line" column, and the layout notes about lines and the URL. The stars, the
   aurora and the glowing stars stay; the glowing stars keep clear of the whole web.
+- **Where the ring comes from (the user's choice, 2026-12-21):** asked «الدائره من وين جايه؟» (where does the circle
+  come from?) and offered three entrances (from the frame's edge like a telescope lens sweeping the sky, out of the
+  light itself, or as it was), the user chose «١», the first. So the ring no longer fades in out of nowhere: from 5.0 s
+  it sweeps in from beyond the left edge, wholly outside the frame at first and at full strength (the edge reveals
+  it), along a gentle arc, already moving as it crosses the edge and slowing into its rest on the odd light at 7.3 s
+  (unchanged), with no overshoot. This replaces "glides in calmly" in the film table's 6–9 s row.
 
 ## Left to the builder
 
