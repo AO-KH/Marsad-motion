@@ -351,6 +351,11 @@ Then, at the client's request, no words and the ontology:
     -3.0 dBTP). If wrong: `DEPTH`, `glob` in `LAY`, `fly`, the aurora's
     `floor` and its levels in `auroraAt`, `LW`, `drawNodes`, `drawLinkStars`,
     and a full re-render.
+40. Approved (2026-12-22): «اعتمد حق الشهاب مع السماء الواقعيه». The client
+    approved this cut, the shooting star in the real sky (decision 39), as the
+    teaser. Nothing changed in the film. Its music is still the client's
+    TikTok clip's, not licensed (decision 14): organic posts only, not paid
+    ads, until it is licensed or replaced.
 
 The reviewer set these aside, and they stand: the unlicensed music (the
 client's choice); whether @klsr.av is the client's own post (unverifiable);
