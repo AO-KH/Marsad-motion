@@ -56,7 +56,9 @@ The client's second brief (2026-12-18), after the first version (`films/robotat-
     form's save button. Arriving from closer, as the other scenes do, reversed the motion on screen right after the
     dive, and QA flagged it as a shake at 22.4 s.
 - **The music is not licensed.** It is the second reference clip's soundtrack (a third party's launch video), so this
-  version is a **review copy**: it is not in `Videos/`, and its audio file is not in git. Rebuild it from the clip:
+  version is a **review copy**, not for publishing: it is in `Videos/Robotat/` as "Robotat Farmers Assistant -
+  Introduction Film, Review Copy (56s, 16x9)" (the client's request, 2026-12-22), and its audio file is not in git.
+  Rebuild it from the clip:
   `ffmpeg -i <clip 2>.mp4 -vn -af "atrim=0:45.0,afade=t=out:st=44.55:d=0.45" -ar 48000 -c:a pcm_s16le
   fit/robotat-reference2.wav` (`fit/*.wav` is git-ignored). 160 BPM, the downbeat at 1.411 s (its impact), a stop on
   beats 90–96, the last hit at 42.95 s; the TikTok jingle after 46 s is cut. The first version, with its own original

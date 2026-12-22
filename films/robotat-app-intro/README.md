@@ -11,9 +11,10 @@ built with this repo's engine and tools.
 - **Changes** (2026-12-19): a second clip's track as the music («استخدم هذا الصوت», "use this sound"), only its music
   and not its voices («وبس حط الموسيقى لاتحط اصوات الأشخاص»), and Arabic as the film's base language
   («خل العربي هو الاساس»).
-- **Status: review copy.** Its music is that clip's (a TikTok post's track) and is not licensed, so the video is not in
-  `Videos/` and the audio file is not committed (`fit/*.wav` is ignored). To publish it, license that track or swap in
-  original music, then rebuild.
+- **Status: review copy, not for publishing.** Its music is that clip's (a TikTok post's track) and is not licensed.
+  At the client's request (2026-12-22) the video is in `Videos/Robotat/` as "Robotat App - Introduction Film, Review
+  Copy (30s, 16x9)"; the audio file is not committed (`fit/*.wav` is ignored). To publish it, license that track or
+  swap in original music, then rebuild.
 - **Build**: `python3 films/robotat-app-intro/app/music.py <the second clip.mp4>` writes `fit/robotat-app-music.wav`
   (it needs PyTorch and Demucs: `pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu` and
   `pip install demucs`; the separation takes a few minutes on a CPU). Then `./build_demo.sh robotat-app-intro` and

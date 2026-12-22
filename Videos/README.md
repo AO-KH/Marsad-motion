@@ -55,12 +55,14 @@ Marsad's feature catalogue does not apply to them; each project's README lists i
 | File | Feature | Purpose | Project | Check |
 |---|---|---|---|---|
 | Robotat ERP - Introduction Film (54s, 16x9) | The Robotat ERP (operations workspace): sign in, the operations overview, planning a run, a run's KPIs and its 13-item checklist, robot readiness, field alerts, baselines, report share links, Arabic and English | Introduction film, made on 18 December 2026 after the client's launch-video reference: the field's scattered records pulled into one workspace, the logo on the drop, the real screens with a cursor, the readiness checks as light gates, "One clear view." and the end card | `films/robotat-erp-intro` | The app's real screens (the client's ROBOTAT front end) with sample data, labelled. Music: an original track written to its cuts (the client asked to change the first cut's "Product Video"). Lines quote the app where they can ("Make every hectare count.", "one clear view", "Ready for dispatch"). The captions and the sample data are drafts to approve. |
+| Robotat Farmers Assistant - Introduction Film, Review Copy (56s, 16x9) | The same ERP as Farmers Assistant (مساعد المزارع), Arabic first: sign in, the operations overview, planning a run, robot readiness, field alerts, report share links, Arabic and English | The ERP film's second version, from the client's notes of 18-19 December: NASL's mark alone, "Robotat introduces Farmers Assistant", the Shaddad fleet, the card flip into the app, a slower app tour, quieter whooshes, Arabic as the base language | `films/robotat-erp-intro-2` | **Review copy: not for publishing.** Its music is the client's reference clip's soundtrack (a third party's launch video), not licensed; license it or swap in original music, then rebuild (its README). The app's real screens in Arabic with sample data, labelled; the end card says nasl-tech.com. |
+| Robotat App - Introduction Film, Review Copy (30s, 16x9) | The ROBOTAT mobile app, Arabic first: the icon, the home screen, Shaddad and its tools, booking a site assessment, tracking it, Arabic and English | The app's introduction, made on 18-19 December after the client's reference clip, its opening matched shot for shot (the 3D icon close-ups, the pull back to an iPhone, a tap into the app) | `films/robotat-app-intro` | **Review copy: not for publishing.** Its music is the reference clip's track (a TikTok post's), voices taken out, not licensed; license it or swap in original music, then rebuild (its README). The app's own screens with a sample customer and bookings, labelled; it does not say the app is on the App Store; the end card says nasl-tech.com. |
 
-The Robotat film here is its **first version**, from before the client's notes of 2026-12-18 (its sample robots are
-MAX-T, its opening has the ROBOTAT BY NASL lockup). The **second version** (`films/robotat-erp-intro-2`, 56 s: NASL's
-mark alone, "Robotat introduces Farmers Assistant", مساعد المزارع, the Shaddad fleet, the card flip into the app, a
-slower app tour) was sent in chat as a **review copy** and is not in this folder: its music is the client's reference
-clip's, not licensed. Its README says how to rebuild it.
+"Robotat ERP - Introduction Film" is the ERP film's **first version**, from before the client's notes of 2026-12-18
+(its sample robots are MAX-T, its opening has the ROBOTAT BY NASL lockup); it stays because its music is original.
+The two **review copies** were added at the client's request on 22 December («أضفهم للمجلد»), "Review Copy" in
+their names: their music comes from reference clips and is not licensed, so they are not for publishing until it is
+licensed or replaced. Each project's README says how to rebuild it.
 
 ## Older versions (not copied here)
 

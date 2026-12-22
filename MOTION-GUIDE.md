@@ -90,8 +90,8 @@ Cut rhythm, measured:
   - Every click is heard.
   - There are no other UI sounds.
 - **Licensed music only for anything published.**
-  - A reference clip's track is for a review copy only: its voices taken out, the copy kept out of `Videos/`, its
-    audio file never committed.
+  - A reference clip's track is for a review copy only: its voices taken out, "Review Copy" in its name if it goes
+    in `Videos/` (the client put the two Robotat copies there, 2026-12-22), its audio file never committed.
 
 ### Claims
 - Show only features that exist, in the app's own words.
