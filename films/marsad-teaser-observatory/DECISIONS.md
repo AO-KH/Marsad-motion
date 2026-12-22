@@ -357,6 +357,74 @@ Then, at the client's request, no words and the ontology:
     TikTok clip's, not licensed (decision 14): organic posts only, not paid
     ads, until it is licensed or replaced.
 
+41. A real shooting star, a camera that follows it, and an open tree
+    (2026-12-22). The client sent a photograph of a real meteor and asked:
+    «حط الشهاب واقعي بعد، وحط حركاتها واقعية، مو يدور كذا يفحط. ولا تحط عليه
+    أشياء مثل الأنمي كذا هاله» — a real meteor on a real path, no looping, no
+    halo; «لما يوصل للنجمة ... ما يكون في شكل هندسي كذا واضح كذا غريب ... نجوم
+    تترابط بلينك ريليشنز، ومو لازم إنك تقفل الدائرة»; and «الكاميرا تمشي مع
+    الشهاب ... إلى ما توصل النجمة ويطلع من النجمة نجوم جنبها وتترابط بدون ما
+    يتقفل، بحيث إنه بعدين تروح ويجي علامة مرصد كذا مكانها». The client approved
+    the cut before this one (decision 40); this revises it at the client's
+    request.
+    The meteor: one straight line through the sky from beyond the top left to
+    the odd light, at one speed (15.2 px a frame in 9:16, 14.6 in 16:9),
+    from beat 10 (3.91 s) to beat 19 (7.31 s). It brightens from 0.4 to 1 over
+    its first 1.1 s, as a meteor does entering the air, and flares briefly in
+    its last 0.12 s. Its train is one tapered stroke, white at the head and
+    cooling to lavender (186, 176, 255) by 0.9 s, whose light falls off as two
+    exponentials (0.2 s and 0.6 s) and whose width narrows from about 4 px to
+    1 px; it is gone 1.5 s behind the head. The head is a white core (3.2 px)
+    in a 22 px glow (48 px at the flare); the meteor fades out by beat 19.9
+    (7.65 s). The swooping ribbon path, the burst, its sparks and rays, the
+    glitter and the cross that swelled at the landing are gone; the odd light's
+    thin cross flares with the blinks only. White with a lavender train, not
+    the photograph's cyan-green, because the client chose purple for it
+    (decision 38) and the brand is purple.
+    The camera: it starts turned towards the meteor's way in (9:16: 500 px
+    along 62 degrees, (235, 441); 16:9: 480 px along 33 degrees, (403, 261))
+    and turns back to rest on a sine ease from beat 10 to beat 19, so it moves
+    with the meteor and settles as the meteor reaches the light. The camera's
+    slow push in towards the light (decision 39) runs on top. The sky is laid
+    out over the frame and the margin the turn shows; inside the frame it is
+    the approved sky, texel for texel: the aurora's textures keep their noise,
+    window and levels inside larger ones, and the first 8,000 fine stars are
+    the approved ones, with more stars of their own seed in the margin.
+    The tree: 13 stars come out of the odd light: four out of the light (beats
+    20-21.4, 7.69-8.22 s, with the music's lull), five out of those (beats
+    24-24.7, 9.20-9.47 s, with the bass's return) and four out of them (beats
+    25.3-25.8, 9.69-9.88 s). Each star grows out of the star before it and
+    eases into its place; a thin white link joins it to that star; small stars
+    sit along the links of the first two generations. It is a tree: no link
+    closes a loop, no two links cross, the first stars are uneven round the
+    light, no two of them are within 25 degrees of opposite (no straight line
+    through the light), and one side stays open. At the hit it goes back into
+    the light, the outer stars first (beats 28-29.5, 10.72-11.28 s), as the
+    mark comes in in its place.
+    The first stills had the first four stars in two near-opposite pairs (173
+    and 179 degrees apart in 9:16, 175 and 180 in 16:9): two straight lines
+    crossing at the light, the clear geometric figure the client asked to
+    lose. They were re-laid (9:16: -63, 42, 77 and -173 degrees; 16:9: -75,
+    -20, 65 and -170), and a check now fails on the old layout.
+    Checks: rewritten first, failing 14 of 32 on the cut before (no camera,
+    24 stars in the web, the swoop, the burst); then 32 PASS in each format.
+    New: the meteor comes in from beyond the frame on its beat and flies
+    straight at one speed; its head is small and white and its tail thin,
+    tapering and fading, with no ribbons, glitter, burst or sparks; it goes
+    out in the light with a small soft flare and no ring; the camera turns
+    with it and rests as it goes out, and the whole sky turns with the camera; the tree's checks (three generations, each star out of the one
+    before it, no loop, no crossing, no straight line through the light, an
+    open side, in and out on the beat, clear of the mark). The glow check at
+    5 s reads only the glowing stars on screen, since the turn puts part of
+    the sky off screen; the train's taper is read as the least of five
+    readings within 6 % of each other, since a fine star under the train was
+    counted as the train.
+    Rendered whole, then the speed scan's ranges at 16 sub-frames; QA PASS in
+    both formats (9:16: pulse 0.96x, shake 0, -14.1 LUFS, -3.0 dBTP, 6.5 MB;
+    16:9: pulse 0.94x, shake 0, -14.1 LUFS, -3.0 dBTP, 6.4 MB).
+    If wrong: `meteor` and `cam` in `LAY`, `meteorAt` and `trainAt`, `camAt`,
+    `tree` in `LAY` and `nodeAt`, and a full re-render.
+
 The reviewer set these aside, and they stand: the unlicensed music (the
 client's choice); whether @klsr.av is the client's own post (unverifiable);
 the fragments' colour fringes against the "glitch" anti-goal (still fringes

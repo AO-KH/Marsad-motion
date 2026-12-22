@@ -30,14 +30,16 @@ const crosses = (a, b, c, d) => { const o = (p, q, r) => Math.sign((q[0] - p[0])
   return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
 
 // the user's changes (2026-12-20): «شيل الكلام ابغاها تصير رمزيه», no text at all; «وابغاك توضح ال ontology والترابط
-// إذا مرصد شاف التغيير»: once Marsad holds the changed light the ontology draws out of it, then gathers into the mark on
-// the strongest kick, and the mark holds alone to the end; (2026-12-21) with their reference clip, «ابغى شي قريب من هذا»
-// and «بنفسجي»: a shooting star swoops in trailing ribbons and glitter, loops, dives into the light and bursts there, and
-// the web is radial (sixteen links out of the light, eight children further out, thirty-two links between records)
+// إذا مرصد شاف التغيير»: once Marsad holds the changed light the ontology comes out of it, then goes back into the mark
+// on the strongest kick, and the mark holds alone to the end. (2026-12-22) With a photograph of a meteor: «حط الشهاب
+// واقعي بعد، وحط حركاتها واقعية، مو يدور كذا يفحط. ولا تحط عليه أشياء مثل الأنمي كذا هاله», «الشكل الهندسي ... ما يكون
+// في شكل هندسي كذا واضح كذا غريب ... ومو لازم إنك تقفل الدائرة» and «الكاميرا تمشي مع الشهاب بطريقة معينة إلى ما توصل
+// النجمة ويطلع من النجمة نجوم جنبها وتترابط بدون ما يتقفل، بحيث إنه بعدين تروح ويجي علامة مرصد كذا مكانها»: a real
+// shooting star, straight across the sky, which the camera turns with until it goes out in the odd light; then stars
+// come out of the light and link as an open tree, and go back into it as the mark takes its place
 const T = { sky: { in: [0, 4.5] }, blink: { peaks: [7.5, 8.25, 10.5, 11.25, 13.5, 14.25, 16.5, 17.25], steady: [19, 20] },
-  flare: { out: [20.5, 22.5] }, aur: { rise: [13, 19] }, meteor: { in: 10, at: 19, trail: 2 }, burst: { at: 19, grow: 1.5, fade: [19.5, 22] },
-  con: { at: 20, step: 0.125 }, out: { at: 24, step: 0.0625 }, web: { at: 25, step: 0.03125, each: 0.5 }, mark: { hit: 28, land: [28, 29.5] },
-  end: { gather: [[28, 29], [28.5, 29.5]], fade: [28, 30], dip: [29, 33] } };
+  aur: { rise: [13, 19] }, cam: { move: [10, 19] }, meteor: { in: 10, at: 19, out: 19.9 }, tree: { at: 20, bass: 24, whole: 27 },
+  mark: { hit: 28, land: [28, 29.5] }, end: { fold: [[28.5, 29.5], [28.25, 29.15], [28, 28.9]], fade: [28, 30], dip: [29, 33] } };
 const SPEC = {
   music: { file: 'fit/marsad-teaser-music.wav', bpm: 158.66, downbeat: 0.028, start: 4.44, fade_in: 1.5, fade_out: 1.6, true_peak: -3 },
   // one soft swoosh as the shooting star lands; the effects are levelled as one stem (sfx_level), so with a single effect that
@@ -45,7 +47,8 @@ const SPEC = {
   sfx: [{ type: 'swoosh', beat: 19, seed: 71, dur: 0.9, rise: 0.7, f0: 400, f1: 2400, f2: 700, body: 0.35, pan0: 0, pan1: 0, width: 0.4 }],
   sfx_level: -35,
   timing: T,
-  onto: { spokes: 16, children: 8, cross: 32 },
+  // the tree: how many stars come out of the light, in three generations (end.fold is per generation, the first last)
+  tree: { min: 9, max: 16 },
 };
 
 const checks = [];
@@ -104,15 +107,16 @@ check('layout', 'the mark inside the safe area', async (page, fmt) => {   // Rev
 
 /* ---------------- the sky and the odd light (Task 2) ---------------- */
 // (the lights' own motion, the camera's slow push towards the odd light, is checked under depth)
-check('sky', 'lights fill the frame; the odd light and the records stay put', async (page, fmt) => {
-  const r = await page.evaluate(() => { const S = window.SKY, n = S.LIGHTS.length, con = [];
-    for (const i of [...S.CON, ...S.OUT]) for (const t of [2, 7, 12]) { const a = S.lightAt(i, t), c = S.lightAt(i, t + 1 / 30);
-      con.push(Math.hypot(c.x - a.x, c.y - a.y)); }
-    const o0 = S.lightAt(S.ODD, 0.5), o1 = S.lightAt(S.ODD, 14.5);
-    return { n, maxCon: Math.max(...con), odd: [o0.x, o0.y, o1.x, o1.y],
-      dark0: Math.max(...S.LIGHTS.map((_, i) => S.lightAt(i, 0).b)) }; });
-  ok(r.n >= 200); ok(r.maxCon <= 0.05, 'the records drift ' + r.maxCon);
-  eq(r.odd, [...LAYOUT[fmt].MK, ...LAYOUT[fmt].MK]); ok(r.dark0 < 0.02, 'lit at t = 0');
+check('sky', 'lights fill the sky; the odd light turns with the camera; the tree\'s stars hold still once out', async (page, fmt) => {
+  const T = SPEC.timing;
+  const r = await page.evaluate(([t0, t1]) => { const S = window.SKY, held = [];
+    for (const n of S.NODES) for (const t of [t0, (t0 + t1) / 2, t1 - 0.05]) { const a = S.lightAt(n.i, t), c = S.lightAt(n.i, t + 1 / 30);
+      held.push(Math.hypot(c.x - a.x, c.y - a.y)); }
+    const odd = [0.5, 3, 5, 6.5, 9, 14.5].map(t => { const o = S.lightAt(S.ODD, t), c = S.camAt(t); return [o.x - c[0], o.y - c[1]]; });
+    return { n: S.LIGHTS.length, held: Math.max(...held), odd, dark0: Math.max(...S.LIGHTS.map((_, i) => S.lightAt(i, 0).b)) }; }, [B(T.tree.whole), B(T.mark.hit)]);
+  ok(r.n >= 200); ok(r.held <= 0.05, 'the tree\'s stars drift once out: ' + r.held);
+  r.odd.forEach(([x, y], k) => ok(Math.hypot(x - LAYOUT[fmt].MK[0], y - LAYOUT[fmt].MK[1]) <= 0.01, `the odd light is not where the camera puts it (${k})`));
+  ok(r.dark0 < 0.02, 'lit at t = 0');
 });
 check('blink', 'the odd light blinks off the beat, then holds steady', async page => {   // Review Focus 2
   const T = SPEC.timing.blink, t0 = B(T.peaks[0] - 1);
@@ -154,14 +158,14 @@ const CANVAS_HELPERS = () => {
 };
 check('stars', 'dense and fine like the reference, the odd light still clear', async (page, fmt) => {
   // the reference (scaled to 1080 x 1920): about 2,700-4,000 stars over the sky + 90 and 1,500-3,000 over + 130
-  const [mx, my] = LAYOUT[fmt].MK;
-  // the field is counted at 5 s; the odd light's clearing on the first frame from 5 s with its flare off (its own light
-  // would lift the dim stars round it)
-  const r = await at(page, 5, ([mx, my]) => { const near = (x, y) => Math.hypot(x - mx, y - my) < 80;
+  // the field is counted at 2 s, the sky in and the camera still (a turning camera smears the fine stars, as it should);
+  // the odd light's clearing, round where it is on screen, on the first frame from 2 s with its flare off
+  const r = await at(page, 2, () => { const S = window.SKY;
     const vis = __stars(90), out = { vis: vis.length, bright: __stars(130).length };
-    let t = 5; while (window.SKY.crossAt(t).a >= 0.01 && t < 14) t += 1 / 30;
-    window.SEEK(t); out.clear = __stars(90).filter(([x, y]) => near(x, y) && Math.hypot(x - mx, y - my) > 10).length;
-    out.dark0 = (window.SEEK(0), __stars(40).length); return out; }, [mx, my]);
+    let t = 2; while (S.crossAt(t).a >= 0.01 && t < 14) t += 1 / 30;
+    window.SEEK(t); const o = S.lightAt(S.ODD, t);
+    out.clear = __stars(90).filter(([x, y]) => { const d = Math.hypot(x - o.x, y - o.y); return d < 80 && d > 10; }).length;
+    out.dark0 = (window.SEEK(0), __stars(40).length); return out; });
   ok(r.vis >= 2000 && r.vis <= 6000, 'stars over +90: ' + r.vis); ok(r.bright >= 800, 'stars over +130: ' + r.bright);
   ok(r.clear === 0, r.clear + ' bright stars crowd the odd light'); ok(r.dark0 === 0, 'stars lit at t = 0');
 });
@@ -176,7 +180,7 @@ check('stars', 'the sky\'s lights are white, blue-white or warm like the referen
   // each light at least 0.45 bright at 5 s over dark sky (the aurora tints what is over it): its brightest pixel within
   // 2 px; lavender or pink shows as a green deficit (green the lowest channel by 4 or more)
   const c = await at(page, 5, () => { const { L, w, h, cv } = __luma(), d = cv.getContext('2d').getImageData(0, 0, w, h).data, S = window.SKY;
-    const own = new Set([S.ODD, ...S.CON, ...S.OUT]), out = [];
+    const own = new Set([S.ODD, ...S.NODES.map(n => n.i)]), out = [];
     S.LIGHTS.forEach((_, i) => { if (own.has(i)) return; const p = S.lightAt(i, 5); if (p.b < 0.45) return;
       const X = Math.round(p.x), Y = Math.round(p.y); if (X < 8 || Y < 8 || X >= w - 8 || Y >= h - 8) return;
       if (Math.max(...[[-7, 0], [7, 0], [0, -7], [0, 7]].map(([dx, dy]) => L[(Y + dy) * w + X + dx])) > 22) return;
@@ -192,8 +196,8 @@ check('aurora', 'the purple aurora stays, much fainter: it fades in, flows slowl
   const top = Math.max(...a);
   ok(a[0] < 0.02, 'lit at t = 0'); ok(top >= 0.22 && top <= 0.38, 'the aurora at its fullest: ' + top.toFixed(3));
   ok(a.slice(1).every((v, i) => Math.abs(v - a[i]) <= 0.02), 'jumps by more than 0.02 in a frame');
-  // the aurora at its fullest, alone: half a beat before the shooting star lands (the burst's violet bubble and the
-  // web's violet glow are not the aurora; the cross is between blinks)
+  // the aurora at its fullest, alone: half a beat before the shooting star goes out in the light (the tree's violet
+  // glow is not the aurora; the cross is between blinks)
   const cover = await at(page, B(T.meteor.at - 0.5), () => { const cv = document.querySelector('.jp-stage canvas'), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
     let n = 0; for (let i = 0; i < d.length; i += 16) if (d[i + 2] > d[i + 1] + 14 && d[i] > d[i + 1] + 6) n++; return n / (d.length / 16); });
   ok(cover >= 0.05 && cover <= 0.7, 'purple covers ' + (100 * cover).toFixed(0) + ' % of the frame');
@@ -212,43 +216,47 @@ check('aurora', 'the night is near black like the reference (its median luma 9)'
 /* ---------------- depth: the camera moves slowly in towards the odd light (2026-12-21, option 1) ---------------- */
 // like the reference, the sky has real depth: the whole time, the lights, the glowing stars, the star clusters and the
 // dust stream straight out from the odd light, the nearer the faster, never faster than 2.5 px a frame (no warp); the
-// fine stars, the Milky Way, the aurora, the odd light and the records are at infinity and stay put.
+// fine stars, the Milky Way, the aurora, the odd light and the tree are at infinity. The camera's turn with the shooting
+// star (2026-12-22, checked under camera) shifts the whole sky alike, so it is taken out first.
 // SKY.GLOBS and globAt(n, t) {x, y, s (its scale)}; SKY.DUST and dustAt(n, t) {x, y, a}; LIGHTS, DATA, GLOBS carry z
-// (0 far to 1 near)
+// (0 far to 1 near); camAt(t) [x, y], the turn's shift of the sky on screen
+const DEPTH_T = [1, B(14.5), 7, 14];                 // still, the turn at its fastest, near its end, and still again
 check('depth', 'the lights, glowing stars, clusters and dust stream out from the odd light, the nearer the faster', async (page, fmt) => {
   const [mx, my] = LAYOUT[fmt].MK, [W, H] = SIZE[fmt];
-  const r = await page.evaluate(([mx, my, W, H]) => { const S = window.SKY, own = new Set([S.ODD, ...S.CON, ...S.OUT]), dt = 1 / 30;
+  const r = await page.evaluate(([mx, my, W, H, ts]) => { const S = window.SKY, own = new Set([S.ODD, ...S.NODES.map(n => n.i)]), dt = 1 / 30;
     const items = [], out = { fast: [], bad: [], count: {}, lights: {} };
     S.LIGHTS.forEach((L, i) => { if (!own.has(i)) items.push(['light', i, t => S.lightAt(i, t), L.z]); });
     S.DATA.forEach((d, i) => items.push(['data', i, t => S.dataAt(i, t), d.z]));
     (S.GLOBS || []).forEach((c, i) => items.push(['glob', i, t => S.globAt(i, t), c.z]));
     (S.DUST || []).forEach((d, i) => items.push(['dust', i, t => S.dustAt(i, t), 1]));
     for (const [k] of items) out.count[k] = (out.count[k] || 0) + 1;
-    for (const t of [1, 7, 14]) { const rel = [];
-      for (const [kind, i, f, z] of items) { const a = f(t), b = f(t + dt), ra = Math.hypot(a.x - mx, a.y - my), st = Math.hypot(b.x - a.x, b.y - a.y);
-        if (a.x < -20 || a.x > W + 20 || a.y < -20 || a.y > H + 20) continue;
+    for (const t of ts) { const rel = [], c0 = S.camAt(t), c1 = S.camAt(t + dt);
+      for (const [kind, i, f, z] of items) { const p = f(t), q = f(t + dt);
+        if (p.x < -20 || p.x > W + 20 || p.y < -20 || p.y > H + 20) continue;
+        const a = { x: p.x - c0[0], y: p.y - c0[1] }, b = { x: q.x - c1[0], y: q.y - c1[1] };
+        const ra = Math.hypot(a.x - mx, a.y - my), st = Math.hypot(b.x - a.x, b.y - a.y);
         if (st > 2.5) out.fast.push([kind, i, t, +st.toFixed(2)]);
         if (ra >= 60) { const c = ((b.x - a.x) * (a.x - mx) + (b.y - a.y) * (a.y - my)) / ((st * ra) || 1);
           if (st <= 1e-6 || c < Math.cos(2 * Math.PI / 180)) out.bad.push([kind, i, t, +st.toFixed(4), +c.toFixed(3)]);
           if (kind === 'light') rel.push([z, (Math.hypot(b.x - mx, b.y - my) - ra) / (ra * dt), st]); } }
       out.lights[t] = rel; }
-    return out; }, [mx, my, W, H]);
+    return out; }, [mx, my, W, H, DEPTH_T]);
   ok((r.count.glob || 0) >= 2, 'no star clusters'); ok((r.count.dust || 0) >= 100, 'dust: ' + (r.count.dust || 0));
   ok(r.fast.length === 0, 'faster than 2.5 px a frame: ' + JSON.stringify(r.fast.slice(0, 4)));
   ok(r.bad.length === 0, 'not streaming straight out from the odd light: ' + JSON.stringify(r.bad.slice(0, 4)));
   const med = v => { const s = [...v].sort((a, b) => a - b); return s[s.length >> 1]; };
-  for (const t of [1, 7, 14]) { const L = r.lights[t].sort((a, b) => a[0] - b[0]), q = L.length >> 2;
-    ok(L.length >= 140, `lights on screen at ${t} s: ${L.length}`);
+  for (const t of DEPTH_T) { const L = r.lights[t].sort((a, b) => a[0] - b[0]), q = L.length >> 2;
+    ok(L.length >= 140, `lights on screen at ${t.toFixed(2)} s: ${L.length}`);
     const far = med(L.slice(0, q).map(v => v[1])), near = med(L.slice(-q).map(v => v[1]));
-    ok(near >= 2.5 * far, `the near lights barely faster than the far ones at ${t} s (${near.toFixed(4)} against ${far.toFixed(4)} a second)`);
+    ok(near >= 2.5 * far, `the near lights barely faster than the far ones at ${t.toFixed(2)} s (${near.toFixed(4)} against ${far.toFixed(4)} a second)`);
     const half = med(L.slice(L.length >> 1).map(v => v[2]));
-    ok(half >= 0.12, `the camera hardly moves at ${t} s: the nearer half of the lights move ${half.toFixed(3)} px a frame`); }
+    ok(half >= 0.12, `the camera hardly moves at ${t.toFixed(2)} s: the nearer half of the lights move ${half.toFixed(3)} px a frame`); }
 });
-check('depth', 'two or three star clusters like the reference, dense and white, clear of the odd light, the web, the glowing stars and the mark', async (page, fmt) => {
+check('depth', 'two or three star clusters like the reference, dense and white, clear of the odd light, the tree, the glowing stars and the mark', async (page, fmt) => {
   const [mx, my] = LAYOUT[fmt].MK, [W, H] = SIZE[fmt], T = SPEC.timing;
   const g = await page.evaluate(() => { const S = window.SKY, P = i => [S.LIGHTS[i].x, S.LIGHTS[i].y], ts = [];
     for (let t = 0; t <= 14.99; t += 0.25) ts.push(t);
-    return { globs: (S.GLOBS || []).map((c, n) => ({ n: c.stars, R: c.R, path: ts.map(t => { const q = S.globAt(n, t); return [t, q.x, q.y, q.s]; }) })),
+    return { globs: (S.GLOBS || []).map((c, n) => ({ n: c.stars, R: c.R, path: ts.map(t => { const q = S.globAt(n, t), o = S.lightAt(S.ODD, t); return [t, q.x, q.y, q.s, o.x, o.y]; }) })),
       data: S.DATA.map((d, i) => ts.map(t => { const p = S.dataAt(i, t); return [p.x, p.y, Math.max(d.R, d.spike)]; })),
       nodes: S.NODES.map(n => P(n.i)), links: S.LINKS.map(l => [P(l.i), P(l.j)]) }; });
   ok(g.globs.length >= 2 && g.globs.length <= 3, 'clusters: ' + g.globs.length);
@@ -256,11 +264,11 @@ check('depth', 'two or three star clusters like the reference, dense and white, 
   g.globs.forEach((c, n) => {
     ok(c.n >= 250, `cluster ${n} is thin: ${c.n} stars`); ok(c.R >= 30 && c.R <= 90, `cluster ${n}'s radius: ${c.R}`);
     const [, x0, y0] = c.path[0]; ok(x0 - c.R >= 0 && x0 + c.R <= W && y0 - c.R >= 0 && y0 + c.R <= H, `cluster ${n} starts off the frame`);
-    c.path.forEach(([t, x, y, s], i) => { const R = c.R * s;
-      ok(Math.hypot(x - mx, y - my) >= 260 + R, `cluster ${n} near the odd light at ${t}`);
-      ok(Math.abs(x - mx) >= MW2 + R + 30 || Math.abs(y - my) >= MH2 + R + 30, `cluster ${n} under the mark at ${t}`);
-      if (t >= B(T.con.at) - 0.5 && t <= B(T.end.fade[1])) {
-        ok(g.nodes.every(([nx, ny]) => Math.hypot(x - nx, y - ny) >= 60 + R), `cluster ${n} on a record at ${t}`);
+    c.path.forEach(([t, x, y, s, ox, oy], i) => { const R = c.R * s;
+      ok(Math.hypot(x - ox, y - oy) >= 260 + R, `cluster ${n} near the odd light at ${t}`);
+      if (t >= B(T.mark.hit) - 1) ok(Math.abs(x - mx) >= MW2 + R + 30 || Math.abs(y - my) >= MH2 + R + 30, `cluster ${n} under the mark at ${t}`);
+      if (t >= B(T.tree.at) - 0.5 && t <= B(T.end.fade[1])) {
+        ok(g.nodes.every(([nx, ny]) => Math.hypot(x - nx, y - ny) >= 60 + R), `cluster ${n} on a star of the tree at ${t}`);
         ok(g.links.every(([a, b]) => segDist(x, y, a, b) >= 40 + R), `cluster ${n} on a link at ${t}`); }
       ok(g.data.every(p => Math.hypot(p[i][0] - x, p[i][1] - y) >= R + p[i][2] + 10), `a glowing star in cluster ${n} at ${t}`); }); });
   // as drawn at 5 s: each shows at least 30 separate points of light within its radius, white (median chroma 0.12 at
@@ -278,16 +286,16 @@ check('depth', 'two or three star clusters like the reference, dense and white, 
 
 /* ---------------- the data, scattered like the user's second clip (2026-12-20), over the stars, which stay ---------------- */
 // «غير هذي وخلها نجوم مضيئة» (2026-12-20): the data's streaks, chips, shelves and columns became glowing stars
-check('data', 'the stars stay; the data is glowing stars over them, scattered clear of the odd light and the web', async (page, fmt) => {
+check('data', 'the stars stay; the data is glowing stars over them, scattered clear of the odd light and the tree', async (page, fmt) => {
   const [mx, my] = LAYOUT[fmt].MK;
-  // (they now move with the camera, so their clearance holds along their paths while the web is up; their speed is
+  // (they move with the camera, so their clearance holds along their paths while the tree is out; their speed is
   // checked under depth)
   const T = SPEC.timing;
   const r = await page.evaluate(([t0, t1]) => { const S = window.SKY, at = i => [S.LIGHTS[i].x, S.LIGHTS[i].y], ts = [];
     for (let t = t0; t <= t1 + 1e-9; t += 0.25) ts.push(t);
     return { lights: S.LIGHTS.length, clusters: (S.CLUSTERS || []).length, data: S.DATA.map(d => [d.kind, d.x, d.y, d.r, d.R, d.spike, d.z]),
       path: S.DATA.map((_, i) => ts.map(t => { const p = S.dataAt(i, t); return [p.x, p.y]; })),
-      nodes: S.NODES.map(n => at(n.i)), links: S.LINKS.map(l => [at(l.i), at(l.j)]) }; }, [B(T.con.at) - 0.5, B(T.end.fade[1])]);
+      nodes: S.NODES.map(n => at(n.i)), links: S.LINKS.map(l => [at(l.i), at(l.j)]) }; }, [B(T.tree.at) - 0.5, B(T.end.fade[1])]);
   ok(r.lights >= 240, 'stars removed: ' + r.lights);
   eq(r.clusters, 0);
   const n = r.data.length; ok(n >= 70, 'glowing stars: ' + n);
@@ -299,7 +307,7 @@ check('data', 'the stars stay; the data is glowing stars over them, scattered cl
   ok(r.data.every((a, i) => r.data.every((b, j) => j <= i || Math.hypot(a[1] - b[1], a[2] - b[2]) >= 30)), 'two glowing stars in a clump');
   const ext = d => Math.max(d[4], d[5]);
   ok(r.data.every(d => Math.hypot(d[1] - mx, d[2] - my) >= 90 + ext(d)), 'a glowing star in the odd light\'s clear field');
-  ok(r.nodes.length === SPEC.onto.spokes + SPEC.onto.children && r.data.every((d, i) => r.path[i].every(([x, y]) => r.nodes.every(c => Math.hypot(x - c[0], y - c[1]) >= 50 + ext(d)))), 'a glowing star on a record');
+  ok(r.nodes.length >= SPEC.tree.min && r.data.every((d, i) => r.path[i].every(([x, y]) => r.nodes.every(c => Math.hypot(x - c[0], y - c[1]) >= 50 + ext(d)))), 'a glowing star on a star of the tree');
   ok(r.data.every((d, i) => r.path[i].every(([x, y]) => r.links.every(([a, b]) => segDist(x, y, a, b) >= 24 + ext(d)))), 'a glowing star on a link');
 });
 check('data', 'the glowing stars twinkle slowly and glint a few at a time, never on the beat', async page => {
@@ -319,29 +327,30 @@ check('data', 'the glowing stars glow, a bright core in a soft halo, clear of th
   const [a0, b0, a1, b1] = box, hit = ps.map(([x, y, e], i) => [i, Math.round(x), Math.round(y), e])
     .filter(([, x, y, e]) => x + e > a0 - 10 && x - e < a1 + 10 && y + e > b0 - 10 && y - e < b1 + 10);
   ok(hit.length === 0, 'too near the mark: ' + JSON.stringify(hit.slice(0, 6)));
-  // at 5 s each one shows a bright core and a soft halo over the sky around it
+  // at 5 s each one on screen (the camera is turning, so part of the sky is off it) shows a bright core and a soft
+  // halo over the sky around it
   const g = await at(page, 5, () => { const { L, w, h, cv } = __luma(), k = cv.width / window.STAGE_W, S = window.SKY;
     const lum = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < w && y < h ? L[y * w + x] : 0; };
     const ring = (x, y, rad, m) => { const v = []; for (let a = 0; a < m; a++) v.push(lum(x + rad * Math.cos(2 * Math.PI * a / m), y + rad * Math.sin(2 * Math.PI * a / m))); return v; };
-    return S.DATA.map((d, i) => { const p = S.dataAt(i, 5); let bx = p.x * k, by = p.y * k, best = -1;
+    return S.DATA.map((d, i) => { const p = S.dataAt(i, 5), e = (d.R + 14) * k; if (p.x * k < e || p.y * k < e || p.x * k > w - e || p.y * k > h - e) return null;
+      let bx = p.x * k, by = p.y * k, best = -1;
       for (let y = Math.round(p.y * k) - 5; y <= Math.round(p.y * k) + 5; y++) for (let x = Math.round(p.x * k) - 5; x <= Math.round(p.x * k) + 5; x++) { const v = lum(x, y); if (v > best) { best = v; bx = x; by = y; } }
       const bg = ring(bx, by, (d.R + 12) * k, 16).sort((a, b) => a - b)[8], halo = ring(bx, by, 0.45 * d.R * k, 8).reduce((a, b) => a + b, 0) / 8;
-      return [best - bg, halo - bg]; }); });
+      return [best - bg, halo - bg]; }).filter(Boolean); });
   const glow = g.filter(([c, hl]) => c >= 50 && hl >= 5).length;
+  ok(g.length >= 50, 'glowing stars on screen at 5 s: ' + g.length);
   ok(glow >= 0.85 * g.length, 'glowing: ' + glow + ' of ' + g.length);
 });
-check('data', 'the odd light flares in a thin cross with each blink and as the shooting star lands in it, then gives way to the links', async (page, fmt) => {
+// «ولا تحط عليه أشياء مثل الأنمي كذا هاله» (2026-12-22): the cross is the odd light's own, with each blink; as the
+// shooting star goes out in the light it no longer swells into a lens flare there, the light simply holds bright
+check('data', 'the odd light flares in a thin cross with each blink and only then; as the shooting star goes out in it, it holds bright', async (page, fmt) => {
   const T = SPEC.timing;
   const s = await sweep(page, 0, LAST, 1 / 30, () => { const c = window.SKY.crossAt(window.__t);
     return [window.__t, c.a, c.h, c.v, window.SKY.lightAt(window.SKY.ODD, window.__t).b]; });
   // dark while the odd light rests: until its first blink starts to lift it above its rest (0.55)
   const onset = s.find(x => x[4] > 0.56)[0];
   ok(onset > B(T.blink.peaks[0]) - 0.5 && s.filter(([t]) => t < onset).every(([, a]) => a < 0.01), 'a cross before the first blink');
-  const held = s.filter(([t]) => t >= B(T.blink.steady[1]) && t < B(T.flare.out[0]));
-  ok(held.length > 0 && held.every(([, a, h]) => a >= 0.9 && h >= 0.2 * SIZE[fmt][0]), 'no full cross while the light holds');
-  const out = s.filter(([t]) => t >= B(T.flare.out[0]) && t <= B(T.flare.out[1]));
-  ok(out.slice(1).every((x, i) => x[1] <= out[i][1] + 1e-9), 'the cross comes back as it gives way');
-  ok(s.filter(([t]) => t >= B(T.flare.out[1])).every(([, a]) => a < 0.01), 'the cross outlives the first links');
+  ok(s.filter(([t]) => t >= B(T.blink.steady[0])).every(([, a]) => a < 0.01), 'a cross as the shooting star goes out in the light, or after');
   ok(s.slice(1).every((x, i) => Math.abs(x[1] - s[i][1]) <= 0.35), 'the cross jumps');
   // it flares with each blink and peaks with the light, so off the beat: one peak per blink, each on its blink's frame
   const cp = s.filter((x, i) => i > 0 && i < s.length - 1 && x[0] < B(T.blink.steady[0]) && x[1] > 0.01 && x[1] > s[i - 1][1] && x[1] >= s[i + 1][1]).map(([t]) => t);
@@ -351,213 +360,242 @@ check('data', 'the odd light flares in a thin cross with each blink and as the s
     ok(Math.abs(k - Math.round(k)) >= 0.2 - 1 / 30 / MB, 'the cross peaks on the beat: ' + t.toFixed(3)); });
 });
 
-/* ---------------- the shooting star and the burst (2026-12-21) ---------------- */
-// the user's changes: «ابغى اغير الدائره اخليها شهاب», the ring became a shooting star; then, with a reference clip,
-// «ابغى شي قريب من هذا» and «بنفسجي»: the star swoops in trailing twisting ribbons and sparkling dust, loops once, dives
-// into the odd light and bursts there, in Marsad's purples. meteorAt(t) {x, y, a, glow, trail (the arc length of its
-// trail), tx, ty (its trail's far end)}; GLITTER and glitterAt(n, t) {x, y, a}; burstAt(t) {a, r (the shockwave's
-// radius), core}; SPARKS and sparkAt(n, t) {x, y, a}
-check('meteor', 'a shooting star swoops in from beyond the frame, loops once, and dives into the odd light', async (page, fmt) => {   // Review Focus 3
+/* ---------------- the shooting star (2026-12-22): a real one, like the user's photograph ---------------- */
+// «حط الشهاب واقعي بعد، وحط حركاتها واقعية، مو يدور كذا يفحط. ولا تحط عليه أشياء مثل الأنمي كذا هاله ومدري إيش. خلي
+// الشهاب حقيقة كذا كأنه قاعد يمشي بطريقة يعني صحيحة»: in from beyond the frame, straight across the sky at one speed,
+// brightening as it comes; a small white head and a thin tail that tapers and fades behind it along its own path; it goes
+// out in the odd light with a small soft flare. No loop, ribbons, glitter, lens star, burst, shockwave, rays or sparks.
+// meteorAt(t) {x, y (its head on screen), a (its alpha), b (its brightness, over 1 in its flare), glow (its head's glow
+// radius, px), trail (its visible tail's length on screen, px), tx, ty (the tail's far end on screen)}
+check('meteor', 'a real shooting star: in from beyond the frame on its beat, straight across the sky at one speed, out in the odd light on k19', async (page, fmt) => {   // Review Focus 3
   const T = SPEC.timing.meteor, [W, H] = SIZE[fmt];
-  ok(await page.evaluate(() => typeof window.SKY.meteorAt === 'function'), 'no shooting star');
-  const s = await sweep(page, B(T.in) - 0.5, B(T.at + T.trail) + 0.2, 1 / 30, () => { const S = window.SKY, t = window.__t, m = S.meteorAt(t), o = S.lightAt(S.ODD, t);
-    return [t, m.a, m.x, m.y, m.trail, Math.hypot(m.x - o.x, m.y - o.y), m.glow]; });
-  ok(s.filter(([t]) => t < B(T.in)).every(([, a]) => a < 0.01), 'visible before its beat');
-  const fly = s.filter(([t]) => t >= B(T.in) && t <= B(T.at)), last = fly[fly.length - 1];
-  // from beyond the frame, at full strength from its beat; once in, it stays in the frame
-  const [, , x0, y0, , , gl] = fly[0];
+  ok(await page.evaluate(() => typeof window.SKY.meteorAt === 'function' && typeof window.SKY.camAt === 'function'), 'no shooting star, or no camera');
+  const s = await sweep(page, B(T.in) - 0.5, B(T.out) + 0.3, 1 / 30, () => { const S = window.SKY, t = window.__t, m = S.meteorAt(t), o = S.lightAt(S.ODD, t), c = S.camAt(t);
+    return [t, m.a, m.x, m.y, m.x - c[0], m.y - c[1], Math.hypot(m.x - o.x, m.y - o.y), m.glow, m.b]; });
+  ok(s.filter(([t]) => t < B(T.in) - 1e-6).every(([, a]) => a < 0.01), 'visible before its beat');
+  const fly = s.filter(([t]) => t >= B(T.in) && t <= B(T.at)), [, , x0, y0, , , , gl] = fly[0];
   ok(x0 + gl < 0 || y0 + gl < 0 || x0 - gl > W || y0 - gl > H, 'starts inside the frame');
   ok(fly.every(([, a]) => a >= 0.99), 'fades in instead of coming in');
+  // straight across the sky (its head on screen less the camera's turn): every point within 0.5 px of one line
+  const [, , , , ax, ay] = fly[0], [, , , , bx, by] = fly[fly.length - 1], L = Math.hypot(bx - ax, by - ay);
+  const off = fly.map(f => Math.abs((f[4] - ax) * (by - ay) - (f[5] - ay) * (bx - ax)) / L);
+  ok(Math.max(...off) <= 0.5, 'its path bends: ' + Math.max(...off).toFixed(2) + ' px off a line');
+  // one speed across the sky (within 2 %), a real meteor's pace (8 to 40 px a frame)
+  const v = fly.slice(1).map((f, i) => Math.hypot(f[4] - fly[i][4], f[5] - fly[i][5])), vm = v.reduce((a, b) => a + b, 0) / v.length;
+  ok(v.every(x => Math.abs(x / vm - 1) <= 0.02), `its speed changes across the sky: ${Math.min(...v).toFixed(1)} to ${Math.max(...v).toFixed(1)} px a frame`);
+  ok(vm >= 8 && vm <= 40, 'its pace: ' + vm.toFixed(1) + ' px a frame');
+  // nearer the odd light every frame, and in the frame from when it is first wholly in until it goes out
+  ok(fly.slice(1).every((f, i) => f[6] < fly[i][6]), 'it turns away from the light');
   const inF = fly.findIndex(([, , x, y]) => x - gl >= 0 && y - gl >= 0 && x + gl <= W && y + gl <= H);
   ok(inF > 0 && fly.slice(inF).every(([, , x, y]) => x >= 0 && y >= 0 && x <= W && y <= H), 'leaves the frame once in');
-  // it loops: its path crosses itself
-  const P = fly.map(([, , x, y]) => [x, y]);
-  let loop = false; for (let i = 0; i + 1 < P.length && !loop; i++) for (let j = i + 2; j + 1 < P.length; j++) if (crosses(P[i], P[i + 1], P[j], P[j + 1])) { loop = true; break; }
-  ok(loop, 'no loop');
-  // a shooting star's pace: in already moving (≥ 20 px a frame), never faster than 60, slowing into the light
-  const steps = fly.slice(1).map((f, i) => Math.hypot(f[2] - fly[i][2], f[3] - fly[i][3]));
-  ok(steps[0] >= 20, `starts from rest (${steps[0].toFixed(1)} px)`);
-  ok(Math.max(...steps) <= 60, `too fast (${Math.max(...steps).toFixed(1)} px a frame)`);
-  ok(steps[steps.length - 1] <= 2, `still moving fast as it lands (${steps[steps.length - 1].toFixed(1)} px)`);
-  ok(last[5] < 1, 'not on the light');
-  // a long trail while it flies (≥ 300 px from a second in to half a second before it lands), drawn into the light
-  // a trail's length after it lands; the star itself spent a beat after landing
-  ok(fly.filter(([t]) => t >= B(T.in) + 1 && t <= B(T.at) - 0.5).every(f => f[4] >= 300), 'a short trail');
-  ok(s.filter(([t]) => t >= B(T.at + T.trail)).every(f => f[4] <= 2), 'the trail lingers');
-  ok(s.filter(([t]) => t >= B(T.at + 1)).every(([, a]) => a < 0.01), 'still there a beat after landing');
+  const land = await at(page, B(T.at), () => { const S = window.SKY, t = window.__t, m = S.meteorAt(t), o = S.lightAt(S.ODD, t); return Math.hypot(m.x - o.x, m.y - o.y); });
+  ok(land <= 0.5, 'not on the light on k' + T.at + ': ' + land.toFixed(1) + ' px');
+  // it brightens as it comes, and goes out in the light within a beat; its tail fades soon after
+  const b0 = fly[0][8], top = Math.max(...fly.map(f => f[8]));
+  ok(b0 <= 0.6 && top >= 0.95, `its light: ${b0.toFixed(2)} as it comes in, ${top.toFixed(2)} at most`);
+  ok(s.filter(([t]) => t >= B(T.out)).every(([, a]) => a < 0.01), 'its head still there on k' + T.out);
+  const tail = await at(page, B(22.5), () => window.SKY.meteorAt(window.__t).trail);
+  ok(tail <= 2, 'its tail lingers: ' + tail.toFixed(0) + ' px on k22.5');
 });
-check('meteor', 'it sheds glitter along its path, each speck gone within a second, all of it soon after it lands', async page => {
+check('meteor', 'a small white head and a thin tail that tapers and fades behind it, on its own path; no ribbons, glitter, burst or sparks', async (page, fmt) => {
   const T = SPEC.timing.meteor;
-  ok(await page.evaluate(() => Array.isArray(window.SKY.GLITTER) && typeof window.SKY.glitterAt === 'function'), 'no glitter');
-  const r = await page.evaluate(([t0, t1, t2]) => { const S = window.SKY, path = [], first = [];
-    for (let t = t0; t <= t1 + 1e-9; t += 1 / 30) { const m = S.meteorAt(t); path.push([m.x, m.y]); }
-    let early = 0, late = 0;
-    for (let n = 0; n < S.GLITTER.length; n++) { let f = null;
-      for (let t = t0 - 0.5; t <= t2 + 1e-9; t += 1 / 30) { const q = S.glitterAt(n, t);
-        if (q.a > 0.01) { if (t < t0) early++; if (t >= t2) late++; if (!f) f = [q.x, q.y]; } }
-      first.push(f); }
-    return { n: S.GLITTER.length, path, first, early, late }; }, [B(T.in), B(T.at), B(T.at + 3)]);
-  ok(r.n >= 120, 'only ' + r.n + ' specks');
-  eq([r.early, r.late], [0, 0]);
-  const off = r.first.map(f => f ? Math.min(...r.path.slice(1).map((b, i) => segDist(f[0], f[1], r.path[i], b))) : Infinity);
-  ok(off.every(d => d <= 60), 'a speck born away from the path: ' + Math.max(...off).toFixed(0) + ' px');
+  const gone = await page.evaluate(() => ['ribbonsAt', 'glitterAt', 'burstAt', 'sparkAt', 'streakAt', 'GLITTER', 'SPARKS', 'RAYS'].filter(k => k in window.SKY));
+  eq(gone, []);
+  // as drawn, at three points of its flight (each clear of the odd light's blinks): its head's glow at most 30 px, and
+  // 2.2 glows out ahead of it and to either side the sky is back to its own level (no halo); its tail on the line it
+  // flew, a thin streak by the head, narrowing and dimming behind it
+  for (const k of [12.5, 15.8, 18.2]) {
+    const r = await at(page, B(k), T0 => { const { L, w, h } = __luma(), S = window.SKY, t = window.__t, m = S.meteorAt(t), c = S.camAt(t);
+      const lum = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < w && y < h ? L[y * w + x] : 0; };
+      const patch = (x, y) => { const v = []; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) v.push(lum(x + dx, y + dy)); v.sort((a, b) => a - b); return v[12]; };
+      const dx = m.x - m.tx, dy = m.y - m.ty, d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;   // from the tail's end to the head
+      // the profile across the train s behind the head: its peak over the sky and how many px stand 20 over it; the
+      // least of five readings close together (s ± 6 %), so a star the train crosses does not count as the train
+      const prof1 = s => { const x = m.x - ux * s, y = m.y - uy * s, v = [];
+        for (let q = -12; q <= 12; q++) v.push(lum(x - uy * q, y + ux * q));
+        const bg = [...v.slice(0, 4), ...v.slice(-4)].sort((a, b) => a - b)[3];
+        return [Math.max(...v) - bg, v.filter(x => x > bg + 20).length]; };
+      const prof = s => { const r = [-0.06, -0.03, 0, 0.03, 0.06].map(e => prof1(s * (1 + e))); return [Math.min(...r.map(v => v[0])), Math.min(...r.map(v => v[1]))]; };
+      const dirs = [[ux, uy], [-uy, ux], [uy, -ux]];
+      // the head and the tail's end with the camera's turn taken out, against the line of its flight from its beat
+      const m0 = (window.SEEK(T0), S.meteorAt(T0)), c0 = S.camAt(T0); window.SEEK(t);
+      const line = (x, y) => { const px = m.x - c[0], py = m.y - c[1], qx = m0.x - c0[0], qy = m0.y - c0[1], L = Math.hypot(px - qx, py - qy);
+        return Math.abs((x - qx) * (py - qy) - (y - qy) * (px - qx)) / L; };
+      return { glow: m.glow, trail: m.trail, tailOff: line(m.tx - c[0], m.ty - c[1]), near: prof(25), mid: prof(0.45 * m.trail), far: prof(0.85 * m.trail),
+        around: dirs.map(([a, b]) => patch(m.x + a * 2.2 * m.glow, m.y + b * 2.2 * m.glow)), sky: dirs.map(([a, b]) => patch(m.x + a * 4 * m.glow, m.y + b * 4 * m.glow)) }; }, B(T.in) + 1 / 30);
+    ok(r.glow <= 30, `its head's glow at k${k}: ${r.glow}`);
+    ok(r.trail >= 150, `a short tail at k${k}: ${r.trail.toFixed(0)} px`);
+    ok(r.tailOff <= 0.5, `its tail off its path at k${k}: ${r.tailOff.toFixed(2)} px`);
+    ok(r.near[0] >= 40 && r.near[1] <= 10, `by the head the tail is not a thin bright streak at k${k}: ${JSON.stringify(r.near)}`);
+    ok(r.mid[1] <= r.near[1] && r.far[1] <= r.mid[1], `the tail does not taper at k${k}: ${r.near[1]} ${r.mid[1]} ${r.far[1]} px`);
+    ok(r.mid[0] < r.near[0] && r.far[0] < r.mid[0], `the tail's light does not fall off behind the head at k${k}: ${r.near[0].toFixed(0)} ${r.mid[0].toFixed(0)} ${r.far[0].toFixed(0)}`);
+    r.around.forEach((v, i) => ok(v <= r.sky[i] + 12, `a halo round its head at k${k}: ${v.toFixed(0)} against the sky's ${r.sky[i].toFixed(0)}`));
+  }
 });
-check('meteor', 'as it lands the light bursts: a shockwave grows and fades, sparks fly out and fade', async (page, fmt) => {
-  const T = SPEC.timing.burst, [W, H] = SIZE[fmt];
-  ok(await page.evaluate(() => typeof window.SKY.burstAt === 'function' && Array.isArray(window.SKY.SPARKS)), 'no burst');
-  const s = await sweep(page, B(T.at) - 0.3, B(T.fade[1]) + 0.2, 1 / 30, () => { const b = window.SKY.burstAt(window.__t); return [window.__t, b.a, b.r, b.core]; });
-  ok(s.filter(([t]) => t < B(T.at)).every(([, a, , c]) => a === 0 && c === 0), 'bursts before the star lands');
-  const grow = s.filter(([t]) => t >= B(T.at) && t <= B(T.at + T.grow)), R = s[s.length - 1][2];
-  grow.slice(1).forEach((f, i) => ok(f[2] >= grow[i][2] - 1e-6 && f[2] <= R + 1e-6, 'the shockwave shrinks or grows past its size'));
-  ok(s.filter(([t]) => t > B(T.at + T.grow)).every(f => Math.abs(f[2] - R) < 1e-6), 'the shockwave still grows after its beats');
-  ok(R >= 0.25 * Math.min(W, H) && R <= 0.45 * Math.min(W, H), `the shockwave's size (${R.toFixed(0)} px)`);
-  ok(s.filter(([t]) => t >= B(T.fade[1])).every(([, a, , c]) => a < 0.01 && c < 0.01), 'the burst lingers');
-  const sp = await page.evaluate(([t0, t1]) => { const S = window.SKY, o = S.lightAt(S.ODD, t0), out = [];
-    for (let n = 0; n < S.SPARKS.length; n++) { const v = []; for (let t = t0; t <= t1; t += 1 / 30) { const q = S.sparkAt(n, t); v.push([q.a, Math.hypot(q.x - o.x, q.y - o.y)]); } out.push(v); }
-    return out; }, [B(T.at), B(T.fade[1]) + 0.2]);
-  ok(sp.length >= 100, 'only ' + sp.length + ' sparks');
-  sp.forEach((v, n) => { v.slice(1).forEach((f, i) => { if (f[0] > 0.01) ok(f[1] >= v[i][1] - 1e-6, `spark ${n} flies back in`); });
-    ok(v[v.length - 1][0] < 0.01, `spark ${n} lingers`); });
+check('meteor', 'it goes out in the odd light with a small soft flare: no burst, no shockwave, no ring', async page => {
+  const T = SPEC.timing.meteor;
+  // the mean luma of the sky 70-300 px round the light, half a beat before the star goes out in it and through its
+  // flare: never more than 4 above (a burst, a shockwave or a ring lifts it)
+  const ring = t => at(page, t, () => { const { L, w, h } = __luma(), S = window.SKY, o = S.lightAt(S.ODD, window.__t), v = [];
+    for (let r = 70; r <= 300; r += 5) for (let a = 0; a < 360; a += 2) { const th = a * Math.PI / 180, x = Math.round(o.x + r * Math.cos(th)), y = Math.round(o.y + r * Math.sin(th));
+      if (x >= 0 && y >= 0 && x < w && y < h) v.push(L[y * w + x]); }
+    return v.reduce((a, b) => a + b, 0) / v.length; });
+  const before = await ring(B(T.at - 0.5));
+  for (const k of [19.05, 19.2, 19.4, 19.7]) { const v = await ring(B(k)); ok(v <= before + 4, `light round the odd light as the star goes out (k${k}): ${v.toFixed(1)} against ${before.toFixed(1)}`); }
+  const fl = await sweep(page, B(T.at) - 0.2, B(T.out) + 0.2, 1 / 30, () => window.SKY.meteorAt(window.__t).glow);
+  ok(Math.max(...fl) <= 60, 'its flare\'s glow: ' + Math.max(...fl).toFixed(0) + ' px');
 });
-// where the ring sat round the light (radius 72 in 9:16, 64 in 16:9), once the links are out and the cross and the
-// burst have gone: the sky's own level, between the links (an old ring's rim stood 60 or more above it)
-check('meteor', 'no ring round the odd light', async (page, fmt) => {
-  const R = { '9x16': 72, '16x9': 64 }[fmt];
-  const d = await at(page, B(23), R => { const { L, w, h, cv } = __luma(), k = cv.width / window.STAGE_W, S = window.SKY, t = window.__t, o = S.lightAt(S.ODD, t);
-    const lum = (x, y) => { x = Math.round(x * k); y = Math.round(y * k); return x >= 0 && y >= 0 && x < w && y < h ? L[y * w + x] : 0; };
-    const spokes = S.CON.map(i => { const q = S.lightAt(i, t); return Math.atan2(q.y - o.y, q.x - o.x); });
-    const rim = [], bg = [];
-    for (let a = 0; a < 360; a += 1) { const r = a * Math.PI / 180;
-      if (spokes.some(v => Math.abs(Math.atan2(Math.sin(r - v), Math.cos(r - v))) < 7 * Math.PI / 180)) continue;
-      rim.push(Math.max(...[-2, -1, 0, 1, 2].map(q => lum(o.x + (R + q) * Math.cos(r), o.y + (R + q) * Math.sin(r)))));
-      bg.push(lum(o.x + (R + 16) * Math.cos(r), o.y + (R + 16) * Math.sin(r))); }
-    const med = v => [...v].sort((a, b) => a - b)[v.length >> 1];
-    return med(rim) - med(bg); }, R);
-  ok(d < 12, `a ring round the light (its rim ${d.toFixed(0)} above the sky)`);
+
+/* ---------------- the camera (2026-12-22): it turns with the shooting star until it goes out in the light ---------------- */
+// «مفروض إن الكاميرا تمشي مع الشهاب بطريقة معينة إلى ما توصل النجمة»: from the shooting star's beat the camera turns
+// with it, from rest to rest, and comes to rest on the odd light as the star goes out in it; still before and after (the
+// slow push in, under depth, goes on the whole time). camAt(t) [x, y]: how far the turn shifts the sky on screen
+check('camera', 'the camera turns with the shooting star from its beat and comes to rest on the odd light as it goes out', async (page, fmt) => {
+  const T = SPEC.timing, [W, H] = SIZE[fmt];
+  const s = await sweep(page, 0, LAST, 1 / 30, () => { const S = window.SKY, t = window.__t, c = S.camAt(t), m = S.meteorAt(t);
+    return [t, c[0], c[1], m.x - c[0], m.y - c[1]]; });
+  const [a0, a1] = T.cam.move.map(B), before = s.filter(([t]) => t <= a0), after = s.filter(([t]) => t >= a1), move = s.filter(([t]) => t >= a0 && t <= a1);
+  const c0 = before[0];
+  ok(before.every(f => f[1] === c0[1] && f[2] === c0[2]), 'the camera moves before the shooting star comes in');
+  ok(Math.hypot(c0[1], c0[2]) >= 0.15 * Math.min(W, H), 'the camera hardly turns: ' + Math.hypot(c0[1], c0[2]).toFixed(0) + ' px');
+  ok(Number.isInteger(c0[1]) && Number.isInteger(c0[2]), 'the still camera sits between pixels');   // the fine stars crisp
+  ok(after.every(f => f[1] === 0 && f[2] === 0), 'the camera still moves after the star goes out');
+  // from rest to rest, at most 10 px a frame, no jolt (its speed changes by at most 0.6 px a frame from one frame to the next)
+  const v = move.slice(1).map((f, i) => [f[1] - move[i][1], f[2] - move[i][2]]), sp = v.map(([x, y]) => Math.hypot(x, y));
+  ok(Math.max(...sp) <= 10, 'too fast: ' + Math.max(...sp).toFixed(1) + ' px a frame');
+  ok(sp[0] <= 1 && sp[sp.length - 1] <= 1, 'it starts or stops with a jolt');
+  ok(v.slice(1).every((x, i) => Math.hypot(x[0] - v[i][0], x[1] - v[i][1]) <= 0.6), 'a jolt in the turn');
+  // with the star: the sky slides back against its flight (within 3 degrees), so the camera follows it
+  const e = move[move.length - 1], b = move[0], mv = [e[3] - b[3], e[4] - b[4]], cv = [e[1] - b[1], e[2] - b[2]];
+  const cos = -(mv[0] * cv[0] + mv[1] * cv[1]) / (Math.hypot(...mv) * Math.hypot(...cv));
+  ok(cos >= Math.cos(3 * Math.PI / 180), 'the camera does not turn with the shooting star: ' + (Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI).toFixed(1) + ' degrees off');
 });
-/* ---------------- the ontology (2026-12-20): once the shooting star lands in the changed light, its links draw out ---------------- */
-// the page's web: LINKS [{i, j, lv, k0, each}] (lv 1 from the odd light, 2 from one of its five records to a record further
-// out, 3 between two records), NODES [{i, lv, R, k}] (the records, CON then OUT; k the beat their link reaches them);
-// linesAt(t) [{i, j, lv, p, r, a}] (p drawn, r drawn back, a its alpha), nodeAt(n, t) {x, y, R, open, bloom, a}
-const graph = page => page.evaluate(() => { const S = window.SKY;
-  return { L: S.LINKS.map(l => ({ ...l })), N: S.NODES.map(n => ({ ...n })), ODD: S.ODD, CON: [...S.CON], OUT: [...S.OUT] }; });
-const arrival = (g, j) => { const l = g.L.find(l => l.lv < 3 && l.j === j); return l.k0 + l.each; };
-// each link draws from B(k0) (p > 0 from that frame) and is whole at B(k0 + each) (p = 1 from that frame)
-async function drawsOnItsBeats(page, idx, L) {
-  const t0 = Math.min(...idx.map(n => B(L[n].k0))) - 0.3, t1 = Math.max(...idx.map(n => B(L[n].k0 + L[n].each))) + 0.3;
-  const s = await sweep(page, t0, t1, 1 / 30, idx => { const ls = window.SKY.linesAt(window.__t); return idx.map(n => ls[n].p); }, idx);
-  idx.forEach((n, m) => { const first = s.findIndex(f => f[m] > 0), whole = s.findIndex(f => f[m] === 1);
-    ok(first >= 0 && Math.abs(t0 + first / 30 - B(L[n].k0)) <= 1 / 30 + 1e-6, `link ${n} starts at ${(t0 + first / 30).toFixed(3)}, not ${B(L[n].k0).toFixed(3)}`);
-    ok(whole >= 0 && Math.abs(t0 + whole / 30 - B(L[n].k0 + L[n].each)) <= 1 / 30 + 1e-6, `link ${n} whole at ${(t0 + whole / 30).toFixed(3)}`); });
-}
-// one speed: the beats each link of a wave takes per pixel it runs, the same for every link (within 1 %)
-const lengths = (page, idx, L) => page.evaluate(([idx, L]) => { const S = window.SKY;
-  return idx.map(n => Math.hypot(S.LIGHTS[L[n].j].x - S.LIGHTS[L[n].i].x, S.LIGHTS[L[n].j].y - S.LIGHTS[L[n].i].y)); }, [idx, L]);
-check('ontology', 'from the breakdown, sixteen links sweep out of the odd light, one every eighth of a beat, all at one speed', async page => {
-  const T = SPEC.timing.con, g = await graph(page), sp = g.L.map((_, n) => n).filter(n => g.L[n].lv === 1);
-  eq(sp.length, SPEC.onto.spokes);
-  ok(sp.every(n => g.L[n].i === g.ODD), 'a spoke not from the odd light');
-  eq(sp.map(n => g.L[n].j), g.CON);
-  sp.forEach((n, m) => eq(g.L[n].k0, T.at + T.step * m));
-  const d = await lengths(page, sp, g.L), rate = sp.map((n, m) => g.L[n].each / d[m]);
-  ok(Math.max(...rate) / Math.min(...rate) <= 1.01, 'the spokes run at different speeds');
-  // a wave, never a flash: at most five records light within any 0.1 s
-  const arr = sp.map(n => B(g.L[n].k0 + g.L[n].each)).sort((a, b) => a - b);
-  ok(arr.every((t, i) => i < 5 || t - arr[i - 5] > 0.1), 'records light in a clump');
-  await drawsOnItsBeats(page, sp, g.L);
+check('camera', 'the whole sky turns with it: the fine stars on the canvas move with the camera, not with the frame', async page => {
+  const r = await at(page, B(14.5), () => { const { L, w, h } = __luma(), S = window.SKY, c = S.camAt(window.__t);
+    const px = (x, y) => (x >= 0 && y >= 0 && x < w && y < h) ? L[y * w + x] : 0;
+    const lift = (x, y) => { const X = Math.round(x), Y = Math.round(y); let top = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) top = Math.max(top, px(X + dx, Y + dy));
+      const v = []; for (let k = -4; k <= 4; k++) for (const [dx, dy] of [[k, -4], [k, 4], [-4, k], [4, k]]) v.push(px(X + dx, Y + dy)); v.sort((a, b) => a - b); return top - v[v.length >> 1]; };
+    const pts = S.FIELD.filter(f => f.b > 0.8).map(f => [f.x + 0.5 + c[0], f.y + 0.5 + c[1], f.x + 0.5, f.y + 0.5])
+      .filter(([x, y, a, b]) => Math.min(x, a) > 12 && Math.min(y, b) > 12 && Math.max(x, a) < w - 12 && Math.max(y, b) < h - 12).slice(0, 300);
+    return { cam: c, v: pts.map(([x, y, a, b]) => [lift(x, y), lift(a, b)]) }; });
+  ok(Math.hypot(...r.cam) >= 20, 'the camera is not turning on k14.5');
+  const moved = r.v.filter(([a]) => a >= 25).length, stayed = r.v.filter(([, b]) => b >= 25).length;
+  ok(r.v.length >= 50 && moved >= 0.7 * r.v.length && stayed <= 0.3 * r.v.length, `the fine stars do not turn with the camera: ${moved} of ${r.v.length} where it puts them, ${stayed} where they were`);
 });
-check('ontology', 'on the bass return, a child lights further out along each inner record\'s spoke', async page => {
-  const T = SPEC.timing, g = await graph(page), ch = g.L.map((_, n) => n).filter(n => g.L[n].lv === 2);
-  eq(ch.length, SPEC.onto.children);
-  ok(ch.every(n => g.CON.includes(g.L[n].i)), 'a child not from a record of the spokes');
-  eq(ch.map(n => g.L[n].j).sort((a, b) => a - b), [...g.OUT].sort((a, b) => a - b));        // each child reached once
-  ch.forEach((n, m) => { const l = g.L[n]; eq(l.k0, T.out.at + T.out.step * m);
-    ok(arrival(g, l.i) <= l.k0, 'link ' + n + ' leaves its record before that record is lit'); });
-  eq(Math.min(...ch.map(n => g.L[n].k0)), 24);                                                // the bass comes back on k24
-  const d = await lengths(page, ch, g.L), sd = await lengths(page, g.L.map((_, n) => n).filter(n => g.L[n].lv === 1), g.L);
-  const r0 = g.L.filter(l => l.lv === 1).map((l, m) => l.each / sd[m])[0];
-  ok(ch.every((n, m) => Math.abs(g.L[n].each / d[m] / r0 - 1) <= 0.01), 'the children run at another speed');
-  // along the spoke: the child, its record and the odd light in a line (within 2 degrees)
-  const ang = await page.evaluate(([idx, L, ODD]) => { const S = window.SKY, P = i => [S.LIGHTS[i].x, S.LIGHTS[i].y];
-    return idx.map(n => { const [ox, oy] = P(ODD), [ax, ay] = P(L[n].i), [bx, by] = P(L[n].j);
-      const u = Math.atan2(ay - oy, ax - ox), v = Math.atan2(by - ay, bx - ax); return Math.abs(Math.atan2(Math.sin(u - v), Math.cos(u - v))) * 180 / Math.PI; }); }, [ch, g.L, g.ODD]);
-  ok(ang.every(a => a <= 2), 'a child off its spoke: ' + ang.map(a => a.toFixed(1)).join(' '));
-  await drawsOnItsBeats(page, ch, g.L);
+
+/* ---------------- the tree (2026-12-22): stars come out of the changed light and link, an open tree ---------------- */
+// «لما يوصل للنجمة اللي بالنص ويتشكل، الشكل الهندسي أبغاه يطلع بطريقة أفضل، ما يكون في شكل هندسي كذا واضح كذا غريب ...
+// أهم شيء في نجوم تترابط بلينك ريليشنز، ومو لازم إنك تقفل الدائرة» and «ويطلع من النجمة نجوم جنبها وتترابط بدون ما
+// يتقفل، بحيث إنه بعدين تروح ويجي علامة مرصد كذا مكانها»: once the shooting star has gone out in the light, stars come
+// out of it and settle beside it, more come out of those, each joined to the one it came out of: an open tree, never a
+// wheel or a ring. On the hit they go back in, the outer ones first, and the mark takes the light's place.
+// NODES [{i (its light), parent (the light it comes out of), lv (1 out of the odd light, 2 out of those, 3), R, k (the
+// beat it starts out), each (beats to settle), x, y (where it settles)}]; LINKS [{i (the parent), j (the star), lv, k0,
+// each}]; nodeAt(m, t) {x, y, R, out (0-1, how far out), back (0-1, how far back in), open, bloom, a}; linesAt(t) [{i, j,
+// lv, a, x0, y0, x1, y1}] (each link as drawn, a = 0 when it is not)
+const tree = page => page.evaluate(() => { const S = window.SKY;
+  return { N: S.NODES.map(n => ({ ...n })), L: S.LINKS.map(l => ({ ...l })), ODD: S.ODD, X: S.LIGHTS[S.ODD].x, Y: S.LIGHTS[S.ODD].y, HUB: S.HUB }; });
+check('ontology', 'an open tree out of the odd light: three generations, each star out of one other, no loop, nothing even round the light', async page => {
+  const T = SPEC.timing, g = await tree(page);
+  ok(g.N.length >= SPEC.tree.min && g.N.length <= SPEC.tree.max, 'stars in the tree: ' + g.N.length);
+  eq(g.L.length, g.N.length);
+  const node = i => g.N.find(n => n.i === i), lvOf = i => i === g.ODD ? 0 : (node(i) || { lv: -9 }).lv;
+  g.N.forEach((n, m) => { const ls = g.L.filter(l => l.j === n.i);
+    eq(ls.length, 1); eq(ls[0].i, n.parent); eq([ls[0].lv, ls[0].k0, ls[0].each], [n.lv, n.k, n.each]);
+    ok(lvOf(n.parent) === n.lv - 1, `star ${m} is not one generation on from the star it comes out of`);
+    if (n.lv > 1) ok(node(n.parent).k + node(n.parent).each <= n.k + 1e-9, `star ${m} comes out before the star it comes out of has settled`); });
+  eq([...new Set(g.N.map(n => n.lv))].sort(), [1, 2, 3]);
+  eq(Math.min(...g.N.map(n => n.k)), T.tree.at);
+  eq(Math.min(...g.N.filter(n => n.lv === 2).map(n => n.k)), T.tree.bass);
+  ok(Math.max(...g.N.map(n => n.k + n.each)) <= T.tree.whole + 1e-9, 'the tree is not whole by k' + T.tree.whole);
+  // not a wheel: the first stars unevenly round the light, links of different lengths, and an open side (a 40-degree
+  // sector round the light with no star of the tree in it)
+  const pos = i => i === g.ODD ? [g.X, g.Y] : [node(i).x, node(i).y];
+  const deg = n => Math.atan2(n.y - g.Y, n.x - g.X) * 180 / Math.PI, gapsOf = a => { a = [...a].sort((p, q) => p - q); return a.map((v, k) => (k + 1 < a.length ? a[k + 1] : a[0] + 360) - v); };
+  const g1 = gapsOf(g.N.filter(n => n.lv === 1).map(deg));
+  ok(g1.length >= 3 && Math.max(...g1) - Math.min(...g1) >= 25, 'the first stars sit evenly round the light: ' + g1.map(v => v.toFixed(0)).join(' '));
+  // no straight line through the light (the user, 2026-12-22: «ما يكون في شكل هندسي كذا واضح كذا غريب»): no two of the
+  // first stars within 25 degrees of opposite each other, which drew a cross through the light
+  const d1 = g.N.filter(n => n.lv === 1).map(deg);
+  d1.forEach((p, m) => d1.slice(m + 1).forEach(q => { const sep = Math.abs(((p - q) % 360 + 540) % 360 - 180);   // 0-180
+    ok(180 - sep >= 25, `two of the first stars are ${sep.toFixed(0)} degrees apart round the light, a straight line through it (at ${p.toFixed(0)} and ${q.toFixed(0)} degrees)`); }));
+  const len = g.L.map(l => { const [a, b] = pos(l.i), [c, d] = pos(l.j); return Math.hypot(c - a, d - b); });
+  ok(Math.max(...len) / Math.min(...len) >= 1.4, 'the links are all of a length');
+  ok(Math.max(...gapsOf(g.N.map(deg))) >= 40, 'the tree closes round the light');
 });
-check('ontology', 'then the records link round the light, each link once both its records are lit', async page => {
-  const T = SPEC.timing, g = await graph(page), cr = g.L.map((_, n) => n).filter(n => g.L[n].lv === 3), recs = [...g.CON, ...g.OUT];
-  eq(cr.length, SPEC.onto.cross);
-  const key = l => [Math.min(l.i, l.j), Math.max(l.i, l.j)].join('-');
-  ok(new Set(g.L.map(key)).size === g.L.length, 'two links join the same records');
-  cr.forEach((n, m) => { const l = g.L[n];
-    ok(recs.includes(l.i) && recs.includes(l.j) && l.i !== l.j, 'link ' + n + ' not between two records');
-    eq([l.k0, l.each], [T.web.at + T.web.step * m, T.web.each]);
-    ok(arrival(g, l.i) <= l.k0 && arrival(g, l.j) <= l.k0, 'link ' + n + ' starts before its records are lit'); });
-  ok(cr.some(n => g.CON.includes(g.L[n].i) && g.CON.includes(g.L[n].j)), 'no link between two records of the spokes');
-  ok(cr.some(n => g.OUT.includes(g.L[n].i) !== g.OUT.includes(g.L[n].j)), 'no link from a child to a record of the spokes');
-  await drawsOnItsBeats(page, cr, g.L);
+check('ontology', 'each star comes out of the one before it, slowing into its place without overshoot, and holds there', async page => {
+  const T = SPEC.timing, g = await tree(page), t0 = B(T.tree.at) - 0.2, t1 = B(T.mark.hit) - 1e-3;
+  const s = await sweep(page, t0, t1, 1 / 30, () => { const S = window.SKY, t = window.__t;
+    return S.NODES.map((n, m) => { const q = S.nodeAt(m, t), p = S.lightAt(n.parent, t); return [q.x, q.y, Math.hypot(q.x - p.x, q.y - p.y), q.a]; }); });
+  const starts = [], ends = [];
+  g.N.forEach((n, m) => { const tA = B(n.k), tZ = B(n.k + n.each), [px, py] = n.parent === g.ODD ? [g.X, g.Y] : (q => [q.x, q.y])(g.N.find(q => q.i === n.parent)), D = Math.hypot(n.x - px, n.y - py);
+    starts.push(tA); ends.push(tZ);
+    s.forEach((f, i) => { const t = t0 + i / 30, [x, y, r, a] = f[m];
+      if (t < tA - 1e-6) ok(a === 0 && r <= 1e-6, `star ${m} out before its beat (${t.toFixed(2)})`);
+      if (t > tZ + 1e-6) ok(a === 1 && Math.abs(x - n.x) <= 0.01 && Math.abs(y - n.y) <= 0.01, `star ${m} not settled at ${t.toFixed(2)}`);
+      ok(r <= D + 1e-6, `star ${m} overshoots at ${t.toFixed(2)}`);
+      if (i > 0) { const [qx, qy, qr] = s[i - 1][m];
+        ok(r >= qr - 1e-6, `star ${m} goes back in while coming out (${t.toFixed(2)})`);
+        ok(Math.hypot(x - qx, y - qy) <= 50, `star ${m} jumps ${Math.hypot(x - qx, y - qy).toFixed(0)} px at ${t.toFixed(2)}`); } }); });
+  // a wave, never a burst: at most two stars start, and two settle, within any 0.1 s
+  for (const v of [starts, ends]) { const w = [...v].sort((a, b) => a - b); ok(w.every((t, i) => i < 2 || t - w[i - 2] > 0.1), 'three stars at once: ' + w.map(t => t.toFixed(2)).join(' ')); }
 });
-check('ontology', 'every record lights as a star as its link reaches it, without overshoot, and goes on the hit', async page => {
-  const T = SPEC.timing, g = await graph(page), t0 = B(T.con.at) - 0.5;
-  eq(g.N.map(n => n.i), [...g.CON, ...g.OUT]);
-  const R1 = g.N.filter(n => n.lv === 1).map(n => n.R), R2 = g.N.filter(n => n.lv === 2).map(n => n.R);
-  ok(R1.length === 16 && R2.length === 8 && R1.every(R => R >= 8 && R <= 14) && R2.every(R => R >= 6 && R <= 10) && Math.min(...R1) > Math.max(...R2), 'the records\' sizes');
-  const s = await sweep(page, t0, B(T.end.fade[1]), 1 / 30, () => window.SKY.NODES.map((_, n) => { const q = window.SKY.nodeAt(n, window.__t); return [q.open, q.a]; }));
-  g.N.forEach((n, m) => { const tA = B(arrival(g, n.i));
-    eq(n.k, arrival(g, n.i));
-    s.forEach((f, i) => { const t = t0 + i / 30, [o, a] = f[m];
-      if (t < tA - 0.1) ok(o === 0, `record ${m} opens before its link reaches it (${t.toFixed(2)})`);
-      if (t >= tA + 0.5 && t < B(T.mark.hit)) ok(o === 1 && a === 1, `record ${m} not open at ${t.toFixed(2)}`);
-      if (i > 0 && t < B(T.mark.hit)) ok(o >= s[i - 1][m][0] && o <= 1, `record ${m} overshoots or shrinks at ${t.toFixed(2)}`);
-      if (i > 0) ok(Math.abs(o * a - s[i - 1][m][0] * s[i - 1][m][1]) <= 0.35, `record ${m} jumps at ${t.toFixed(2)}`); });
-    ok(s[s.length - 1][m][1] < 0.01, `record ${m} still there when the web has gathered`); });
+check('ontology', 'each link joins a star to the one it came out of, edge to edge, while both are there', async page => {
+  const T = SPEC.timing;
+  const s = await sweep(page, B(T.tree.at), B(T.end.fade[1]), 1 / 15, () => { const S = window.SKY, t = window.__t, rad = i => i === S.ODD ? S.HUB : S.NODES.find(n => n.i === i).R;
+    return S.linesAt(t).map(l => { if (l.a <= 0.01) return null; const p = S.lightAt(l.i, t), q = S.lightAt(l.j, t), d = Math.hypot(q.x - p.x, q.y - p.y);
+      const off = (x, y) => Math.abs((x - p.x) * (q.y - p.y) - (y - p.y) * (q.x - p.x)) / (d || 1);
+      return [off(l.x0, l.y0), off(l.x1, l.y1), Math.hypot(l.x0 - p.x, l.y0 - p.y) - rad(l.i) - 5, Math.hypot(l.x1 - q.x, l.y1 - q.y) - rad(l.j) - 5]; }); });
+  const drawn = s.flat().filter(Boolean), bad = drawn.filter(v => !v.every(Number.isFinite) || v[0] > 0.5 || v[1] > 0.5 || Math.abs(v[2]) > 0.5 || Math.abs(v[3]) > 0.5);
+  ok(drawn.length > 50, 'hardly a link drawn: ' + drawn.length);
+  ok(bad.length === 0, 'a link off its two stars: ' + JSON.stringify(bad.slice(0, 3).map(v => v.map(x => +x.toFixed(2)))));
 });
-check('ontology', 'the web is whole for 1.5 beats before the hit, then draws back into the centre on it, the outer links first', async page => {
-  const T = SPEC.timing, t0 = B(26);
-  const s = await sweep(page, t0, B(T.end.fade[1]), 1 / 30, () => window.SKY.linesAt(window.__t).map(l => [l.lv, l.p, l.r, l.a]));
-  s.forEach((f, i) => { const t = t0 + i / 30;
-    if (t >= B(T.mark.hit - 1.5) && t < B(T.mark.hit)) ok(f.every(([, p, r, a]) => p === 1 && r === 0 && a === 1), 'the web not whole at ' + t.toFixed(2));
-    if (t < B(T.mark.hit)) ok(f.every(([, , r]) => r === 0), 'drawing back before the hit');
-    if (i > 0) ok(f.every(([, , r], n) => r >= s[i - 1][n][2]), 'a link comes back out at ' + t.toFixed(2));
-    const spoke = Math.max(...f.filter(([lv]) => lv === 1).map(([, , r]) => r)), outer = Math.min(...f.filter(([lv]) => lv > 1).map(([, , r]) => r));
-    ok(outer >= spoke, 'a link from the odd light draws back before the outer links at ' + t.toFixed(2));
-    if (t >= B(T.end.gather[1][1])) ok(f.every(([, , r, a]) => r === 1 || a < 0.01), 'a link left at ' + t.toFixed(2)); });
-  ok(s.some(f => f.some(([, , r]) => r > 0 && r < 1)), 'nothing draws back');
+check('ontology', 'the tree is whole for a beat before the hit, then goes back into the light, the outer stars first, and is gone as the mark comes', async page => {
+  const T = SPEC.timing, g = await tree(page), t0 = B(T.tree.whole), t1 = B(T.end.fade[1]) + 0.2;
+  const s = await sweep(page, t0, t1, 1 / 30, () => { const S = window.SKY, t = window.__t;
+    return { n: S.NODES.map((n, m) => { const q = S.nodeAt(m, t), p = S.lightAt(n.parent, t); return [Math.hypot(q.x - p.x, q.y - p.y), q.a, q.back]; }), l: S.linesAt(t).map(l => l.a) }; });
+  const first = {};
+  s.forEach(({ n, l }, i) => { const t = t0 + i / 30;
+    if (t < B(T.mark.hit)) ok(n.every(([, a, b]) => a === 1 && b === 0) && l.every(a => a === 1), 'the tree not whole at ' + t.toFixed(2));
+    n.forEach(([r, a, b], m) => { if (b > 0 && first[m] === undefined) first[m] = t;
+      if (i > 0) { ok(b >= s[i - 1].n[m][2] - 1e-9, `star ${m} comes back out at ${t.toFixed(2)}`); ok(r <= s[i - 1].n[m][0] + 1e-6, `star ${m} moves off its parent while going back at ${t.toFixed(2)}`); } });
+    if (t >= B(T.end.fade[1])) ok(n.every(([, a]) => a < 0.01) && l.every(a => a < 0.01), 'the tree still there at ' + t.toFixed(2)); });
+  ok(Object.keys(first).length === g.N.length, 'a star never goes back in');
+  g.N.forEach((n, m) => { if (n.lv > 1) { const pm = g.N.findIndex(q => q.i === n.parent); ok(first[m] <= first[pm] + 1e-9, `star ${m} goes back in after the star it came out of`); } });
 });
-check('ontology', 'the web stays inside the safe area, clear of the mark and of other stars, and no two links cross', async (page, fmt) => {   // Review Focus 1, 4
+check('ontology', 'the tree stays inside the safe area and clear of the mark, no two links cross, none runs over another star', async (page, fmt) => {   // Review Focus 1, 4
   const [x0, y0, x1, y1] = SAFE[fmt], T = SPEC.timing;
-  // the records over their whole time on screen, with their glow and 12 px round
-  const pos = await sweep(page, B(T.con.at), B(T.end.fade[1]), 0.25, () => window.SKY.NODES.map((_, m) => { const q = window.SKY.nodeAt(m, window.__t); return [q.x, q.y, q.R]; }));
-  const outside = pos.flat().filter(([x, y, R]) => x - R - 12 < x0 || x + R + 12 > x1 || y - R - 12 < y0 || y + R + 12 > y1);
-  ok(outside.length === 0, 'a record leaves the safe area: ' + JSON.stringify(outside.slice(0, 3).map(v => v.map(Math.round))));
-  // clear of the mark's box (it lands as the records close)
+  // the stars over their whole time on screen, with their glow and 12 px round
+  const pos = await sweep(page, B(T.tree.at), B(T.end.fade[1]), 0.25, () => window.SKY.NODES.map((_, m) => { const q = window.SKY.nodeAt(m, window.__t); return [q.x, q.y, q.R, q.a]; }));
+  const outside = pos.flat().filter(([x, y, R, a]) => a > 0.01 && (x - R - 12 < x0 || x + R + 12 > x1 || y - R - 12 < y0 || y + R + 12 > y1));
+  ok(outside.length === 0, 'a star of the tree leaves the safe area: ' + JSON.stringify(outside.slice(0, 3).map(v => v.map(Math.round))));
+  // clear of the mark's box while the tree is whole (the mark comes as its stars go back into the light)
   const mk = await at(page, LAST, () => { const b = document.querySelector('.tz-mark').getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; });
-  ok(pos.flat().every(([x, y, R]) => x + R + 16 < mk[0] || x - R - 16 > mk[2] || y + R + 16 < mk[1] || y - R - 16 > mk[3]), 'a record under the mark');
-  // the links at k27, the web whole: none crosses another, none runs over a record that is not one of its two
-  const w = await at(page, B(27), () => { const S = window.SKY, P = i => { const q = S.lightAt(i, window.__t); return [q.x, q.y]; };
-    return { L: S.LINKS.map(l => [l.i, l.j, P(l.i), P(l.j)]), N: S.NODES.map((n, m) => [n.i, ...P(n.i), S.nodeAt(m, window.__t).R]) }; });
+  const whole = await at(page, B(T.tree.whole), () => window.SKY.NODES.map((_, m) => { const q = window.SKY.nodeAt(m, window.__t); return [q.x, q.y, q.R]; }));
+  ok(whole.every(([x, y, R]) => x + R + 16 < mk[0] || x - R - 16 > mk[2] || y + R + 16 < mk[1] || y - R - 16 > mk[3]), 'a star of the tree under the mark');
+  // the tree whole (k27.5): no two links cross, none runs over a star that is not one of its two
+  const w = await at(page, B(27.5), () => { const S = window.SKY, P = i => { const q = S.lightAt(i, window.__t); return [q.x, q.y]; };
+    return { L: S.LINKS.map(l => [l.i, l.j, P(l.i), P(l.j)]), N: [[S.ODD, ...P(S.ODD), S.HUB], ...S.NODES.map((n, m) => [n.i, ...P(n.i), S.nodeAt(m, window.__t).R])] }; });
   w.L.forEach(([i, j, a, b], n) => w.L.forEach(([k, l, c, d], m) => { if (m > n && ![k, l].some(v => v === i || v === j)) ok(!crosses(a, b, c, d), `links ${n} and ${m} cross`); }));
-  w.L.forEach(([i, j, a, b], n) => w.N.forEach(([k, x, y, R]) => { if (k !== i && k !== j) ok(segDist(x, y, a, b) >= R + 10, `link ${n} runs over record ${k}`); }));
-  // no other light within 36 px of a record while the web is up, no bright fine star within 26 px of one
-  const crowd = await page.evaluate(([t0, t1]) => { const S = window.SKY, own = new Set([S.ODD, ...S.CON, ...S.OUT]), out = [];
-    for (const n of S.NODES) { const L = S.LIGHTS[n.i];
-      for (let i = 0; i < S.LIGHTS.length; i++) if (!own.has(i)) for (let t = t0; t <= t1; t += 0.5) { const a = S.lightAt(i, t), b = S.lightAt(n.i, t);
-        if (Math.hypot(a.x - b.x, a.y - b.y) < 36) { out.push(['light', n.i, i, +t.toFixed(1)]); break; } }
-      for (const f of S.FIELD) if (f.b > 0.18 && Math.hypot(f.x + 0.5 - L.x, f.y + 0.5 - L.y) < 26) out.push(['fine star', n.i, f.x, f.y]); }
-    return out; }, [B(T.meteor.at), B(T.end.fade[1])]);
+  w.L.forEach(([i, j, a, b], n) => w.N.forEach(([k, x, y, R]) => { if (k !== i && k !== j) ok(segDist(x, y, a, b) >= R + 10, `link ${n} runs over star ${k}`); }));
+  // no other light within 36 px of a star of the tree while it is whole, no bright fine star within 26 px of one
+  const crowd = await page.evaluate(([t0, t1]) => { const S = window.SKY, own = new Set([S.ODD, ...S.NODES.map(n => n.i)]), out = [];
+    for (const n of S.NODES) {
+      for (let i = 0; i < S.LIGHTS.length; i++) if (!own.has(i)) for (let t = t0; t <= t1; t += 0.25) { const a = S.lightAt(i, t);
+        if (a.b > 0.004 && Math.hypot(a.x - n.x, a.y - n.y) < 36) { out.push(['light', n.i, i, +t.toFixed(1)]); break; } }
+      for (const f of S.FIELD) if (f.b > 0.18 && Math.hypot(f.x + 0.5 - n.x, f.y + 0.5 - n.y) < 26) out.push(['fine star', n.i, f.x, f.y]); }
+    return out; }, [B(T.tree.whole), B(T.mark.hit)]);
   eq(crowd, []);
 });
-// the user's realistic reference (2026-12-21, option 1): the web as its constellation, thin lavender-white lines between
-// white stars (no lenses), with small stars along its strokes
-check('ontology', 'the links are thin white lines and the records white stars, and they stand out from the sky', async page => {   // Review Focus 2
-  const r = await at(page, B(27), () => { const { L, w, h, cv } = __luma(), d = cv.getContext('2d').getImageData(0, 0, w, h).data, S = window.SKY, t = window.__t;
+// the user's realistic reference (2026-12-21, option 1): the links as its constellation, thin lavender-white lines between
+// white stars (no lenses), with small stars along them
+check('ontology', 'the links are thin white lines and the tree\'s stars white stars, and they stand out from the sky', async page => {   // Review Focus 2
+  const r = await at(page, B(27.5), () => { const { L, w, h, cv } = __luma(), d = cv.getContext('2d').getImageData(0, 0, w, h).data, S = window.SKY, t = window.__t;
     const lum = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < w && y < h ? L[y * w + x] : 0; };
     const chroma = (x, y) => { x = Math.round(x); y = Math.round(y); const i = 4 * (y * w + x), a = Math.max(d[i], d[i + 1], d[i + 2]), b = Math.min(d[i], d[i + 1], d[i + 2]); return (a - b) / (a || 1); };
-    const rad = i => { const m = S.NODES.findIndex(n => n.i === i); return m < 0 ? S.HUB : S.NODES[m].R; };
     const lines = [];
-    for (const l of S.LINKS) { const o = S.lightAt(l.i, t), f = S.lightAt(l.j, t), dd = Math.hypot(f.x - o.x, f.y - o.y), ux = (f.x - o.x) / dd, uy = (f.y - o.y) / dd;
-      const a0 = rad(l.i) + 5, a1 = dd - rad(l.j) - 5;
-      for (const k of [0.2, 0.35, 0.65, 0.8]) { const e = a0 + (a1 - a0) * k, x = o.x + ux * e, y = o.y + uy * e;
+    for (const l of S.linesAt(t)) { if (l.a < 0.99) continue; const dd = Math.hypot(l.x1 - l.x0, l.y1 - l.y0), ux = (l.x1 - l.x0) / dd, uy = (l.y1 - l.y0) / dd;
+      for (const k of [0.15, 0.25, 0.75, 0.85]) { const x = l.x0 + (l.x1 - l.x0) * k, y = l.y0 + (l.y1 - l.y0) * k;
         const qs = [-1.5, -0.5, 0.5, 1.5], vs = qs.map(q => lum(x - uy * q, y + ux * q)), top = Math.max(...vs), qt = qs[vs.indexOf(top)];
         const bg = [-14, -12, -10, 10, 12, 14].map(q => lum(x - uy * q, y + ux * q)).sort((a, b) => a - b), base = (bg[2] + bg[3]) / 2;
         const width = [-4, -3, -2, -1, 0, 1, 2, 3, 4].filter(q => lum(x - uy * q, y + ux * q) > base + 25).length;
@@ -569,31 +607,30 @@ check('ontology', 'the links are thin white lines and the records white stars, a
     return { lines, stars }; });
   const n = r.lines.length, med = [...r.lines.map(v => v[0])].sort((a, b) => a - b)[n >> 1];
   const good = r.lines.filter(v => v[0] >= 30).length, thin = r.lines.filter(v => v[1] <= 3).length, white = r.lines.filter(v => v[2] <= 0.3).length;
+  ok(n >= 30, 'links measured: ' + n);
   ok(good >= 0.85 * n, `the links stand out at ${good} of ${n} points (median ${med.toFixed(0)})`);
   ok(thin >= 0.85 * n, `the links are thin at only ${thin} of ${n} points`);
   ok(white >= 0.85 * n, `the links are white at only ${white} of ${n} points`);
-  ok(r.stars.every(v => v[0] >= 120), 'a record\'s star is dim: ' + r.stars.map(v => v[0].toFixed(0)).join(' '));
-  ok(r.stars.every(([, a, b, c]) => a > b && b > c), 'a record has a rim (a lens, not a star): ' + JSON.stringify(r.stars.filter(([, a, b, c]) => !(a > b && b > c)).slice(0, 3).map(v => v.map(Math.round))));
+  ok(r.stars.every(v => v[0] >= 120), 'a star of the tree is dim: ' + r.stars.map(v => v[0].toFixed(0)).join(' '));
+  ok(r.stars.every(([, a, b, c]) => a > b && b > c), 'a star of the tree has a rim (a lens, not a star): ' + JSON.stringify(r.stars.filter(([, a, b, c]) => !(a > b && b > c)).slice(0, 3).map(v => v.map(Math.round))));
 });
-// SKY.LINKSTARS [{link (its index in LINKS), u (how far along its drawn stroke)}] and linkStarAt(n, t) {x, y, a}
-check('ontology', 'small stars sit along the spokes and the children\'s links, like the reference\'s constellation', async page => {
-  const T = SPEC.timing, g = await graph(page);
+// SKY.LINKSTARS [{link (its index in LINKS), u (how far along its drawn line)}] and linkStarAt(n, t) {x, y, a}
+check('ontology', 'small stars sit along the links of the first two generations, lit once the link is out, gone as it goes back', async page => {
+  const T = SPEC.timing, g = await tree(page);
   const ls = await page.evaluate(() => (window.SKY.LINKSTARS || []).map(s => [s.link, s.u]));
-  eq(ls.length, SPEC.onto.spokes + SPEC.onto.children);
-  ok(ls.every(([l, u]) => g.L[l].lv < 3 && u >= 0.3 && u <= 0.7), 'a small star off the spokes and the children\'s links, or near their ends');
+  eq(ls.length, g.L.filter(l => l.lv < 3).length);
+  ok(ls.every(([l, u]) => g.L[l].lv < 3 && u >= 0.3 && u <= 0.7), 'a small star off the first two generations\' links, or near their ends');
   eq([...new Set(ls.map(([l]) => l))].length, ls.length);
-  const t0 = B(T.con.at) - 0.2;
+  const t0 = B(T.tree.at);
   const s = await sweep(page, t0, B(T.end.fade[1]), 1 / 30, () => { const S = window.SKY, t = window.__t, ln = S.linesAt(t);
-    return S.LINKSTARS.map((q, n) => { const p = S.linkStarAt(n, t), l = ln[q.link], a = S.lightAt(l.i, t), b = S.lightAt(l.j, t);
-      return [p.x, p.y, p.a, l.p * (1 - l.r), a.x, a.y, b.x, b.y]; }); });
-  ls.forEach(([, u], n) => { let lit = -1;
-    s.forEach((f, i) => { const t = t0 + i / 30, [x, y, a, v, ax, ay, bx, by] = f[n];
-      if (a > 0.01) { ok(v >= u - 1e-9, `small star ${n} shows before its stroke reaches it (${t.toFixed(2)})`);
-        ok(segDist(x, y, [ax, ay], [bx, by]) <= 0.5, `small star ${n} off its link (${t.toFixed(2)})`); }
-      if (lit < 0 && v >= u) lit = t;
-      if (lit >= 0 && t >= lit + 0.2 && t < B(T.mark.hit)) ok(a >= 0.9, `small star ${n} not lit at ${t.toFixed(2)}`);
+    return S.LINKSTARS.map((q, n) => { const p = S.linkStarAt(n, t), l = ln[q.link]; return [p.x, p.y, p.a, l.a, l.x0, l.y0, l.x1, l.y1]; }); });
+  ls.forEach(([li], n) => { const tZ = B(g.L[li].k0 + g.L[li].each);
+    s.forEach((f, i) => { const t = t0 + i / 30, [x, y, a, la, ax, ay, bx, by] = f[n];
+      if (t < tZ) ok(a === 0, `small star ${n} before its link is out (${t.toFixed(2)})`);
+      if (a > 0.01) ok(la > 0 && segDist(x, y, [ax, ay], [bx, by]) <= 0.5, `small star ${n} off its link (${t.toFixed(2)})`);
+      if (t >= tZ + 0.4 && t < B(T.mark.hit)) ok(a >= 0.9, `small star ${n} not lit at ${t.toFixed(2)}`);
       if (i > 0) ok(Math.abs(a - s[i - 1][n][2]) <= 0.35, `small star ${n} jumps at ${t.toFixed(2)}`); });
-    ok(lit >= 0, `small star ${n} never lit`); ok(s[s.length - 1][n][2] < 0.01, `small star ${n} still there when the web has gathered`); });
+    ok(s[s.length - 1][n][2] < 0.01, `small star ${n} still there when the tree has gone`); });
 });
 
 /* ---------------- the mark, alone to the end (Task 4) ---------------- */
@@ -607,14 +644,14 @@ check('mark', 'the odd light becomes the mark, landing without overshoot', async
   const z = s[s.length - 1]; ok(Math.hypot(z[3] - LAYOUT[fmt].MK[0], z[4] - LAYOUT[fmt].MK[1]) <= 2, 'off MK');
   ok(s.filter(([t]) => t >= B(T.hit + 1)).every(x => x[5] < 0.01), 'the odd light is still there');
 });
-check('end', 'the mark alone holds to the last frame; the web and the odd light have gone into it, the shooting star long spent', async page => {
+check('end', 'the mark alone holds to the last frame; the tree and the odd light have gone into it, the shooting star long spent', async page => {
   const T = SPEC.timing;
   const s = await sweep(page, B(T.mark.hit), LAST, 1 / 30, () => { const S = window.SKY, t = window.__t;
-    return [t, __vis(document.querySelector('.tz-mark')), Math.max(...S.linesAt(t).map(l => l.p * (1 - l.r) * l.a)),
-      Math.max(...S.NODES.map((_, n) => S.nodeAt(n, t).open * S.nodeAt(n, t).a)), S.meteorAt(t).a, S.lightAt(S.ODD, t).b]; });
+    return [t, __vis(document.querySelector('.tz-mark')), Math.max(...S.linesAt(t).map(l => l.a)),
+      Math.max(...S.NODES.map((_, n) => S.nodeAt(n, t).a)), S.meteorAt(t).a, S.lightAt(S.ODD, t).b]; });
   ok(s.filter(([, m]) => m >= 0.99).length / 30 >= 2.5, 'held < 2.5 s');
   ok(s[s.length - 1][1] >= 0.99, 'not on the last frame');
-  ok(s.filter(([t]) => t >= B(T.end.fade[1])).every(x => x[2] < 0.01 && x[3] < 0.01 && x[4] < 0.01 && x[5] < 0.01), 'the web, the shooting star or the odd light is still there');
+  ok(s.filter(([t]) => t >= B(T.end.fade[1])).every(x => x[2] < 0.01 && x[3] < 0.01 && x[4] < 0.01 && x[5] < 0.01), 'the tree, the shooting star or the odd light is still there');
 });
 
 /* ---------------- runner ---------------- */
@@ -645,17 +682,17 @@ check('end', 'the mark alone holds to the last frame; the web and the odd light 
       if (loadErr) { console.error(loadErr); process.exit(1); }
       const fast = await page.evaluate(([FPS, N]) => {
         const S = window.SKY, out = [];
-        const snap = t => { window.SEEK(t); const m = S.meteorAt(t), b = S.burstAt(t);
-          return { met: m.a > 0.01 ? [m.x, m.y] : null, rib: m.trail > 1 ? [m.tx, m.ty] : null, bur: b.a > 0.01 ? [b.r] : null,
-            ends: S.linesAt(t).map(({ i, j, p, r, a }) => { const v = p * (1 - r); if (a <= 0.01 || v <= 0) return null; const o = S.lightAt(i, t), f = S.lightAt(j, t);
-              return [o.x + (f.x - o.x) * v, o.y + (f.y - o.y) * v]; }),
+        const snap = t => { window.SEEK(t); const m = S.meteorAt(t);
+          return { cam: S.camAt(t), met: m.a > 0.01 ? [m.x, m.y] : null, tail: m.trail > 1 ? [m.tx, m.ty] : null,
+            nodes: S.NODES.map((_, k) => { const q = S.nodeAt(k, t); return q.a > 0.01 ? [q.x, q.y] : null; }),
             rects: [...document.querySelectorAll('.tz-mark')].map(e => { if (__vis(e) <= 0.01) return null;
               const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }) }; };
         const mv = (a, b) => (a && b) ? Math.max(...a.map((v, k) => Math.abs(v - b[k]))) : 0;
         let prev = snap(0);
         for (let f = 0; f < N; f++) { const next = snap((f + 1) / FPS);
-          const d = Math.max(mv(prev.met, next.met), mv(prev.rib, next.rib), mv(prev.bur, next.bur), ...prev.ends.map((e, k) => mv(e, next.ends[k])), ...prev.rects.map((r, k) => mv(r, next.rects[k])));
-          if (d >= 8) out.push(f);
+          const d = Math.max(mv(prev.met, next.met), mv(prev.tail, next.tail), ...prev.nodes.map((e, k) => mv(e, next.nodes[k])), ...prev.rects.map((r, k) => mv(r, next.rects[k])));
+          // the camera's turn moves every point of the sky: the fine stars need the finer blur from 2 px a frame
+          if (d >= 8 || mv(prev.cam, next.cam) >= 2) out.push(f);
           prev = next; }
         return out;
       }, [30, 450]);

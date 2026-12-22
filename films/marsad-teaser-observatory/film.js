@@ -3,95 +3,85 @@
    Plan: docs/superpowers/plans/2026-12-20-marsad-teaser-observatory.md
    The track is the music of the user's clip (2026-12-20; it has no voices), 158.66 BPM, played from 4.44 s and faded
    in over 1.5 s: B(k) = 0.12601 + 0.37817·k s.
-     0.1–1.8   a real night sky fades in with the music (fine stars, the Milky Way, a purple aurora either side), and
-               over the stars the company's data as glowing stars, scattered and twinkling slowly
+     0.1–1.8   a real night sky fades in with the music (fine stars, the Milky Way, a faint purple aurora either side), and
+               over the stars the company's data as glowing stars, scattered and twinkling slowly; the camera, turned a
+               little back from the odd light, moves slowly in towards it the whole time, so the sky has depth
      3.0–6.6   one light blinks, in pairs, off the beat and three beats apart (never at the same place in the bar),
                flaring each time in the clip's soft cross, which peaks with it
-     3.9–7.3   a shooting star swoops in from beyond the top left, trailing three twisting ribbons and glitter: down
-               and along the bottom, round one loop, up the right side and over, and it dives into the light on k19,
-               slowing to rest in it, where it is spent within a beat
-     7.3–8.4   the light bursts: a core that swells and settles, short spiky rays, a shockwave with a ragged glowing edge
-               that grows and fades, sparks that fly out and fade; the light steadies, its cross at its fullest
-     7.7–8.4   Marsad has seen the change: in the music's breakdown sixteen links sweep out of it, all at one speed, and
-               each record they reach lights as a white star; the cross gives way to them
-     9.2–10.1  on the bass return eight children light further out along their records' rays, then the records link
-               round the light: the ontology
-     10.7      the hit, the strongest kick: the web draws back into the centre, the outer links first, and the light
+     3.9–7.3   a real shooting star comes in from beyond the frame's top left: a small white head and a thin tail that
+               tapers and fades behind it, straight across the sky at one speed, brightening as it comes. The camera turns
+               with it from rest and comes to rest on the odd light just as the star goes out in it on k19 (the swoosh),
+               with a small soft flare; its tail fades within a second and a half
+     7.7–9.0   Marsad has seen the change: in the music's breakdown, stars come out of the light one after another and
+               settle beside it, each joined to it by a thin line
+     9.2–10.2  on the bass return more stars come out of those, and a few out of them: an open tree, never a wheel or a ring
+     10.7      the hit, the strongest kick: the tree goes back into the light, the outer stars first, and the light
                becomes the Marsad mark (no overshoot, no punch)
      11.3–15   the mark alone, to the last frame
    The user's changes (2026-12-20): «شيل الكلام ابغاها تصير رمزيه», so no words at all (the link goes in the post's
    caption); «وابغاك توضح ال ontology والترابط إذا مرصد شاف التغيير», so the ontology and its links once Marsad sees it.
-   (2026-12-21) «ابغى اغير الدائره اخليها شهاب»: the ring that caught the light is now a shooting star; then, with a
-   reference clip, «ابغى شي قريب من هذا» and «بنفسجي»: the star swoops in with ribbons and glitter, loops and bursts in
-   the light, and the web is radial, like the clip's, all in Marsad's purples.
-   (2026-12-21) A second reference, «شف هذا كيف واقعي», and option 1: the same story in a real sky. The camera moves
-   slowly in towards the odd light the whole time, so the sky has depth (the lights, the glowing stars, two or three
-   star clusters and the dust stream out from the light, the nearer the faster); the stars are white, the night near
-   black, the aurora stays but much fainter, and the web is the reference's constellation: thin lavender-white lines
-   between white stars, with small stars along its strokes.
+   (2026-12-21) «ابغى اغير الدائره اخليها شهاب»: the ring that caught the light became a shooting star; then a reference
+   clip and «بنفسجي», and a second reference, «شف هذا كيف واقعي» (option 1): the same story in a real sky, white stars on
+   a near-black night, with depth, the aurora much fainter. (2026-12-22) With a photograph of a meteor: «حط الشهاب واقعي
+   بعد، وحط حركاتها واقعية، مو يدور كذا يفحط. ولا تحط عليه أشياء مثل الأنمي كذا هاله», so the star flies straight and is
+   drawn as a real one (no ribbons, glitter, lens star or burst, and no lens flare where it lands); «الشكل الهندسي ... ما
+   يكون في شكل هندسي كذا واضح كذا غريب ... ومو لازم إنك تقفل الدائرة» and «الكاميرا تمشي مع الشهاب بطريقة معينة إلى ما
+   توصل النجمة ويطلع من النجمة نجوم جنبها وتترابط بدون ما يتقفل، بحيث إنه بعدين تروح ويجي علامة مرصد كذا مكانها», so the
+   camera turns with it, and the radial web became an open tree of stars that come out of the light and go back into it.
    Rules: the main theme's exact values; no UI and no text of any kind; nothing pulses on the beat; no shake, whip,
-   spin or flash; in 9:16 the mark and the web stay inside x 90–990, y 250–1520 (social apps cover the rest).
+   spin or flash; in 9:16 the mark and the tree stay inside x 90–990, y 250–1520 (social apps cover the rest).
    Everything on the canvas is a pure function of t on window.SKY, which check.js reads. */
 
 /* ---------------- timing (film beats) and layout ---------------- */
-// meteor: the shooting star comes in on k10 and lands in the light on k19 (the swoosh's beat), its ribbons drawn into
-// the light within trail beats; burst: the light bursts as it lands, its shockwave growing over grow beats and fading
-// over fade; con: the sixteen links out of the light, one every eighth of a beat, all at one speed (web.rate px a
-// beat), so the wave sweeps round it; out: the eight links to the children, the same way, on the bass return; web: the
-// thirty-two links between records, one every thirty-second of a beat, each over half a beat; end.gather: the outer
-// links draw back, then the sixteen
+// cam: the camera turns with the shooting star from its beat to its landing (sine eased, from rest to rest); meteor: in
+// on k10, out in the light on k19 (the swoosh's beat), its head gone by out; tree: the first star out of the light on the
+// breakdown (k20), the second generation from the bass return (k24), the tree whole by k27; end.fold: on the hit the tree
+// goes back into the light, per generation (the first, the second, the third: so the outer stars go first)
 const TM={sky:{in:[0,4.5]},blink:{peaks:[7.5,8.25,10.5,11.25,13.5,14.25,16.5,17.25],steady:[19,20]},
-  flare:{out:[20.5,22.5]},aur:{rise:[13,19]},meteor:{in:10,at:19,trail:2},burst:{at:19,grow:1.5,fade:[19.5,22]},
-  con:{at:20,step:0.125},out:{at:24,step:0.0625},web:{at:25,step:0.03125,each:0.5},mark:{hit:28,land:[28,29.5]},
-  end:{gather:[[28,29],[28.5,29.5]],fade:[28,30],dip:[29,33]}};
+  aur:{rise:[13,19]},cam:{move:[10,19]},meteor:{in:10,at:19,out:19.9},tree:{at:20,bass:24,whole:27},
+  mark:{hit:28,land:[28,29.5]},end:{fold:[[28.5,29.5],[28.25,29.15],[28,28.9]],fade:[28,30],dip:[29,33]}};
 window.TIMING=TM;
 window.CUTS=[];                                   // one continuous shot
-// meteor: the points its path runs through, from beyond the top left, down and along the bottom, round one loop (it
-// crosses its own track), up the right side and over into the light at MK; its head's glow and anamorphic streak (half
-// length); its trail, in seconds of flight; its three ribbons, each [width, sway, offset, sway wavelength, twist
-// wavelength (px), sway speed, twist speed (rad/s)]. burst: the shockwave's radius, the core's, the sparks (how many,
-// their top speed in px/s). web: the ellipse the records fill (semi-axes; in 9:16 the dark channel between the aurora's
-// walls), its seed, the links' speed (px a beat). node: the records' radii (the sixteen, the eight). glob: the star
-// clusters, each [x, y (at t = 0), radius, depth rate k (1/s), stars], clear of the odd light, the web and the mark
-const L16={MK:[960,500],markW:230,
-  meteor:{path:[[-160,170],[280,440],[600,780],[960,910],[1220,870],[1320,740],[1240,620],[1110,660],[1100,810],[1210,940],
-    [1460,930],[1620,720],[1560,360],[1320,220],[1080,290],[960,500]],glow:72,streak:320,trail:0.6,
-    rib:[[40,30,0,430,270,3.2,5],[30,42,16,310,200,-2.6,-4],[22,24,-20,530,340,4.1,6]]},
-  burst:{r:400,core:230,sparks:420,v:1250},web:{ell:[600,370],seed:3141,rate:440},hub:12,node:[11,8],
+// meteor: the way it flies (degrees, clockwise from the right: down and to the right, from beyond the top left), its
+// head's glow radius and its core's; cam: how far the camera turns with it (px, along its flight). tree: the stars that
+// come out of the light, each [the star it comes out of (-1 the odd light, else its index here), direction (degrees),
+// distance (px), the beat it starts out, the beats it takes to settle]: four out of the light, five out of those, four
+// out of them, uneven round it and of different lengths, no two of the first four opposite (so no straight line runs
+// through the light), each branch bending as it goes, open on the side the shooting star came from; R their radii by
+// generation. glob: the star clusters, each [x, y (in the sky at t = 0), radius, depth rate k (1/s), stars], clear of the
+// odd light, the tree and the mark, and in the frame from its first frame (the camera turned away)
+const L16={MK:[960,500],markW:230,meteor:{ang:33,glow:22,core:3.2},cam:480,
+  tree:[[-1,-75,240,20,2],[-1,-20,280,20.4,1.9],[-1,65,260,20.9,1.8],[-1,-170,300,21.4,2.1],
+    [0,-20,200,24,1.3],[1,20,210,24.15,1.3],[2,120,200,24.35,1.3],[3,150,200,24.5,1.3],[0,-130,160,24.7,1.3],
+    [4,35,170,25.3,1.1],[5,85,165,25.45,1.1],[6,175,175,25.65,1.15],[7,170,165,25.8,1.2]],R:[11,8,6.5],hub:12,
   band:[[1500,1080],[480,0]],bandW:150,aur:{ch:[0.26,0.84],rIn:90,rOut:300},cross:[760,170,150],glow:110,
-  glob:[[260,330,55,0.012,480],[1700,840,65,0.009,600],[1580,120,40,0.008,320]]};
-const L916={MK:[540,880],markW:300,
-  meteor:{path:[[-150,380],[200,700],[380,1080],[480,1330],[640,1450],[820,1420],[900,1290],[820,1180],[690,1220],[690,1360],
-    [790,1490],[930,1430],[980,1150],[960,800],[850,560],[680,520],[540,880]],glow:72,streak:240,trail:0.6,
-    rib:[[34,26,0,400,250,3.2,5],[26,36,14,290,190,-2.6,-4],[18,20,-18,500,320,4.1,6]]},
-  burst:{r:360,core:200,sparks:380,v:1100},web:{ell:[300,600],seed:3141,rate:400},hub:12,node:[12,8.5],
+  glob:[[260,330,55,0.012,480],[1180,750,55,0.009,560],[1440,90,40,0.008,320]]};
+const L916={MK:[540,880],markW:300,meteor:{ang:62,glow:22,core:3.2},cam:500,
+  tree:[[-1,-63,250,20,2],[-1,42,230,20.4,1.55],[-1,77,300,20.9,2.1],[-1,-173,215,21.4,1.8],
+    [0,-20,185,24,1.3],[1,5,175,24.15,1.3],[2,130,180,24.35,1.3],[3,-125,170,24.5,1.3],[0,-112,170,24.7,1.3],
+    [4,60,140,25.3,1.1],[5,95,140,25.45,1.1],[6,175,150,25.65,1.15],[7,150,120,25.8,1.2]],R:[12,8.5,7],hub:12,
   band:[[1000,1920],[80,0]],bandW:150,aur:{ch:[0.2,0.8],rIn:90,rOut:320},cross:[470,300,180],glow:90,
-  glob:[[820,260,60,0.012,520],[180,1500,65,0.009,600]]};
+  glob:[[760,230,55,0.012,480],[700,1400,60,0.009,600]]};
 const LAY=M.pick(L16,L916);
 // depth (the user's realistic reference, 2026-12-21): how fast each layer comes towards the camera, as k (1/s): at t a
 // thing is 1/(1 − k t) times as far from the odd light as at t = 0. The sky's lights from far to near (by their z),
 // the glowing stars, the dust (the nearest); at most 2.5 px a frame at the frame's far corner at 15 s
 const DEPTH={light:[0.002,0.03],data:[0.003,0.012],dust:[0.024,0.032]};
-// the web (2026-12-21, from the user's reference clip): sixteen records on rays round the light, clockwise from the top
-// (each ray turned up to 5.7° at random), every other one near (the inner eight, each clear of the mark's box with its
-// glow and 30 px round, and each with a child near the ellipse's edge on its own ray) and the rest further out. The
-// rays keep their order, so links between neighbouring rays never cross
-const WEB=(()=>{
-  const r=M.mulberry(LAY.web.seed), [mx,my]=LAY.MK, [ex,ey]=LAY.web.ell, con=[], out=[];
-  const hw=LAY.markW/2+LAY.node[0]+30, hh=LAY.markW*1637/2145/2+LAY.node[0]+30;
-  for(let m=0;m<16;m++){
-    const th=-Math.PI/2+m*Math.PI/8+(r()-0.5)*0.2, c=Math.cos(th), s=Math.sin(th), E=1/Math.hypot(c/ex,s/ey);
-    const box=Math.min(hw/Math.max(1e-6,Math.abs(c)),hh/Math.max(1e-6,Math.abs(s))), rin=Math.max(box,0.4*E*(0.94+0.12*r()));
-    const rad=m%2?(rin+0.6*(E-rin))*(0.92+0.12*r()):rin;
-    con.push([mx+c*rad,my+s*rad]);
-    if(m%2===0){const rc=0.98*E*(0.92+0.08*r());out.push([mx+c*rc,my+s*rc]);}
-  }
-  return {con,out};
-})();
-const NODEP=[...WEB.con,...WEB.out];             // the records' places
+// the tree where it settles: each star's place and generation, and its link's two ends (the lights, the glowing stars
+// and the clusters keep clear of these)
+const TREE=(()=>{const out=[];for(const [pi,ang,d,k,each] of LAY.tree){const [px,py]=pi<0?LAY.MK:out[pi].p, th=ang*Math.PI/180;
+  out.push({pi,lv:pi<0?1:out[pi].lv+1,p:[px+d*Math.cos(th),py+d*Math.sin(th)],from:[px,py],k,each});}return out;})();
+const NODEP=TREE.map(n=>n.p), TSEG=TREE.map(n=>[n.from,n.p]);
 
 /* ---------------- helpers (the 48 s film's, films/style-jupiter/film.js, sized to M.W × M.H) ---------------- */
 const W=M.W, H=M.H;
+// the camera's turn (2026-12-22): at rest before the shooting star comes it looks PAN0 px back along the star's flight
+// (UM), so the sky it shows then runs PX further left and PY further up (even, so the half-size layers keep the frame's
+// own texel grid); everything at infinity is laid out over the sky XW × XH from (−PX, −PY), XA times the frame's area,
+// and shifted on screen by SKY.camAt(t)
+const UM=[Math.cos(LAY.meteor.ang*Math.PI/180),Math.sin(LAY.meteor.ang*Math.PI/180)];
+const PAN0=[Math.round(LAY.cam*UM[0]),Math.round(LAY.cam*UM[1])], PX=2*Math.ceil((PAN0[0]+8)/2), PY=2*Math.ceil((PAN0[1]+8)/2);
+const XW=W+PX, XH=H+PY, XA=XW*XH/(W*H);
 const B=M.B, S8=M.S8, ez=M.ez, P=M.P, st=M.st, lerp=M.lerp;
 const f1=x=>(+x).toFixed(1), f2=x=>(+x).toFixed(2), f3=x=>(+x).toFixed(3);
 const dec=(t,a,b)=>ez.dec(P(t,a,b)), io=(t,a,b)=>ez.ioC(P(t,a,b));
@@ -132,16 +122,16 @@ const mark=(parent,w)=>{const e=M.el('div','jmark',`<img class="gl" src="assets_
   st(e,{width:w+'px',height:f1(w*1637/2145)+'px'});return {e,m:e.querySelector('.m'),gl:e.querySelector('.gl')};};
 
 /* ================= the sky (k−1 to the end): a real night sky, a purple aurora, and the company's data as lights ================= */
-// The user's sky (2026-12-20). Stars like their first reference, a real night sky: thousands of fine, crisp points that
-// never move and a faint Milky Way with dark dust lanes. Over them a purple aurora like their second reference: nebula
-// clouds from deep indigo through violet and magenta to pink-white cores, here flowing slowly (calm, as the theme asks)
-// round a dark middle that keeps the odd light, the constellation and the type clear.
+// The user's sky (2026-12-20). Stars like their first reference, a real night sky: thousands of fine, crisp points and
+// a faint Milky Way with dark dust lanes. Over them a purple aurora like their second reference: nebula clouds from
+// deep indigo through violet and magenta to pink-white cores, here flowing slowly (calm, as the theme asks) round a dark
+// middle that keeps the odd light and the tree clear.
 //   STARC  the fine stars (FIELD), drawn once at full size     BANDC  the Milky Way's glow, drawn once at half size
 //   TEXA, TEXB  two cloud textures drawn once at half size, that drift, turn and breathe under MASK, a fixed matte
-// LIGHTS are the brighter stars, the company's data: the ordinary lights first, then the odd light (ODD, fixed on MK),
-// then the sixteen records the odd light links to first (CON), then the eight further out (OUT). The ordinary lights
-// stream out from the odd light as the camera moves in, the nearer the faster (z from 0.3, far, to 1, near; k from
-// DEPTH.light); the odd light and the records are at infinity and never move.
+// All of it is laid out over the sky the camera's turn shows (XW × XH from −PX, −PY) and shifted on screen by the turn.
+// LIGHTS are the brighter stars, the company's data: the ordinary lights first, then the odd light (ODD, on MK in the
+// sky), then the stars of the tree. The ordinary lights stream out from the odd light as the camera moves in, the nearer
+// the faster (z from 0.3, far, to 1, near; k from DEPTH.light); the odd light and the tree are at infinity.
 const NZ=(()=>{const r=M.mulberry(4242),P=new Uint8Array(512),V=new Float32Array(256);
   for(let i=0;i<256;i++){P[i]=i;V[i]=r();}
   for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1)),k=P[i];P[i]=P[j];P[j]=k;}
@@ -161,36 +151,38 @@ function bandAt(X,Y){
   const ln=sm(0.8,0.95,1-Math.abs(2*NZ.fbm(X/120+3,Y/120-2,4)-1))*Math.exp(-0.5*q*q);
   return {pr,cl,ln};
 }
-const BANDC=(()=>{const bw=Math.ceil(W/2),bh=Math.ceil(H/2),im=new ImageData(bw,bh),D=im.data;
-  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const {pr,cl,ln}=bandAt(2*x+1,2*y+1),I=0.17*pr*(0.35+1.1*cl*cl)*(1-0.85*ln),i=4*(y*bw+x);
+const BANDC=(()=>{const bw=Math.ceil(XW/2),bh=Math.ceil(XH/2),im=new ImageData(bw,bh),D=im.data;
+  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const {pr,cl,ln}=bandAt(2*x+1-PX,2*y+1-PY),I=0.17*pr*(0.35+1.1*cl*cl)*(1-0.85*ln),i=4*(y*bw+x);
     D[i]=Math.round(lerp(58,104,cl)*I);D[i+1]=Math.round(lerp(54,98,cl)*I);D[i+2]=Math.round(lerp(78,122,cl)*I);D[i+3]=255;}
   return canvasOf(im);})();
-// the fine stars: integer pixel positions, so each is one crisp point; most are faint, a quarter are bright; colours
-// as in a real sky (mostly white, some blue-white, a few warm); the band holds more of them, its lanes hide some
+// the fine stars: integer pixel positions in the sky (from −PX, −PY), so each is one crisp point; most are faint, a
+// quarter are bright; colours as in a real sky (mostly white, some blue-white, a few warm); the band holds more of
+// them, its lanes hide some. The frame's 8,000 as approved (2026-12-21), then the sky the turn shows round it, as dense
 const FIELD=[];
 const STARC=(()=>{
-  const r=M.mulberry(1977), [mx,my]=LAY.MK;
+  const [mx,my]=LAY.MK;
   const COL=[[214,216,255],[255,255,255],[255,244,228],[255,224,194],[255,198,180]], CW=[0.3,0.45,0.17,0.07,0.01];
   const pick=u=>{let k=0,s=CW[0];while(u>s&&k<4)s+=CW[++k];return COL[k];};
-  while(FIELD.length<8000){
-    const x=Math.floor(r()*W), y=Math.floor(r()*H), u=r(), v=r(), w=r(), bd=bandAt(x+0.5,y+0.5);
-    if(FIELD.length>=5600&&v>bd.pr*(0.5+0.8*bd.cl)*(1-0.8*bd.ln))continue;          // the band's own stars
+  const add=(x,y,u,v,w,band)=>{const bd=bandAt(x+0.5,y+0.5);
+    if(band&&v>bd.pr*(0.5+0.8*bd.cl)*(1-0.8*bd.ln))return false;                     // the band's own stars
     let b=u*u*(1-0.5*bd.ln);
     const dm=Math.hypot(x+0.5-mx,y+0.5-my);
-    if(dm<22)continue;
+    if(dm<22)return false;
     if(dm<90)b=Math.min(b,0.1);                                                       // the odd light stands alone
-    if(NODEP.some(([cx,cy])=>Math.hypot(x+0.5-cx,y+0.5-cy)<26))b=Math.min(b,0.18);    // so do the records'
-    FIELD.push({x,y,b,c:pick(w)});
-  }
-  const im=new ImageData(W,H), D=im.data;
-  const px=(x,y,c,a)=>{if(x<0||y<0||x>=W||y>=H)return;const i=4*(y*W+x),a8=Math.round(255*Math.min(1,a));if(a8<=D[i+3])return;
+    if(NODEP.some(([cx,cy])=>Math.hypot(x+0.5-cx,y+0.5-cy)<26))b=Math.min(b,0.18);    // so do the tree's stars
+    FIELD.push({x,y,b,c:pick(w)});return true;};
+  {const r=M.mulberry(1977);let n=0;while(n<8000){const x=Math.floor(r()*W), y=Math.floor(r()*H), u=r(), v=r(), w=r();if(add(x,y,u,v,w,n>=5600))n++;}}
+  {const r=M.mulberry(1978), NX=Math.round(8000*(XA-1));let n=0;
+   while(n<NX){const x=Math.floor(r()*XW)-PX, y=Math.floor(r()*XH)-PY, u=r(), v=r(), w=r();if(x>=0&&y>=0)continue;if(add(x,y,u,v,w,n>=0.7*NX))n++;}}
+  const im=new ImageData(XW,XH), D=im.data;
+  const px=(x,y,c,a)=>{x+=PX;y+=PY;if(x<0||y<0||x>=XW||y>=XH)return;const i=4*(y*XW+x),a8=Math.round(255*Math.min(1,a));if(a8<=D[i+3])return;
     D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=a8;};
   for(const {x,y,b,c} of FIELD){px(x,y,c,b);
     if(b>0.3){const h=0.3*b;px(x-1,y,c,h);px(x+1,y,c,h);px(x,y-1,c,h);px(x,y+1,c,h);}
     if(b>0.55){const h=0.11*b;px(x-1,y-1,c,h);px(x+1,y-1,c,h);px(x-1,y+1,c,h);px(x+1,y+1,c,h);}}
   const cs=canvasOf(im), sg=cs.getContext('2d');sg.globalCompositeOperation='lighter';
-  for(const {x,y,b,c} of FIELD)if(b>0.86){const gr=sg.createRadialGradient(x+0.5,y+0.5,0,x+0.5,y+0.5,4);
-    gr.addColorStop(0,`rgba(${c},${f3(0.22*b)})`);gr.addColorStop(1,`rgba(${c},0)`);sg.fillStyle=gr;sg.fillRect(x-4,y-4,9,9);}
+  for(const {x,y,b,c} of FIELD)if(b>0.86){const X=x+PX, Y=y+PY, gr=sg.createRadialGradient(X+0.5,Y+0.5,0,X+0.5,Y+0.5,4);
+    gr.addColorStop(0,`rgba(${c},${f3(0.22*b)})`);gr.addColorStop(1,`rgba(${c},0)`);sg.fillStyle=gr;sg.fillRect(X-4,Y-4,9,9);}
   return cs;})();
 // a cloud texture, tw × th texels with features about S texels across: gently domain-warped fractal noise (soft,
 // billowing shapes, not marbled veins), its density the lo-hi percentiles of the field, eased so most of a cloud is dim
@@ -198,13 +190,17 @@ const STARC=(()=>{
 // pink and a lighter pink in the hearts, soft dark lanes; then the clouds' own glow (a blurred copy) laid over
 // them, as in a photograph of a nebula; then a black point (the real sky, 2026-12-21): where its luma is under
 // floor[0] a cloud is black, over floor[1] it is whole, eased between, so its faint veil no longer greys the night
-function nebula(seed,tw,th,S,warp,lo,hi,glow,floor){
+// win [x, y, w, h]: the texels of the frame's texture as approved (2026-12-21) inside this bigger one, whose noise and
+// levels it keeps, so the clouds in the frame are the same and the sky round it carries on from them
+function nebula(seed,tw,th,S,warp,lo,hi,glow,floor,win){
+  const [wx,wy,ww,wh]=win||[0,0,tw,th];
   const N=tw*th, f=new Float32Array(N), h=new Float32Array(N), ln=new Float32Array(N), o=seed*17.31;
-  for(let y=0;y<th;y++)for(let x=0;x<tw;x++){const px=x/S+o, py=y/S-0.7*o, i=y*tw+x;
+  for(let y=0;y<th;y++)for(let x=0;x<tw;x++){const px=(x-wx)/S+o, py=(y-wy)/S-0.7*o, i=y*tw+x;
     const q0=NZ.fbm(px,py,4), q1=NZ.fbm(px+5.2,py+1.3,4);
     f[i]=NZ.fbm(px+warp*q0,py+warp*q1,6); h[i]=sm(0.35,0.65,NZ.fbm(0.55*px+9.1,0.55*py-4.4,3));
     ln[i]=NZ.fbm(2.4*px+1.5*q1,2.4*py+1.5*q0,4);}
-  const srt=Float32Array.from(f.filter((_,i)=>i%7===0)).sort(), a=srt[Math.floor(lo*srt.length)], b=srt[Math.floor(hi*srt.length)];
+  const smp=[];for(let y=0;y<wh;y++)for(let x=0;x<ww;x++)if((y*ww+x)%7===0)smp.push(f[(y+wy)*tw+x+wx]);
+  const srt=Float32Array.from(smp).sort(), a=srt[Math.floor(lo*srt.length)], b=srt[Math.floor(hi*srt.length)];
   const C0=[26,11,61], CB=[74,52,214], CM=[198,52,232], CP=[230,104,250], CW=[250,140,250];
   const im=new ImageData(tw,th), D=im.data;
   for(let i=0;i<N;i++){const v=Math.pow(Math.min(1,Math.max(0,(f[i]-a)/(b-a))),1.35);
@@ -222,14 +218,16 @@ function nebula(seed,tw,th,S,warp,lo,hi,glow,floor){
     x.putImageData(im,0,0);}
   return cv;
 }
-const TSW=1.36*W, TSH=1.36*H, TTW=Math.ceil(TSW/2), TTH=Math.ceil(TSH/2);     // the textures cover the frame as they move
-const TEXA=nebula(3,TTW,TTH,300,1.6,0.22,0.97,0.3,[32,90]), TEXB=nebula(8,TTW,TTH,170,2.2,0.5,0.995,0.25,[32,90]);
+// the textures cover the frame as they move (1.36 times it), grown by the turn's margins on every side, centred on it
+const TSW0=1.36*W, TSH0=1.36*H, TTW0=Math.ceil(TSW0/2), TTH0=Math.ceil(TSH0/2), OX=PX/2, OY=PY/2;
+const TTW=TTW0+2*OX, TTH=TTH0+2*OY, TSW=TTW*TSW0/TTW0, TSH=TTH*TSH0/TTH0, WIN=[OX,OY,TTW0,TTH0];
+const TEXA=nebula(3,TTW,TTH,300,1.6,0.22,0.97,0.3,[32,90],WIN), TEXB=nebula(8,TTW,TTH,170,2.2,0.5,0.995,0.25,[32,90],WIN);
 // the matte: the clouds stand as two walls, left and right, and part down the middle, where the type, the odd light,
 // the constellation and the end card live (as in the reference, a channel of open sky between them); each wall's edge
 // wanders with height and bulges in and out, a faint veil of cloud crosses the channel, and the sky right round the
 // odd light is clear
-const MASK=(()=>{const mw=Math.ceil(W/2),mh=Math.ceil(H/2),im=new ImageData(mw,mh),D=im.data,A=LAY.aur,[mx,my]=LAY.MK;
-  for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const X=2*x+1,Y=2*y+1,side=X<W/2?0:1;
+const MASK=(()=>{const mw=Math.ceil(XW/2),mh=Math.ceil(XH/2),im=new ImageData(mw,mh),D=im.data,A=LAY.aur,[mx,my]=LAY.MK;
+  for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const X=2*x+1-PX,Y=2*y+1-PY,side=X<W/2?0:1;
     const u=Math.abs(X-W/2)/(W/2)+0.3*(NZ.fbm(Y/420+3.3+7*side,0.5+side,3)-0.5)+0.5*(NZ.fbm(X/520+21,Y/520+5,3)-0.5);
     const r=sm(A.rIn,A.rOut,Math.hypot(X-mx,Y-my));
     let e=sm(A.ch[0],A.ch[1],u)*r;
@@ -240,41 +238,43 @@ const SKY=(()=>{
   const r=M.mulberry(2026), [mx,my]=LAY.MK, TAU=2*Math.PI;
   const segD=(x,y,[ax,ay],[bx,by])=>{const vx=bx-ax,vy=by-ay,u=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/((vx*vx+vy*vy)||1)));
     return Math.hypot(x-ax-u*vx,y-ay-u*vy);};
+  const side=(a,b,c)=>Math.sign((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));
+  // how near two segments come (0 where they cross)
+  const segSeg=(a,b,c,d)=>side(a,b,c)*side(a,b,d)<0&&side(c,d,a)*side(c,d,b)<0?0
+    :Math.min(segD(a[0],a[1],c,d),segD(b[0],b[1],c,d),segD(c[0],c[1],a,b),segD(d[0],d[1],a,b));
+  // the camera's turn (2026-12-22, «الكاميرا تمشي مع الشهاب ... إلى ما توصل النجمة»): at rest it looks PAN0 back along the
+  // shooting star's flight; from the star's beat it turns with it, from rest to rest (a sine ease, under 8 px a frame),
+  // and comes to rest on the odd light as the star goes out in it. camAt(t): how far the turn shifts the sky on screen
+  const C0=B(TM.cam.move[0]), C1=B(TM.cam.move[1]);
+  const camAt=t=>{if(t<=C0)return [PAN0[0],PAN0[1]];if(t>=C1)return [0,0];const k=1-ez.sin(P(t,C0,C1));return [PAN0[0]*k,PAN0[1]*k];};
   // the camera moves slowly in towards the odd light (the user's realistic reference, 2026-12-21): a thing with depth
-  // rate k seen at (x0, y0) at t = 0 is at fly(x0, y0, k, t), 1/(1 − k t) times as far from the odd light, and looks that
-  // much nearer (f); k = 0 is at infinity (the fine stars, the Milky Way, the aurora, the odd light and the records)
+  // rate k at (x0, y0) in the sky at t = 0 is at fly(x0, y0, k, t), 1/(1 − k t) times as far from the odd light, and looks
+  // that much nearer (f); k = 0 is at infinity (the fine stars, the Milky Way, the aurora, the odd light, the tree and the
+  // shooting star). On screen the turn then shifts it: at(x0, y0, k, t)
   const fly=(x0,y0,k,t)=>{const f=1/(1-k*t);return [mx+(x0-mx)*f,my+(y0-my)*f,f];};
+  const at=(x0,y0,k,t)=>{const [x,y,f]=fly(x0,y0,k,t), c=camAt(t);return [x+c[0],y+c[1],f];};
   // a real sky's colours: mostly white, some blue-white, a few warm
   const LIGHTS=[], TINTL=[[255,255,255],[222,232,255],[255,244,230],[255,226,200]];
-  // keep a clear field round the odd light, and round every record while the web is up (7-12 s), as the lights stream out
-  while(LIGHTS.length<234){
-    const x=r()*W, y=r()*H, u=r(), z=0.3+0.7*u*u, s=1.1+1.5*r(), ph=r()*TAU, pd=3+4*r(), k=lerp(DEPTH.light[0],DEPTH.light[1],u), cw=r();
-    const [ax,ay]=fly(x,y,k,7), [bx,by]=fly(x,y,k,12);
-    if(Math.hypot(x-mx,y-my)<80||NODEP.some(([cx,cy])=>segD(cx,cy,[ax,ay],[bx,by])<40))continue;
+  // over the whole sky the turn shows; clear of the odd light, and while the tree is out (from half a beat before its
+  // first star to its end) 40 px off its stars and 14 px off its links along their paths, so none crowds or crosses it
+  const TT0=B(TM.tree.at-0.5), TT1=B(TM.end.fade[1]);
+  while(LIGHTS.length<Math.round(234*XA)){
+    const x=r()*XW-PX, y=r()*XH-PY, u=r(), z=0.3+0.7*u*u, s=1.1+1.5*r(), ph=r()*TAU, pd=3+4*r(), k=lerp(DEPTH.light[0],DEPTH.light[1],u), cw=r();
+    const a=fly(x,y,k,TT0), b=fly(x,y,k,TT1);
+    if(Math.hypot(x-mx,y-my)<80||NODEP.some(([cx,cy])=>segD(cx,cy,a,b)<40)||TSEG.some(([p,q])=>segSeg(a,b,p,q)<14))continue;
     LIGHTS.push({x,y,z,s,ph,pd,k,c:TINTL[cw<0.5?0:cw<0.8?1:cw<0.95?2:3]});
   }
   const ODD=LIGHTS.length;LIGHTS.push({x:mx,y:my,z:1,s:2.6,ph:0,pd:5,k:0,c:TINTL[0]});
-  const CON=WEB.con.map(([x,y])=>{LIGHTS.push({x,y,z:0.9,s:2.4,ph:r()*TAU,pd:3+4*r(),k:0,c:TINTL[0]});return LIGHTS.length-1;});
-  // the eight children, lights like the sixteen (their own seed)
-  const ro=M.mulberry(2061);
-  const OUT=WEB.out.map(([x,y])=>{LIGHTS.push({x,y,z:0.85,s:2.2,ph:ro()*TAU,pd:3+4*ro(),k:0,c:TINTL[0]});return LIGHTS.length-1;});
-  // the ontology (the user's changes, 2026-12-20 and 21): the records (NODES: the sixteen, then the eight; k, the beat
-  // their link reaches them) and the links (LINKS: lv 1 from the odd light to the sixteen, sweeping round it from the
-  // breakdown; lv 2 from the inner eight to their children, on the bass return; lv 3 between records, once both are
-  // lit: each record to its neighbour round the light, and each child to the records on the rays either side of its own)
-  const NODES=[...CON.map(i=>({i,lv:1,R:LAY.node[0]})),...OUT.map(i=>({i,lv:2,R:LAY.node[1]}))];
-  const len=(i,j)=>Math.hypot(LIGHTS[j].x-LIGHTS[i].x,LIGHTS[j].y-LIGHTS[i].y);
-  const LINKS=[...CON.map((j,m)=>({i:ODD,j,lv:1,k0:TM.con.at+TM.con.step*m,each:len(ODD,j)/LAY.web.rate})),
-    ...OUT.map((j,q)=>({i:CON[2*q],j,lv:2,k0:TM.out.at+TM.out.step*q,each:len(CON[2*q],j)/LAY.web.rate}))];
-  const lit=i=>{const l=LINKS.find(l=>l.lv<3&&l.j===i);return l.k0+l.each;};
-  [...CON.map((c,m)=>[c,CON[(m+1)%16]]),...OUT.flatMap((c,q)=>[[c,CON[(2*q+15)%16]],[c,CON[(2*q+1)%16]]])]
-    .sort((a,b)=>Math.max(lit(a[0]),lit(a[1]))-Math.max(lit(b[0]),lit(b[1])))
-    .forEach(([i,j],m)=>LINKS.push({i,j,lv:3,k0:TM.web.at+TM.web.step*m,each:TM.web.each}));
-  NODES.forEach(n=>{n.k=lit(n.i);});
-  // the data, as glowing stars (the user's change, 2026-12-20: «غير هذي وخلها نجوم مضيئة» turned the clip's streaks,
-  // chips, shelves and columns into stars): brighter than the sky's stars, each a white core in a soft halo, the larger
-  // ones with four thin spikes; scattered over the sky, never in clumps, clear of the odd light, the web (its records
-  // and its links) and the mark, along their paths as the camera moves in. Their own seed
+  // the tree (2026-12-22, «ويطلع من النجمة نجوم جنبها وتترابط بدون ما يتقفل»): NODES, each a star that comes out of
+  // another (its parent: the odd light for the first four) from beat k over each beats and settles at (x, y); LINKS, in
+  // the same order, each joining a star to the one it came out of. Each star is a light too, where it is now (NIDX maps
+  // a light to its star)
+  const ro=M.mulberry(2061), NIDX=new Map();
+  const NODES=TREE.map((n,m)=>{const i=LIGHTS.length;NIDX.set(i,m);
+    LIGHTS.push({x:n.p[0],y:n.p[1],z:0.9,s:2.4,ph:ro()*TAU,pd:3+4*ro(),k:0,c:TINTL[0]});
+    return {i,lv:n.lv,R:LAY.R[n.lv-1],k:n.k,each:n.each,x:n.p[0],y:n.p[1]};});
+  NODES.forEach((n,m)=>{n.parent=TREE[m].pi<0?ODD:NODES[TREE[m].pi].i;});
+  const LINKS=NODES.map(n=>({i:n.parent,j:n.i,lv:n.lv,k0:n.k,each:n.each}));
   // the star clusters (the reference's): globular and white, a few hundred points each in a Plummer profile cut at R
   // (half of them within 0.4 R), a few warm, in a faint unresolved glow; each comes slowly towards the camera (k)
   const rq=M.mulberry(1846), GLOBS=LAY.glob.map(([x,y,R,k,n])=>{const a=R/3.2, pts=[];
@@ -283,25 +283,25 @@ const SKY=(()=>{
     return {x,y,R,k,z:0.55,stars:n,pts};});
   // the dust: fine specks right by the camera, the nearest layer (k from DEPTH.dust), each twinkling slowly
   const ru=M.mulberry(77), DUST=[];
-  for(let n=0;n<170;n++)DUST.push({x:ru()*W,y:ru()*H,s:0.8+ru()*1.9,k:lerp(DEPTH.dust[0],DEPTH.dust[1],ru()),ph:ru()*TAU,f:0.4+ru()*0.6});
-  // the data as glowing stars: real star colours (white, blue-white, a few warm)
+  for(let n=0;n<Math.round(170*XA);n++)DUST.push({x:ru()*XW-PX,y:ru()*XH-PY,s:0.8+ru()*1.9,k:lerp(DEPTH.dust[0],DEPTH.dust[1],ru()),ph:ru()*TAU,f:0.4+ru()*0.6});
+  // the data, as glowing stars (the user's change, 2026-12-20: «غير هذي وخلها نجوم مضيئة» turned the clip's streaks,
+  // chips, shelves and columns into stars): brighter than the sky's stars, each a white core in a soft halo, the larger
+  // ones with four thin spikes; scattered over the sky, never in clumps, clear of the odd light and the mark; real star
+  // colours (white, blue-white, a few warm). Their own seed
   const rd=M.mulberry(1984), DATA=[], TINT=[[255,255,255],[236,240,255],[214,226,255],[255,244,232],[255,232,212]];
   const MW2=LAY.markW/2, MH2=LAY.markW*1637/2145/2;
-  const seg=(x,y,[ax,ay],[bx,by])=>{const vx=bx-ax,vy=by-ay,u=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy)));
-    return Math.hypot(x-ax-u*vx,y-ay-u*vy);};
-  const at0=i=>[LIGHTS[i].x,LIGHTS[i].y], SEGS=LINKS.map(l=>[at0(l.i),at0(l.j)]);
-  // a glowing star streams out with the camera too (k), so it keeps clear of the records and the links along its path
-  // while the web is up (from half a second before the first link until the web has gathered), and of the clusters
-  // the whole time (every 0.25 s)
-  const TW=[], TA=[];for(let t=B(TM.con.at)-0.5;t<=B(TM.end.fade[1])+1e-9;t+=0.25)TW.push(t);for(let t=0;t<15;t+=0.25)TA.push(t);
-  const keep=(x,y,k,e)=>Math.hypot(x-mx,y-my)>=100+e&&!(Math.abs(x-mx)<MW2+e+24&&Math.abs(y-my)<MH2+e+24)&&x-e>6&&x+e<W-6&&y-e>6&&y+e<H-6
-    &&TW.every(t=>{const [px,py]=fly(x,y,k,t);return NODEP.every(p=>Math.hypot(px-p[0],py-p[1])>=56+e)&&SEGS.every(([a,b])=>seg(px,py,a,b)>=30+e);})
+  // a glowing star streams out with the camera too (k), so it keeps clear of the tree's stars and links along its path
+  // while the tree is out (from half a second before its first star until it has gone), and of the clusters the whole
+  // time (every 0.25 s)
+  const TW=[], TA=[];for(let t=B(TM.tree.at)-0.5;t<=TT1+1e-9;t+=0.25)TW.push(t);for(let t=0;t<15;t+=0.25)TA.push(t);
+  const keep=(x,y,k,e)=>Math.hypot(x-mx,y-my)>=100+e&&!(Math.abs(x-mx)<MW2+e+24&&Math.abs(y-my)<MH2+e+24)&&x-e>6-PX&&x+e<W-6&&y-e>6-PY&&y+e<H-6
+    &&TW.every(t=>{const [px,py]=at(x,y,k,t);return NODEP.every(p=>Math.hypot(px-p[0],py-p[1])>=56+e)&&TSEG.every(([a,b])=>segD(px,py,a,b)>=30+e);})
     &&TA.every(t=>{const [px,py]=fly(x,y,k,t);return GLOBS.every(c=>{const [qx,qy,qf]=fly(c.x,c.y,c.k,t);return Math.hypot(px-qx,py-qy)>=c.R*qf+e+14;});});
   const onBeat=t=>{const k=(t-B(0))/(B(1)-B(0));return Math.abs(k-Math.round(k))<0.18;};
   const glintTimes=[];
-  for(let tries=0;DATA.length<LAY.glow&&tries<40000;tries++){
+  for(let tries=0;DATA.length<Math.round(LAY.glow*XA)&&tries<60000;tries++){
     // spikes on a few of the brightest only, as on a photograph's brightest stars
-    const x=rd()*W, y=rd()*H, z=0.35+0.65*rd(), r=1.1+1.2*z, R=Math.round(Math.max(3.4*r,6+9*z*z)), spike=rd()<(z>=0.8?0.3:0)?Math.round(8+16*z):0;
+    const x=rd()*XW-PX, y=rd()*XH-PY, z=0.35+0.65*rd(), r=1.1+1.2*z, R=Math.round(Math.max(3.4*r,6+9*z*z)), spike=rd()<(z>=0.8?0.3:0)?Math.round(8+16*z):0;
     const k=lerp(DEPTH.data[0],DEPTH.data[1],(z-0.35)/0.65);
     if(!keep(x,y,k,Math.max(R,spike))||DATA.some(d=>Math.hypot(d.x-x,d.y-y)<40))continue;
     const c=rd(), col=TINT[c<0.45?0:c<0.68?1:c<0.84?2:c<0.94?3:4];
@@ -320,136 +320,89 @@ const SKY=(()=>{
   const blink=t=>Math.max(0,...PEAKS.map(p=>env(t-p)));
   const base=z=>0.16+0.62*(z-0.3)/0.7;
   const fold=t=>dec(t,B(TM.mark.hit),B(TM.mark.hit+1));            // the odd light folding into the mark
-  const dim=t=>lerp(1,0.6,dec(t,B(TM.end.fade[0]),B(TM.end.fade[1])));   // the sky dims to 60 % as the web gathers
+  const dim=t=>lerp(1,0.6,dec(t,B(TM.end.fade[0]),B(TM.end.fade[1])));   // the sky dims to 60 % as the tree goes back
   const oddRaw=t=>Math.max(0.55+0.45*blink(t),lerp(0.55,1,ez.dec(P(t,B(TM.blink.steady[0]),B(TM.blink.steady[1])))));
+  // a light where it is now: a star of the tree where it has come out to; the odd light where the turn puts it, going
+  // into the mark from the hit; an ordinary light streaming out, a slow twinkle (3-7 s, never on the beat), brighter as
+  // it nears, dimming with the sky
   function lightAt(i,t){
-    const L=LIGHTS[i], [x,y,f]=fly(L.x,L.y,L.k,t);
-    let b=i===ODD?oddRaw(t)
-      :base(L.z)*(0.85+0.15*Math.sin(TAU*t/L.pd+L.ph))*Math.pow(f,0.7);   // a slow twinkle, 3-7 s, never on the beat; brighter as it nears
-    // from the hit the odd light goes into the mark, and every other light dims with the sky
-    b*=i===ODD?1-fold(t):dim(t);
-    return {x,y,f,b:Math.min(1,b*ramp(t))};
+    if(NIDX.has(i)){const q=nodeAt(NIDX.get(i),t);return {x:q.x,y:q.y,f:1,b:q.a};}
+    if(i===ODD){const c=camAt(t);return {x:mx+c[0],y:my+c[1],f:1,b:Math.min(1,oddRaw(t)*(1-fold(t))*ramp(t))};}
+    const L=LIGHTS[i], [x,y,f]=at(L.x,L.y,L.k,t);
+    return {x,y,f,b:Math.min(1,base(L.z)*(0.85+0.15*Math.sin(TAU*t/L.pd+L.ph))*Math.pow(f,0.7)*dim(t)*ramp(t))};
   }
   // a cluster and a speck of dust on the camera's way in (the dust does not dim: it is by the camera)
-  const globAt=(n,t)=>{const c=GLOBS[n], [x,y,f]=fly(c.x,c.y,c.k,t);return {x,y,s:f,a:ramp(t)*dim(t)};};
-  const dustAt=(n,t)=>{const d=DUST[n], [x,y,f]=fly(d.x,d.y,d.k,t);return {x,y,f,a:0.27*(0.55+0.45*Math.sin(t*d.f*2+d.ph))*ramp(t)};};
-  // the shooting star (the user's changes, 2026-12-21: «ابغى اغير الدائره اخليها شهاب», instead of the ring; then their
-  // reference clip, «ابغى شي قريب من هذا»): its path a smooth curve through LAY.meteor.path (centripetal Catmull-Rom, so
-  // no cusps or overshoot at the tight turns), measured along its length; from its beat it runs at one speed, wholly
-  // beyond the frame with its glow at first, and over the last quarter of its flight slows evenly to rest in the light
-  // on beat 19 (the swoosh's); landed, it sinks into the light within a beat (a)
-  const MP=LAY.meteor.path, PS=[];
-  {const n=MP.length, ext=[[2*MP[0][0]-MP[1][0],2*MP[0][1]-MP[1][1]],...MP,[2*MP[n-1][0]-MP[n-2][0],2*MP[n-1][1]-MP[n-2][1]]];
-   const kn=(a,b)=>Math.sqrt(Math.hypot(b[0]-a[0],b[1]-a[1]))||1e-4;
-   const L=(a,b,ta,tb,t)=>[((tb-t)*a[0]+(t-ta)*b[0])/(tb-ta),((tb-t)*a[1]+(t-ta)*b[1])/(tb-ta)];
-   for(let i=1;i+2<ext.length;i++){const p0=ext[i-1],p1=ext[i],p2=ext[i+1],p3=ext[i+2],t1=kn(p0,p1),t2=t1+kn(p1,p2),t3=t2+kn(p2,p3);
-     for(let k=i===1?0:1;k<=160;k++){const t=t1+(t2-t1)*k/160, A1=L(p0,p1,0,t1,t), A2=L(p1,p2,t1,t2,t), A3=L(p2,p3,t2,t3,t);
-       PS.push(L(L(A1,A2,0,t2,t),L(A2,A3,t1,t3,t),t1,t2,t));}}}
-  const CL=[0];for(let k=1;k<PS.length;k++)CL.push(CL[k-1]+Math.hypot(PS[k][0]-PS[k-1][0],PS[k][1]-PS[k-1][1]));
-  const LEN=CL[CL.length-1];
-  // the point at arc length s along the path, and the path's direction there
-  function pathAt(s){
-    s=Math.max(0,Math.min(LEN,s));let lo=0,hi=CL.length-1;while(hi-lo>1){const md=(lo+hi)>>1;if(CL[md]<=s)lo=md;else hi=md;}
-    const u=(s-CL[lo])/((CL[hi]-CL[lo])||1), a=PS[lo], b=PS[hi], dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy)||1;
-    return [a[0]+dx*u,a[1]+dy*u,dx/d,dy/d];
-  }
-  const T0=B(TM.meteor.in), T1=B(TM.meteor.at), TD=0.25*(T1-T0), V=LEN/((T1-T0)-TD/2);
-  // how far along its path the star is at t, and when it passed arc length s (its inverse)
-  const sOf=t=>t<=T0?0:t>=T1?LEN:t<=T1-TD?V*(t-T0):V*(T1-TD-T0)+V*((t-T1+TD)-(t-T1+TD)**2/(2*TD));
-  const tOf=s=>{const s1=V*(T1-TD-T0);if(s<=s1)return T0+s/V;return T1-TD+TD*(1-Math.sqrt(Math.max(0,1-2*(s-s1)/(V*TD))));};
-  const RT=LAY.meteor.trail;
+  const globAt=(n,t)=>{const c=GLOBS[n], [x,y,f]=at(c.x,c.y,c.k,t);return {x,y,s:f,a:ramp(t)*dim(t)};};
+  const dustAt=(n,t)=>{const d=DUST[n], [x,y,f]=at(d.x,d.y,d.k,t);return {x,y,f,a:0.27*(0.55+0.45*Math.sin(t*d.f*2+d.ph))*ramp(t)};};
+  // the shooting star (2026-12-22, «حط الشهاب واقعي ... وحط حركاتها واقعية، مو يدور كذا يفحط. ولا تحط عليه أشياء مثل
+  // الأنمي كذا هاله», with a photograph of one): straight across the sky at one speed V, from beyond the frame's top left
+  // (its glow 30 px past the edge on its beat) to the odd light on k19; it brightens over its first 1.1 s (lum, 0.4 to
+  // 1) and, going out in the light, flares a little (its glow to 2.2 times) and is gone by k19.9. Its train is the path
+  // it burned: a point it passed τ ago glows lum then × (0.85 e^(−τ/0.2) + 0.18 e^(−τ/0.6)), so it fades behind the
+  // head and lingers about a second, narrowing from 3.9 px to 0.9 px. It is at infinity with the stars
+  const T0=B(TM.meteor.in), T1=B(TM.meteor.at), TO=B(TM.meteor.out), G=LAY.meteor.glow, UX=UM[0], UY=UM[1];
+  const SM=Math.min((my+G+30)/UY,(mx+G+30)/UX), LM=SM+PAN0[0]*UX+PAN0[1]*UY, V=LM/(T1-T0);
+  const sky=s=>[mx-(LM-s)*UX,my-(LM-s)*UY];
+  const lum=t=>t<T0?0:0.4+0.6*ez.sin(P(t,T0,T0+1.1));
+  const flare=t=>ez.sin(P(t,T1-0.12,T1))*(1-ez.dec(P(t,T1,TO)));
+  const glowOf=tau=>0.85*Math.exp(-tau/0.2)+0.18*Math.exp(-tau/0.6);
+  const I=(t,tau)=>lum(t-tau)*glowOf(tau);
+  // the train's youngest age (0 while the star flies, then the time since it went out) and the oldest it keeps (1.5 s);
+  // the age at which it glows under v (it only fades with age); where the point of age τ is on screen now
+  const ages=t=>[Math.max(0,t-T1),Math.min(1.5,t-T0)];
+  const fadeAge=(t,v)=>{const [a,b]=ages(t);if(b<=a||I(t,a)<v)return a;if(I(t,b)>=v)return b;let lo=a,hi=b;
+    for(let k=0;k<32;k++){const md=(lo+hi)/2;if(I(t,md)>=v)lo=md;else hi=md;}return lo;};
+  const posAge=(t,tau)=>{const [x,y]=sky(Math.max(0,Math.min(LM,V*(t-tau-T0)))), c=camAt(t);return [x+c[0],y+c[1]];};
   function meteorAt(t){
-    const on=t>=T0?1:0, sh=sOf(t), s0=sOf(t-RT), [x,y]=pathAt(sh), [tx,ty]=pathAt(s0);
-    return {x,y,tx,ty,s:sh,trail:on*(sh-s0),glow:LAY.meteor.glow,a:on*(1-ez.sin(P(t,T1,B(TM.meteor.at+1))))};
+    const [x,y]=posAge(t,0), a0=ages(t)[0], tv=t<T0?0:fadeAge(t,0.04), [tx,ty]=t<T0?[x,y]:posAge(t,tv), fl=flare(t);
+    return {x,y,tx,ty,trail:t<T0?0:V*(tv-a0),a:t<T0?0:t<=T1?1:1-ez.sin(P(t,T1,TO)),b:lum(t)*(1+0.6*fl),glow:G*(1+1.2*fl)};
   }
-  // its ribbons: three translucent ribbons along the path it has flown in the last RT seconds, each swaying across the
-  // path and twisting (narrowing where it turns edge-on); at the head they gather into it, behind it they spread and
-  // fade. Each sample [x, y, nx, ny (the path's normal), width, alpha]
-  const RIB=LAY.meteor.rib.map(([w,A,C,lam,mu,om,nu],j)=>({w,A,C,lam,mu,om,nu,ph:1.7*j+0.4,ps:2.3*j+1.1}));
-  function ribbonsAt(t){
-    const sh=sOf(t), s0=sOf(t-RT);if(t<T0||sh-s0<1)return [];
-    const n=Math.max(2,Math.ceil((sh-s0)/7)), out=RIB.map(()=>[]);
-    for(let k=0;k<=n;k++){
-      const sg=s0+(sh-s0)*k/n, [x,y,ux,uy]=pathAt(sg), age=Math.max(0,t-tOf(sg)), q=Math.min(1,age/RT), sp=Math.pow(q,0.6), f=Math.pow(1-q,1.1);
-      RIB.forEach((R,j)=>{const o=sp*(R.A*Math.sin(TAU*sg/R.lam+R.ph+R.om*age)+R.C),
-        w=R.w*(0.3+0.7*Math.sqrt(sp))*(0.2+0.8*Math.abs(Math.cos(TAU*sg/R.mu+R.ps+R.nu*age)));
-        out[j].push([x-uy*o,y+ux*o,-uy,ux,w,f]);});
-    }
+  // the train as drawn: 37 points from its youngest age to where it glows under 0.006, closer together near the head,
+  // each [x, y, width, glow, age]
+  function trainAt(t){
+    if(t<T0)return [];const a=ages(t)[0], d=fadeAge(t,0.006);if(d-a<1e-3)return [];
+    const out=[];for(let k=0;k<=36;k++){const tau=a+(d-a)*Math.pow(k/36,1.6), [x,y]=posAge(t,tau);out.push([x,y,0.9+3*Math.exp(-tau/0.25),I(t,tau),tau]);}
     return out;
   }
-  // the hot core of its trail: its path over the last 0.22 s, each point [x, y, k] (k 1 at the head, 0 at the end)
-  function streakAt(t){
-    const sh=sOf(t), s0=sOf(t-0.22);if(t<T0||sh-s0<1)return [];
-    const n=Math.max(2,Math.ceil((sh-s0)/6)), out=[];
-    for(let k=0;k<=n;k++){const sg=s0+(sh-s0)*k/n, [x,y]=pathAt(sg);out.push([x,y,Math.max(0,1-(t-tOf(sg))/0.22)]);}
-    return out;
-  }
-  // its glitter: sparkling dust shed along its path, each speck born where the star passed (a little to either side),
-  // drifting slowly, twinkling, and gone within a second
-  const rg=M.mulberry(1717), GLITTER=[], gauss=()=>Math.max(-1.8,Math.min(1.8,Math.sqrt(-2*Math.log(1-rg()))*Math.cos(TAU*rg())));
-  for(let n=0;n<460;n++){const tb=T0+(T1-T0-0.05)*rg(), [x,y,ux,uy]=pathAt(sOf(tb)), o=30*gauss(), dir=rg()*TAU, sp=8+18*rg();
-    GLITTER.push({tb,x:x-uy*o,y:y+ux*o,vx:Math.cos(dir)*sp,vy:Math.sin(dir)*sp+6,life:0.5+0.5*rg(),s:0.9+1.7*rg(),f:2+3*rg(),ph:rg()*TAU,c:rg()<0.6?0:1});}
-  function glitterAt(n,t){
-    const d=GLITTER[n], age=t-d.tb;
-    if(age<0||age>=d.life)return {x:d.x,y:d.y,a:0,s:d.s};
-    return {x:d.x+d.vx*age,y:d.y+d.vy*age,s:d.s,a:Math.pow(1-age/d.life,1.3)*(0.55+0.45*Math.sin(TAU*d.f*age+d.ph))*Math.min(1,age/0.06)};
-  }
-  // the burst as it lands (the reference): a core that swells and settles, short spiky rays, a shockwave with a ragged
-  // glowing edge that grows to LAY.burst.r (never past it) as it fades, and sparks that fly out, slowing, and fade
-  const BT=B(TM.burst.at), BG=B(TM.burst.at+TM.burst.grow);
-  function burstAt(t){
-    if(t<BT)return {a:0,r:0,core:0,rays:0,u:0};
-    const u=P(t,BT,BG);
-    return {u,r:LAY.burst.r*ez.outC(u),a:1-ez.sin(P(t,B(TM.burst.fade[0]),B(TM.burst.fade[1]))),
-      core:ez.sin(P(t,BT,BT+0.12))*(1-ez.dec(P(t,BT+0.12,B(TM.burst.fade[1])))),rays:ez.sin(P(t,BT,BT+0.08))*(1-ez.dec(P(t,BT+0.08,BT+0.6)))};
-  }
-  const rs=M.mulberry(1919), SPARKS=[], RAYS=[];
-  for(let n=0;n<LAY.burst.sparks;n++)SPARKS.push({th:rs()*TAU,v0:LAY.burst.v*(0.15+0.85*Math.sqrt(rs())),life:0.45+0.5*rs(),d0:0.05*rs(),w:0.8+1.0*rs()});
-  for(let n=0;n<22;n++)RAYS.push({th:TAU*(n+0.6*rs())/22,L:LAY.burst.r*(0.35+0.5*rs()),w:2+3.5*rs()});
-  function sparkAt(n,t){
-    const s=SPARKS[n], age=t-BT-s.d0;
-    if(age<=0)return {x:mx,y:my,a:0,len:0,th:s.th,w:s.w};
-    const rr=14+0.3*s.v0*(1-Math.exp(-age/0.3)), v=s.v0*Math.exp(-age/0.3);
-    return {x:mx+Math.cos(s.th)*rr,y:my+Math.sin(s.th)*rr,th:s.th,w:s.w,len:Math.min(60,0.06*v),
-      a:age>=s.life?0:Math.pow(1-age/s.life,1.4)*Math.min(1,age/0.04)};
-  }
-  // a link draws out over its beats (p: the links out of the light and out to the children slow into the record they
-  // reach, the links between records ease in and out); on the hit it draws back into the record it came from (r), the
-  // outer links first, then the sixteen into the light, and fades out at the very end of it (a)
-  const linesAt=t=>LINKS.map(l=>{const u=P(t,B(l.k0),B(l.k0+l.each)), p=l.lv<3?ez.outC(u):ez.ioC(u), [g0,g1]=TM.end.gather[l.lv===1?1:0], r=ez.ioC(P(t,B(g0),B(g1)));
-    return {i:l.i,j:l.j,lv:l.lv,p,r,a:1-ez.sin(P(r,0.75,1))};});
-  // a record lights as a star as its link reaches it, slowing into its size (0.46 s), with a soft bloom that
-  // peaks as the link arrives; on the hit it closes, the eight first, then the sixteen
+  // a star of the tree comes out of the one before it from its beat, slowing into its place along its link's line (no
+  // overshoot), dim and small at first, and holds there, blooming softly as it settles; on the hit it goes back in along
+  // the same line, the third generation first, then the second, then the first (end.fold), and fades as it arrives
+  const FOLD=TM.end.fold.map(([a,b])=>[B(a),B(b)]);
   const benv=d=>d<-0.1||d>0.6?0:d<0?ez.sin((d+0.1)/0.1):1-ez.dec(d/0.6);
   function nodeAt(m,t){
-    const n=NODES[m], q=lightAt(n.i,t), tA=B(n.k), g0=TM.end.gather[n.lv===1?1:0][0];
-    return {x:q.x,y:q.y,R:n.R,open:ez.outC(P(t,tA-0.06,tA+0.4)),bloom:benv(t-tA),a:1-ez.sin(P(t,B(g0),B(g0+0.75)))};
+    const n=NODES[m], tA=B(n.k), tZ=B(n.k+n.each), [f0,f1]=FOLD[n.lv-1], out=ez.prem(P(t,tA,tZ)), back=ez.ioC(P(t,f0,f1)), e=out*(1-back);
+    const p=lightAt(n.parent,t), q=n.parent===ODD?[mx,my]:[NODES[NIDX.get(n.parent)].x,NODES[NIDX.get(n.parent)].y];
+    return {x:p.x+(n.x-q[0])*e,y:p.y+(n.y-q[1])*e,R:n.R,out,back,open:(0.45+0.55*ez.outC(P(t,tA,tA+0.6*(tZ-tA))))*(1-0.4*back),
+      bloom:benv(t-tZ),a:ez.sin(P(t,tA,tA+0.35*(tZ-tA)))*(1-ez.sin(P(back,0.75,1)))};
   }
-  // small stars along the constellation's strokes, as in the reference: one halfway along each spoke and each child's
-  // link, lit as its stroke's head passes it (in 0.3 s), and gone (in 0.45 of the gather) before the stroke, drawing
-  // back, passes it again
-  const LINKSTARS=LINKS.map((l,n)=>l.lv<3?{link:n,u:0.5}:null).filter(Boolean);
-  const radOf=i=>{const m=NODES.findIndex(n=>n.i===i);return m<0?LAY.hub:NODES[m].R;};
+  // a link runs from just outside the star it leaves (the light's core, HUB, for the first four) to just short of the
+  // star it reaches, between where they are now, and shows as that star clears the one it came out of (a)
+  const radOf=i=>i===ODD?LAY.hub:NODES[NIDX.get(i)].R;
+  const linesAt=t=>LINKS.map((l,m)=>{const p=lightAt(l.i,t), q=nodeAt(m,t), d=Math.hypot(q.x-p.x,q.y-p.y), r0=radOf(l.i)+5, r1=NODES[m].R+5;
+    if(d<=r0+r1)return {i:l.i,j:l.j,lv:l.lv,a:0,x0:p.x,y0:p.y,x1:p.x,y1:p.y};
+    const ux=(q.x-p.x)/d, uy=(q.y-p.y)/d;
+    return {i:l.i,j:l.j,lv:l.lv,a:q.a*ez.sin(P(d,r0+r1,r0+r1+24)),x0:p.x+ux*r0,y0:p.y+uy*r0,x1:q.x-ux*r1,y1:q.y-uy*r1};});
+  // small stars along the links of the first two generations, as in the reference's constellation: one on each, part
+  // way along it (its own seed), lit in 0.35 s once the star it reaches has settled, and gone over the first 60 % of
+  // that star's way back
+  const rk=M.mulberry(3131), LINKSTARS=LINKS.map((l,n)=>l.lv<3?{link:n,u:0.36+0.26*rk()}:null).filter(Boolean);
   function linkStarAt(n,t){
-    const q=LINKSTARS[n], l=LINKS[q.link], s=linesAt(t)[q.link], o=lightAt(l.i,t), e=lightAt(l.j,t), d=Math.hypot(e.x-o.x,e.y-o.y), ux=(e.x-o.x)/d, uy=(e.y-o.y)/d;
-    const a0=radOf(l.i)+5, a1=d-radOf(l.j)-5, at=a0+(a1-a0)*q.u, v=s.p*(1-s.r);
-    const tp=B(l.k0)+(1-Math.cbrt(1-q.u))*(B(l.k0+l.each)-B(l.k0)), [g0,g1]=TM.end.gather[l.lv===1?1:0];
-    const a=v>q.u?s.a*ez.outC(P(t,tp,tp+0.3))*(1-ez.sin(P(t,B(g0),B(g0)+0.45*(B(g1)-B(g0))))):0;
-    return {x:o.x+ux*at,y:o.y+uy*at,a};
+    const q=LINKSTARS[n], l=LINKS[q.link], s=linesAt(t)[q.link], tZ=B(l.k0+l.each), [f0,f1]=FOLD[l.lv-1];
+    return {x:s.x0+(s.x1-s.x0)*q.u,y:s.y0+(s.y1-s.y0)*q.u,a:s.a*ez.sin(P(t,tZ,tZ+0.35))*(1-ez.sin(P(t,f0,f0+0.6*(f1-f0))))};
   }
   // a glowing star: a slow twinkle (2-5 s), a glint or two (up in 0.1 s, down in 0.4 s), in with the sky and dimmed with it
   const genv=d=>d<-0.1||d>0.4?0:d<0?ez.sin((d+0.1)/0.1):1-ez.dec(d/0.4);
   function dataAt(i,t){
-    const d=DATA[i], g=Math.max(0,...d.glints.map(v=>genv(t-v))), [x,y]=fly(d.x,d.y,d.k,t);
+    const d=DATA[i], g=Math.max(0,...d.glints.map(v=>genv(t-v))), [x,y]=at(d.x,d.y,d.k,t);
     return {x,y,b:Math.min(1,(0.42+0.4*d.z)*(0.8+0.2*Math.sin(TAU*t/d.pd+d.ph))+0.45*g)*ramp(t)*dim(t)};
   }
-  // the odd light's flare, as at the heart of the clip: a thin cross whose arms grow with each blink and reach their
-  // fullest as the shooting star lands in the light, then give way to the first links (sine eases: it never jumps)
-  // (it rises with the blink, from 0.2 s before the light's peak, peaks with it, off the beat, and fades in 0.45 s)
+  // the odd light's flare, as at the heart of the clip: a thin cross whose arms grow with each blink, rising from 0.2 s
+  // before the light's peak, peaking with it (off the beat) and fading in 0.45 s (sine eases: it never jumps); with the
+  // blinks only (2026-12-22: no lens flare as the shooting star goes out in the light). x, y: the light, where it is now
   const cenv=d=>d<-0.2||d>0.45?0:d<0?ez.sin((d+0.2)/0.2):1-ez.sin(d/0.45);
   function crossAt(t){
-    const k=Math.max(...PEAKS.map(p=>cenv(t-p)),ez.sin(P(t,B(TM.blink.steady[0]),B(TM.blink.steady[1]))));
-    return {a:k**1.5*(1-ez.sin(P(t,B(TM.flare.out[0]),B(TM.flare.out[1]))))*ramp(t),h:LAY.cross[0]*(0.35+0.65*k),v:LAY.cross[1]*(0.35+0.65*k)};
+    const k=Math.max(...PEAKS.map(p=>cenv(t-p))), c=camAt(t);
+    return {x:mx+c[0],y:my+c[1],a:k**1.5*ramp(t),h:LAY.cross[0]*(0.35+0.65*k),v:LAY.cross[1]*(0.35+0.65*k)};
   }
   // the aurora, much fainter in the real sky (2026-12-21): in with the sky to 0.24, up to 0.36 from k13 to k19
   // (aur.rise), back to 0.24 under the mark (sine eases: under 0.01 a frame); its two layers drift apart, turn a degree
@@ -460,30 +413,34 @@ const SKY=(()=>{
     return {a,A:{x:-6*t,y:-3.5*t,rot:0.022*u,s:1+0.05*u,k:0.9+0.1*Math.sin(TAU*t/9.7+0.8)},
       B:{x:5*t,y:3*t,rot:-0.018*u,s:1.06-0.06*u,k:0.5+0.08*Math.sin(TAU*t/7.3+2.1)}};
   }
-  return {LIGHTS,ODD,CON,OUT,NODES,LINKS,FIELD,DATA,GLOBS,DUST,LINKSTARS,GLITTER,SPARKS,RAYS,HUB:LAY.hub,lightAt,dataAt,globAt,dustAt,linkStarAt,
-    crossAt,meteorAt,ribbonsAt,streakAt,glitterAt,burstAt,sparkAt,linesAt,nodeAt,auroraAt,ramp,dim};
+  return {LIGHTS,ODD,NODES,LINKS,FIELD,DATA,GLOBS,DUST,LINKSTARS,HUB:LAY.hub,lightAt,dataAt,globAt,dustAt,linkStarAt,
+    crossAt,meteorAt,trainAt,camAt,linesAt,nodeAt,auroraAt,ramp,dim};
 })();
 window.SKY=SKY;
-function drawBand(t){const k=SKY.ramp(t)*SKY.dim(t);if(k<0.004)return;
-  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=k;g.drawImage(BANDC,0,0,W,H);g.restore();}
-// composed at half size (the textures and the matte are half size), then laid over the frame
+// the sky at infinity is shifted on screen by the camera's turn (SKY.camAt): the Milky Way and the fine stars are drawn
+// from the sky's top left (−PX, −PY)
+function drawBand(t){const k=SKY.ramp(t)*SKY.dim(t);if(k<0.004)return;const c=SKY.camAt(t);
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=k;g.drawImage(BANDC,c[0]-PX,c[1]-PY,2*BANDC.width,2*BANDC.height);g.restore();}
+// composed at half size (the textures and the matte are half size), then laid over the frame; the clouds and their
+// matte belong to the sky, so they turn with it
 const AUR=document.createElement('canvas');AUR.width=Math.ceil(W/2);AUR.height=Math.ceil(H/2);const ag=AUR.getContext('2d');
 function drawAurora(t){
   const u=SKY.auroraAt(t);if(u.a<0.002)return;
+  const c=SKY.camAt(t), cx=W/2+c[0], cy=H/2+c[1];
   ag.setTransform(1,0,0,1,0,0);ag.globalAlpha=1;ag.globalCompositeOperation='source-over';ag.clearRect(0,0,AUR.width,AUR.height);
   // B over A by screen, so the bright hearts stay pink instead of clipping to white
   for(const [L,tex,op] of [[u.A,TEXA,'source-over'],[u.B,TEXB,'screen']]){
-    const c=0.5*L.s*Math.cos(L.rot), s=0.5*L.s*Math.sin(L.rot);
-    ag.globalCompositeOperation=op;ag.globalAlpha=L.k;ag.setTransform(c,s,-s,c,(W/2+L.x)/2,(H/2+L.y)/2);ag.drawImage(tex,-TSW/2,-TSH/2,TSW,TSH);}
-  ag.setTransform(1,0,0,1,0,0);ag.globalAlpha=1;ag.globalCompositeOperation='destination-in';ag.drawImage(MASK,0,0);
+    const cs=0.5*L.s*Math.cos(L.rot), sn=0.5*L.s*Math.sin(L.rot);
+    ag.globalCompositeOperation=op;ag.globalAlpha=L.k;ag.setTransform(cs,sn,-sn,cs,(cx+L.x)/2,(cy+L.y)/2);ag.drawImage(tex,-TSW/2,-TSH/2,TSW,TSH);}
+  ag.setTransform(1,0,0,1,0,0);ag.globalAlpha=1;ag.globalCompositeOperation='destination-in';ag.drawImage(MASK,(c[0]-PX)/2,(c[1]-PY)/2);
   g.save();g.globalCompositeOperation='screen';g.globalAlpha=u.a;g.drawImage(AUR,0,0,W,H);g.restore();
 }
-function drawField(t){const k=SKY.ramp(t)*SKY.dim(t);if(k<0.004)return;g.save();g.globalAlpha=k;g.drawImage(STARC,0,0);g.restore();}
-// the lights in a real sky's colours (L.c), a little larger as they near the camera
+function drawField(t){const k=SKY.ramp(t)*SKY.dim(t);if(k<0.004)return;const c=SKY.camAt(t);g.save();g.globalAlpha=k;g.drawImage(STARC,c[0]-PX,c[1]-PY);g.restore();}
+// the ordinary lights in a real sky's colours (L.c), a little larger as they near the camera, then the odd light (the
+// tree's stars are drawn as stars, below)
 function drawSky(t){
   const {LIGHTS,ODD}=SKY;
-  for(let i=0;i<LIGHTS.length;i++){
-    if(i===ODD)continue;
+  for(let i=0;i<ODD;i++){
     const L=LIGHTS[i], p=SKY.lightAt(i,t);if(p.b<0.004)continue;
     const c=L.c.join(','), rr=Math.max(0.55,0.5*L.s*L.z)*Math.sqrt(p.f);
     if(L.z>0.85){g.fillStyle=`rgba(${c},${f3(0.13*p.b)})`;g.beginPath();g.arc(p.x,p.y,rr*2.8,0,2*Math.PI);g.fill();}
@@ -533,11 +490,11 @@ function drawGlobs(t){
       g.fill();}});
   g.restore();
 }
-// the flare: a soft bloom, two soft anamorphic bands (wide and thin), the thin bright arms, and two fainter streaks
-// either side of the upright arm, as in the clip
+// the odd light's flare with each blink: a soft bloom, two soft anamorphic bands (wide and thin), the thin bright arms,
+// and two fainter streaks either side of the upright arm, as in the clip, on the light where it is now
 function drawCross(t){
   const c=SKY.crossAt(t);if(c.a<0.004)return;
-  const [x,y]=LAY.MK, a=c.a, R=LAY.cross[2];g.save();g.globalCompositeOperation='lighter';
+  const x=c.x, y=c.y, a=c.a, R=LAY.cross[2];g.save();g.globalCompositeOperation='lighter';
   const bl=g.createRadialGradient(x,y,0,x,y,R);
   bl.addColorStop(0,`rgba(236,228,255,${f3(0.3*a)})`);bl.addColorStop(0.3,`rgba(196,176,252,${f3(0.11*a)})`);bl.addColorStop(1,'rgba(150,120,240,0)');
   g.fillStyle=bl;g.beginPath();g.arc(x,y,R,0,2*Math.PI);g.fill();
@@ -563,36 +520,50 @@ paint(-1.5,KEND,drawData);
 paint(-1.5,KEND,drawSky);
 paint(-1.5,KEND,drawCross);
 
-/* ================= k10 to the hit: the shooting star swoops into the light and bursts there; from the breakdown the ontology draws out ================= */
-// each link runs from just outside its first record (outside the light's core, HUB, for the sixteen from the odd light) to just short of its
-// second, a thin lavender-white line with a faint violet glow like the reference's constellation (2026-12-21), finer
-// further out; it is drawn between the two lights' current positions every frame; a white head leads it out, and
-// leads it back on the hit. Per level: width, glow, alpha, and the gradient from the record it leaves to the one it
-// reaches (whiter at the far end)
+/* ================= k10 to the hit: a real shooting star into the light; from the breakdown the tree comes out of it ================= */
+// the shooting star as in the user's photograph: its train a single straight streak that narrows and fades behind the
+// head, white by the head and cooling to lavender as it ages, drawn three times (a faint wide glow, a soft one, the
+// core); its head a small white point in a small soft glow (22 px, no halo, no lens star, no ribbons or glitter)
+const trainCol=tau=>{const u=Math.min(1,tau/0.9);return `${Math.round(lerp(255,186,u))},${Math.round(lerp(255,176,u))},255`;};
+function drawMeteor(t){
+  const m=SKY.meteorAt(t), tr=SKY.trainAt(t);
+  g.save();g.globalCompositeOperation='lighter';
+  if(tr.length>1){
+    const [x0,y0]=tr[0], [xl,yl]=tr[tr.length-1], L=Math.hypot(xl-x0,yl-y0);
+    if(L>0.5){const nx=-(yl-y0)/L, ny=(xl-x0)/L;
+      for(const [ws,as] of [[5,0.06],[2.3,0.2],[1,1]]){
+        const gr=g.createLinearGradient(x0,y0,xl,yl);
+        for(const [x,y,,v,tau] of tr)gr.addColorStop(Math.min(1,Math.hypot(x-x0,y-y0)/L),`rgba(${trainCol(tau)},${f3(Math.min(1,as*v))})`);
+        g.fillStyle=gr;g.beginPath();
+        tr.forEach(([x,y,w],k)=>{const h=ws*w/2;if(k)g.lineTo(x+nx*h,y+ny*h);else g.moveTo(x+nx*h,y+ny*h);});
+        for(let k=tr.length-1;k>=0;k--){const [x,y,w]=tr[k], h=ws*w/2;g.lineTo(x-nx*h,y-ny*h);}
+        g.closePath();g.fill();}}}
+  if(m.a>0.002){const {x,y}=m, R=m.glow, k=Math.min(1,m.b)*m.a;
+    const hg=g.createRadialGradient(x,y,0,x,y,R);
+    hg.addColorStop(0,`rgba(255,255,255,${f3(k)})`);hg.addColorStop(0.12,`rgba(244,242,255,${f3(0.8*k)})`);
+    hg.addColorStop(0.3,`rgba(214,208,255,${f3(0.2*k)})`);hg.addColorStop(0.6,`rgba(186,172,255,${f3(0.045*k)})`);hg.addColorStop(1,'rgba(170,150,255,0)');
+    g.fillStyle=hg;g.beginPath();g.arc(x,y,R,0,2*Math.PI);g.fill();
+    g.fillStyle=`rgba(255,255,255,${f3(k)})`;g.beginPath();g.arc(x,y,LAY.meteor.core*(0.75+0.25*Math.min(1,m.b)),0,2*Math.PI);g.fill();}
+  g.restore();
+}
+// each link a thin lavender-white line with a faint violet glow, like the reference's constellation (2026-12-21), finer
+// further out, between its two stars where they are now. Per generation: width, glow, alpha, and the gradient from the
+// star it leaves to the one it reaches (whiter at the far end)
 const LW={1:[1.4,6,0.95,['#D9CCFF','#ECE6FF','#FFFFFF']],2:[1.2,5,0.9,['#D2C6FF','#E6E0FF','#F8F6FF']],3:[1,4,0.8,['#C8BCF6','#DED6FF','#F0ECFF']]};
 function drawLines(t){
-  const rad=i=>{const m=SKY.NODES.findIndex(n=>n.i===i);return m<0?SKY.HUB:SKY.NODES[m].R;};
-  for(const {i,j,lv,p,r,a} of SKY.linesAt(t)){
-    const v=p*(1-r);if(v<=0||a<=0.002)continue;
-    const o=SKY.lightAt(i,t), f=SKY.lightAt(j,t), d=Math.hypot(f.x-o.x,f.y-o.y), ux=(f.x-o.x)/d, uy=(f.y-o.y)/d;
-    const a0=rad(i)+5, a1=d-rad(j)-5, e=lerp(a0,a1,v);if(e-a0<0.5)continue;
-    const [lw,gb,al,cs]=LW[lv];
-    const gr=g.createLinearGradient(o.x+ux*a0,o.y+uy*a0,o.x+ux*a1,o.y+uy*a1);
+  for(const l of SKY.linesAt(t)){if(l.a<=0.002)continue;
+    const [lw,gb,al,cs]=LW[l.lv], gr=g.createLinearGradient(l.x0,l.y0,l.x1,l.y1);
     gr.addColorStop(0,cs[0]);gr.addColorStop(0.7,cs[1]);gr.addColorStop(1,cs[2]);
-    g.save();g.globalAlpha=a*al;g.strokeStyle=gr;g.lineWidth=lw;g.lineCap='round';g.shadowColor='rgba(190,170,255,0.55)';g.shadowBlur=gb;
-    g.beginPath();g.moveTo(o.x+ux*a0,o.y+uy*a0);g.lineTo(o.x+ux*e,o.y+uy*e);g.stroke();
-    const hd=r>0?Math.sin(Math.PI*r):p<1?1:0;
-    if(hd>0){g.shadowBlur=0;g.fillStyle=`rgba(255,255,255,${f3(0.9*a*hd)})`;g.beginPath();g.arc(o.x+ux*e,o.y+uy*e,1.6,0,2*Math.PI);g.fill();}
-    g.restore();
-  }
+    g.save();g.globalAlpha=l.a*al;g.strokeStyle=gr;g.lineWidth=lw;g.lineCap='round';g.shadowColor='rgba(190,170,255,0.55)';g.shadowBlur=gb;
+    g.beginPath();g.moveTo(l.x0,l.y0);g.lineTo(l.x1,l.y1);g.stroke();g.restore();}
 }
-// a record: a white star like the reference's constellation (2026-12-21), a crisp white core in a soft lavender glow
-// that blooms as its link arrives (no lens: the glow falls off from the core, it has no rim)
+// a star of the tree: a white star like the reference's constellation (2026-12-21), a crisp white core in a soft lavender
+// glow that blooms a little as it settles (no lens: the glow falls off from the core, it has no rim)
 function drawNodes(t){
   g.save();g.globalCompositeOperation='lighter';
   for(let m=0;m<SKY.NODES.length;m++){
-    const q=SKY.nodeAt(m,t);if(q.open<=0||q.a<=0.002)continue;
-    const lv=SKY.NODES[m].lv, hr=1.7*q.R*q.open, hb=(0.22+0.3*q.bloom)*q.a;
+    const q=SKY.nodeAt(m,t);if(q.a<=0.002)continue;
+    const lv=SKY.NODES[m].lv, hr=1.7*q.R*q.open, hb=(0.22+0.2*q.bloom)*q.a;
     const hg=g.createRadialGradient(q.x,q.y,0,q.x,q.y,hr);
     hg.addColorStop(0,`rgba(226,218,255,${f3(hb)})`);hg.addColorStop(0.35,`rgba(200,186,255,${f3(0.35*hb)})`);hg.addColorStop(1,'rgba(180,160,255,0)');
     g.fillStyle=hg;g.beginPath();g.arc(q.x,q.y,hr,0,2*Math.PI);g.fill();
@@ -602,7 +573,7 @@ function drawNodes(t){
   }
   g.restore();
 }
-// the small stars along the strokes: a white point in a small soft glow
+// the small stars along the links: a white point in a small soft glow
 function drawLinkStars(t){
   g.save();g.globalCompositeOperation='lighter';
   for(let n=0;n<SKY.LINKSTARS.length;n++){const q=SKY.linkStarAt(n,t);if(q.a<0.004)continue;
@@ -611,76 +582,10 @@ function drawLinkStars(t){
     g.fillStyle=`rgba(255,255,255,${f3(q.a)})`;g.beginPath();g.arc(q.x,q.y,1.4,0,2*Math.PI);g.fill();}
   g.restore();
 }
-// the burst (the reference's, in the brand's purples): a bubble lit near its edge, its ragged edge in three wispy layers
-// (each glowing in four strokes, from a wide soft magenta to a thin pink-white line), the spiky rays, a bright core in a
-// wide glow, and the sparks as streaks, bright at their heads
-function drawBurst(t){
-  const b=SKY.burstAt(t);if(b.a<0.002&&b.core<0.002)return;
-  const [x,y]=LAY.MK, TP=2*Math.PI;g.save();g.globalCompositeOperation='lighter';
-  if(b.r>1&&b.a>0.002){
-    const rim=(k,ph)=>{const pts=[], amp=(0.02+0.05*b.u)*(1+0.4*ph);
-      for(let n=0;n<160;n++){const th=TP*n/160, rr=k*b.r*(1+amp*(Math.sin(5*th+1.3+ph)+0.6*Math.sin(9*th+4.1-2*ph)+0.35*Math.sin(17*th+2.2+3*ph)+0.2*Math.sin(29*th+0.7+ph)));
-        pts.push([x+rr*Math.cos(th),y+rr*Math.sin(th)]);}
-      g.beginPath();pts.forEach(([px,py],i)=>i?g.lineTo(px,py):g.moveTo(px,py));g.closePath();};
-    const fg=g.createRadialGradient(x,y,0.3*b.r,x,y,1.06*b.r);
-    fg.addColorStop(0,'rgba(150,60,235,0)');fg.addColorStop(0.7,`rgba(150,60,235,${f3(0.16*b.a)})`);fg.addColorStop(0.9,`rgba(222,80,255,${f3(0.26*b.a)})`);fg.addColorStop(1,'rgba(222,80,255,0)');
-    g.fillStyle=fg;rim(1,0);g.fill();
-    for(const [k,ph,al] of [[1,0,1],[0.95,1.7,0.45],[0.88,3.1,0.25]])
-      for(const [lw,wa,c] of [[28,0.07,'222,13,255'],[13,0.14,'190,90,250'],[5.5,0.3,'242,155,255'],[2.2,0.85,'255,226,252']]){
-        g.strokeStyle=`rgba(${c},${f3(wa*al*b.a)})`;g.lineWidth=lw;rim(k,ph);g.stroke();}}
-  if(b.rays>0.002)for(const R of SKY.RAYS){const L=R.L*(0.5+0.5*ez.outC(Math.min(1,3*b.u))), c=Math.cos(R.th), s=Math.sin(R.th), gr=g.createLinearGradient(x,y,x+c*L,y+s*L);
-    gr.addColorStop(0,`rgba(255,240,252,${f3(0.8*b.rays)})`);gr.addColorStop(0.35,`rgba(242,155,255,${f3(0.4*b.rays)})`);gr.addColorStop(1,'rgba(222,13,255,0)');
-    g.fillStyle=gr;g.beginPath();g.moveTo(x-s*R.w,y+c*R.w);g.lineTo(x+c*L,y+s*L);g.lineTo(x+s*R.w,y-c*R.w);g.closePath();g.fill();}
-  if(b.core>0.002){const R=LAY.burst.core*(0.65+0.35*b.u);
-    for(const [k,st] of [[2,[[0,0.22],[0.3,0.08],[1,0]]],[1,[[0,1],[0.1,0.75],[0.35,0.3],[1,0]]]]){const cg=g.createRadialGradient(x,y,0,x,y,k*R);
-      st.forEach(([o,al],i)=>cg.addColorStop(o,`rgba(${i===0&&k===1?'255,255,255':i<2?'255,226,252':'222,80,255'},${f3(al*b.core)})`));
-      g.fillStyle=cg;g.beginPath();g.arc(x,y,k*R,0,TP);g.fill();}}
-  g.lineCap='round';
-  for(let n=0;n<SKY.SPARKS.length;n++){const q=SKY.sparkAt(n,t);if(q.a<0.01)continue;const c=Math.cos(q.th), s=Math.sin(q.th);
-    g.strokeStyle=`rgba(222,80,255,${f3(0.4*q.a)})`;g.lineWidth=2.4*q.w;g.beginPath();g.moveTo(q.x-c*q.len,q.y-s*q.len);g.lineTo(q.x,q.y);g.stroke();
-    g.strokeStyle=`rgba(255,232,252,${f3(q.a)})`;g.lineWidth=q.w;g.beginPath();g.moveTo(q.x-c*0.5*q.len,q.y-s*0.5*q.len);g.lineTo(q.x,q.y);g.stroke();}
-  g.restore();
-}
-// the shooting star (the reference, in the brand's purples): its three ribbons, each a translucent strip with brighter
-// edges, drawn in short runs so its alpha fades along it; its glitter; a white-hot head in a pink and magenta glow with
-// a lens star (four thin spikes, fixed as a camera's are, so nothing spins) and a soft anamorphic streak
-const RIBC=[['222,13,255','255,217,250',0.32,0.9],['150,60,235','242,155,255',0.28,0.8],['96,44,214','201,167,255',0.24,0.7]];
-function drawMeteor(t){
-  const m=SKY.meteorAt(t), rb=SKY.ribbonsAt(t);
-  g.save();g.globalCompositeOperation='lighter';g.lineJoin='round';
-  rb.forEach((pts,j)=>{const [fc,ec,fa,ea]=RIBC[j];
-    for(let k0=0;k0+1<pts.length;k0+=6){const run=pts.slice(k0,Math.min(pts.length,k0+7)), f=run.reduce((v,p)=>v+p[5],0)/run.length;if(f<0.01)continue;
-      const up=run.map(([x,y,nx,ny,w])=>[x+nx*w/2,y+ny*w/2]), dn=run.map(([x,y,nx,ny,w])=>[x-nx*w/2,y-ny*w/2]);
-      g.fillStyle=`rgba(${fc},${f3(fa*f)})`;g.beginPath();up.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
-      for(let i=dn.length-1;i>=0;i--)g.lineTo(dn[i][0],dn[i][1]);g.closePath();g.fill();
-      for(const [lw,k] of [[5,0.14],[1.5,1]]){g.strokeStyle=`rgba(${ec},${f3(k*ea*f)})`;g.lineWidth=lw;
-        for(const e of [up,dn]){g.beginPath();e.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();}}}});
-  const sk=SKY.streakAt(t);g.lineCap='round';
-  for(let k=0;k+1<sk.length;k++){const [x0,y0,k0]=sk[k], [x1,y1,k1]=sk[k+1], v=(k0+k1)/2;if(v<0.02)continue;
-    for(const [lw,c,al] of [[22*v,'222,80,255',0.22],[7*v,'255,236,252',0.9]]){g.strokeStyle=`rgba(${c},${f3(al*v*Math.max(m.a,0))})`;g.lineWidth=lw;
-      g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();}}
-  for(let n=0;n<SKY.GLITTER.length;n++){const q=SKY.glitterAt(n,t);if(q.a<0.01)continue;const c=SKY.GLITTER[n].c?'242,155,255':'255,240,252';
-    g.fillStyle=`rgba(${c},${f3(0.3*q.a)})`;g.beginPath();g.arc(q.x,q.y,3*q.s,0,2*Math.PI);g.fill();
-    g.fillStyle=`rgba(${c},${f3(q.a)})`;g.beginPath();g.arc(q.x,q.y,0.8*q.s,0,2*Math.PI);g.fill();}
-  if(m.a>0.002){const {x,y,a}=m, R=m.glow, S=LAY.meteor.streak;
-    const hg=g.createRadialGradient(x,y,0,x,y,R);
-    hg.addColorStop(0,`rgba(255,255,255,${f3(a)})`);hg.addColorStop(0.07,`rgba(255,236,252,${f3(0.95*a)})`);
-    hg.addColorStop(0.2,`rgba(242,155,255,${f3(0.42*a)})`);hg.addColorStop(0.5,`rgba(222,13,255,${f3(0.12*a)})`);hg.addColorStop(1,'rgba(150,40,220,0)');
-    g.fillStyle=hg;g.beginPath();g.arc(x,y,R,0,2*Math.PI);g.fill();
-    g.save();g.translate(x,y);g.scale(S/10,0.32);const e=g.createRadialGradient(0,0,0,0,0,10);
-    e.addColorStop(0,`rgba(255,226,252,${f3(0.5*a)})`);e.addColorStop(0.4,`rgba(222,110,255,${f3(0.16*a)})`);e.addColorStop(1,'rgba(160,60,235,0)');
-    g.fillStyle=e;g.beginPath();g.arc(0,0,10,0,2*Math.PI);g.fill();g.restore();
-    for(const [ang,L,wd,al] of [[0,0.5*S,1.6,0.6],[Math.PI/2,0.42*S,1.5,0.55],[Math.PI/4,0.2*S,1.1,0.32],[-Math.PI/4,0.2*S,1.1,0.32]]){
-      const c=Math.cos(ang), s=Math.sin(ang), gr=g.createLinearGradient(x-c*L,y-s*L,x+c*L,y+s*L);
-      gr.addColorStop(0,'rgba(222,13,255,0)');gr.addColorStop(0.5,`rgba(255,240,252,${f3(al*a)})`);gr.addColorStop(1,'rgba(222,13,255,0)');
-      g.fillStyle=gr;g.beginPath();g.moveTo(x-c*L,y-s*L);g.lineTo(x-s*wd,y+c*wd);g.lineTo(x+c*L,y+s*L);g.lineTo(x+s*wd,y-c*wd);g.closePath();g.fill();}}
-  g.restore();
-}
-paint(TM.burst.at,TM.burst.fade[1]+0.5,drawBurst);
-paint(TM.con.at,KEND,drawLines);
-paint(TM.con.at,KEND,drawLinkStars);
-paint(TM.con.at,KEND,drawNodes);
-paint(TM.meteor.in,TM.meteor.at+3,drawMeteor);
+paint(TM.meteor.in,TM.meteor.at+4.5,drawMeteor);         // its train lingers up to 1.5 s after it goes out
+paint(TM.tree.at,KEND,drawLines);
+paint(TM.tree.at,KEND,drawLinkStars);
+paint(TM.tree.at,KEND,drawNodes);
 
 /* ================= the hit to the end: the light becomes the mark, which holds alone to the last frame ================= */
 // the mark lands as in the 48 s film: in as the odd light folds into it, slowing into its size and never past it (no overshoot,
