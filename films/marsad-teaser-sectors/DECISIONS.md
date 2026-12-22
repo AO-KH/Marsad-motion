@@ -87,7 +87,17 @@ What the reviewer left to me, and what I decided:
 17. No tower was recognised as a real one, but nobody here can rule it out.
     Someone who knows Riyadh should look at the towers once before a paid
     campaign. If wrong: one new picture.
-18. The sound was compared with version 1's by measurement, not by ear.
+18. The sound was compared with version 1's by measurement, not by ear. If
+    wrong: an audio re-mux.
+19. The finished 16:9 did not exist when the reviewer read the work. It was
+    looked at afterwards: 34 frames of the video itself, the lamp post and the
+    city's edge at full size. If wrong: nothing known.
+20. The engine's slow push runs over 19.44 s here, 15 in version 1: under 0.3 %
+    of difference in scale, none at the end. If wrong: nothing seen.
+21. The depth check asked for a match within 5 levels, and the city's pin-sharp
+    lights read 5.0 from rounding alone. It now asks that the picture match
+    better at its exact place than one pixel off in any direction, which is the
+    sharper test. If wrong: nothing; a check only.
 
 ## Open minor items
 
