@@ -28,20 +28,32 @@ text." Kept: the darker farm, the taller refinery, the straight avenue, the towe
 Cropped to the format, scaled with Lanczos to 8 % over the frame (2074 x 1166, 1166 x 2074), the darks taken down
 and a little violet, the sky graduated further down towards the space shot's near-black sky, a light unsharp mask.
 
-| File | --sky-end | Sky median luma | Frame median |
-|---|---|---|---|
-| farms-16x9.jpg | 0.48 | 7 | 15 |
-| factories-16x9.jpg | 0.60 | 12 | 18 |
-| city-16x9.jpg | 0.72 | 5 | 11 |
-| towers-16x9.jpg | 0.85 | 7 | 10 |
-| farms-9x16.jpg | 0.64 | 7 | 23 |
-| factories-9x16.jpg | 0.80 | 11 | 23 |
-| city-9x16.jpg | 0.64 | 6 | 16 |
-| towers-9x16.jpg | 0.85 | 10 | 19 |
+| File | --sky-end | Also | Sky median luma | Frame median |
+|---|---|---|---|---|
+| farms-16x9.jpg | 0.48 | `--ground 1.5`: its ground was too dark to read | 7 | 19 |
+| factories-16x9.jpg | 0.60 | | 12 | 18 |
+| city-16x9.jpg | 0.72 | `--clean 1362,58,1430,146,80 --clean 1214,678,1290,702,90` | 5 | 11 |
+| towers-16x9.jpg | 0.85 | | 7 | 10 |
+| farms-9x16.jpg | 0.64 | | 7 | 23 |
+| factories-9x16.jpg | 0.80 | | 11 | 23 |
+| city-9x16.jpg | 0.64 | `--clean 832,508,880,578,60 --clean 680,1127,742,1154,72 --clean 810,1134,864,1160,60` | 6 | 16 |
+| towers-9x16.jpg | 0.85 | | 10 | 19 |
+
+`--clean` took out marks the generator had put in the two city skies: a thin streak, which would have read as a second
+shooting star, and the dotted trail of an aircraft. `check.js` looks for such streaks in every picture's sky, and for a
+ground too dark to read.
 
 A faint pattern sits in the sky of every generated image (a mark of the generator, the same shape in each): about
 ±2 luma levels before the grade, about ±1 after it, under the grain. Invisible at any normal setting; it shows only
 when the contrast is stretched many times over.
+
+## How the camera moves
+
+The pictures are stills; the depth is made in `film.js` (`L2.depth`). In each scene the camera flies slowly forward
+towards one point: every row of the picture has a nearness, 0 for the sky, one value where buildings stand at one
+distance (the refinery, the towers), growing down the ground (one over the distance is linear in the row, as on a real
+plain), and is enlarged about that point as a real forward flight would. So the sky, its stars and the moon stay still,
+the buildings grow a little (4 to 6 % in a bar) and the nearest ground comes nearer fastest (about 8 %).
 
 ## Where the shooting star flies
 
@@ -54,6 +66,6 @@ edges and the skyline it clears (checked on the graded images, the lines drawn o
 | Scene | 16:9 through | at the edges | 9:16 through | at the edges | Clears |
 |---|---|---|---|---|---|
 | farms | (1460, 370) | 113 → 451 | (1029, 788) | 308 → 812 | the dunes (16:9 ~540, 9:16 ~1280) and the moon (16:9 at (1440, 216), 9:16 at (1029, 946)) by 100 px or more |
-| factories | (448, 300) | 221 → 560 | (540, 620) | 368 → 872 | the stacks' tops (16:9 from ~450, 9:16 ~1240) |
-| city | (960, 400) | 231 → 569 | (540, 640) | 388 → 892 | the horizon (16:9 ~550-830, 9:16 ~1290) |
-| towers | (1100, 400) | 206 → 545 | (540, 660) | 408 → 912 | the spire's tip (16:9 ~550 at x 1100, 9:16 ~1270 at x 615) |
+| factories | (448, 300) | 221 → 560 | (540, 620) | 368 → 872 | the stacks' tops (16:9 from ~490, 9:16 ~1230) |
+| city | (960, 400) | 231 → 569 | (540, 640) | 388 → 892 | the horizon (16:9 ~810-830, 9:16 ~1230-1290) |
+| towers | (1100, 400) | 206 → 545 | (540, 660) | 408 → 912 | the spire's tip (16:9 ~560 at x 1085, 9:16 ~1260 at x 615) |

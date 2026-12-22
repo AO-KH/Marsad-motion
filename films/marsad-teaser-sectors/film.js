@@ -6,9 +6,12 @@
    وتطلع اللينكس وعلامة مرصد», then «ممتاز كمل صور واقعيه»: before the shooting star reaches space it crosses four
    night scenes of the sectors Marsad can serve (generated realistic pictures, films/marsad-teaser-sectors/ASSETS.md),
    then the camera rises into the sky and version 1 plays as it is. The music from its start, B(k) = 0.028 + 0.37817·k s:
-     0.03–8.35   farms, factories, the city, the towers, a bar each, cut on the bar lines (k0, 4, 8, 12); the same
-                 shooting star crosses each from left to right; from k16 the camera rises from the towers into the sky
+     0.03–6.08   farms, factories, the city, the towers, a bar each, cut on the bar lines (k0, 4, 8, 12); in each the
+                 camera flies slowly forward (the sky stays, the ground comes nearer) and the same shooting star crosses
+                 from left to right above the skyline
+     6.08–8.35   the camera rises from the towers into the sky (k16 to k22)
      8.35–19.44  version 1 (below, unchanged), 12 beats (4.44 s) late: its shooting star comes in on k22
+   Finals: SUB=16 JOBS=6 ./build_demo.sh marsad-teaser-sectors (16 sub-frames throughout: nearly every frame moves fast).
    Version 1 (films/marsad-teaser-observatory, commit 6678ec7), as it was:
    Marsad — Teaser, "The Observatory" (15 s, no UI, no text). 9:16 first, plus a 16:9 copy, from this one file.
    Spec: docs/superpowers/specs/2026-12-20-marsad-teaser-observatory-design.md
@@ -266,7 +269,7 @@ const SKY=(()=>{
   // shooting star's flight; from the star's beat it turns with it, from rest to rest (a sine ease, under 8 px a frame),
   // and comes to rest on the odd light as the star goes out in it. camAt(t): how far the turn shifts the sky on screen
   const C0=B(TM.cam.move[0]), C1=B(TM.cam.move[1]);
-  const camAt=t=>{if(t<=C0)return [PAN0[0],PAN0[1]];if(t>=C1)return [0,0];const k=1-ez.sin(P(t,C0,C1));return [PAN0[0]*k,PAN0[1]*k];};
+  const camAt=t=>{if(t<=C0)return [PAN0[0],PAN0[1]+(window.SECTORS_OFF?0:skyDY(t+TOFF))];if(t>=C1)return [0,0];const k=1-ez.sin(P(t,C0,C1));return [PAN0[0]*k,PAN0[1]*k];};
   // the camera moves slowly in towards the odd light (the user's realistic reference, 2026-12-21): a thing with depth
   // rate k at (x0, y0) in the sky at t = 0 is at fly(x0, y0, k, t), 1/(1 − k t) times as far from the odd light, and looks
   // that much nearer (f); k = 0 is at infinity (the fine stars, the Milky Way, the aurora, the odd light, the tree and the
@@ -434,7 +437,7 @@ const SKY=(()=>{
       B:{x:5*t,y:3*t,rot:-0.018*u,s:1.06-0.06*u,k:0.5+0.08*Math.sin(TAU*t/7.3+2.1)}};
   }
   return {LIGHTS,ODD,NODES,LINKS,FIELD,DATA,GLOBS,DUST,LINKSTARS,HUB:LAY.hub,lightAt,dataAt,globAt,dustAt,linkStarAt,
-    crossAt,meteorAt,trainAt,camAt,linesAt,nodeAt,auroraAt,ramp,dim};
+    crossAt,meteorAt,trainAt,camAt,linesAt,nodeAt,auroraAt,ramp,dim,MV:V,glowOf};     // MV, glowOf: version 2's sector stars fly version 1's star
 })();
 window.SKY=SKY;
 // the sky at infinity is shifted on screen by the camera's turn (SKY.camAt): the Milky Way and the fine stars are drawn
@@ -545,8 +548,8 @@ paint(-1.5,KEND,drawCross);
 // head, white by the head and cooling to lavender as it ages, drawn three times (a faint wide glow, a soft one, the
 // core); its head a small white point in a small soft glow (22 px, no halo, no lens star, no ribbons or glitter)
 const trainCol=tau=>{const u=Math.min(1,tau/0.9);return `${Math.round(lerp(255,186,u))},${Math.round(lerp(255,176,u))},255`;};
-function drawMeteor(t){
-  const m=SKY.meteorAt(t), tr=SKY.trainAt(t);
+function drawMeteor(t){drawStar(SKY.meteorAt(t),SKY.trainAt(t));}
+function drawStar(m,tr){                         // a star's head m and its train tr (version 2 draws its sector stars with it)
   g.save();g.globalCompositeOperation='lighter';
   if(tr.length>1){
     const [x0,y0]=tr[0], [xl,yl]=tr[tr.length-1], L=Math.hypot(xl-x0,yl-y0);
@@ -619,4 +622,80 @@ M.track(t=>{
 });
 function drawMarkHaze(t){const a=dec(t,B(TM.mark.hit),B(TM.mark.hit+1));if(a>0.002)haze(LAY.MK[0],LAY.MK[1],1.5*LAY.markW,'150,40,220',0.16*a);}
 paint(TM.mark.hit,KEND,drawMarkHaze);
+
+/* ================= version 2: the sectors (k0 to k22, on version 2's clock) ================= */
+// The user (2026-12-22): «... أبغاه يمشي فوق قطاعات مختلفة، مثلا فوق مزارع، فوق مصانع، فوق مدينة حضارية، فوق منطقة شركات
+// ... كأنك قاعد توضح القطاعات اللي ممكن يخدمها مرصد. في النهاية يصير اللقطة هذه الثانية اللي هي في الفضاء». Four night scenes
+// (generated realistic pictures, ASSETS.md; 8 % over the frame), a bar each, cut on the bar lines. In each the camera flies
+// slowly forward: the sky stays, the ground comes nearer, the nearest fastest. The same shooting star crosses each, from
+// beyond the left edge on the cut to beyond the right on the next, on one line at one speed (ang degrees below the
+// horizontal), above the skyline: version 1's star, its head, glow and train the same in px. From k16 the camera rises
+// from the towers into version 1's sky (the tilt: TILT px, slow in and slow out): the photo goes down, the star's last
+// train with it, and version 1's sky comes down with them (camAt), the photo's top feathered into it; once that sky
+// reaches the bottom of the frame the photo, by then only sky, dissolves into it, gone on k22 as version 1's light blinks
+const B2=k=>M.B(k);
+const SC=[{n:'farms',k:[0,4]},{n:'factories',k:[4,8]},{n:'city',k:[8,12]},{n:'towers',k:[12,16]}], TM2={tilt:[16,22]};
+// thru: the frame point (px, at rest) each scene's path runs through. depth, the camera's way: v, the point it flies towards
+// (px); n, how near each row of the picture is, [row, the bar's flight over the row's distance]: 0 for the sky, growing
+// down the ground (one over the distance is linear in the row), one value where buildings stand at one distance
+const L2=M.pick(
+  {ang:10,tilt:800,feather:400,thru:{farms:[1460,370],factories:[448,300],city:[960,400],towers:[1100,400]},
+   depth:{farms:{v:[700,540],n:[[470,0],[540,0.012],[1123,0.08]]}, factories:{v:[960,930],n:[[290,0],[480,0.05],[965,0.05],[1123,0.1]]},
+          city:{v:[704,830],n:[[770,0],[830,0.012],[1123,0.08]]}, towers:{v:[1060,1060],n:[[290,0],[545,0.045],[1000,0.045],[1123,0.06]]}}},
+  {ang:25,tilt:1200,feather:400,thru:{farms:[1029,788],factories:[540,620],city:[540,640],towers:[540,660]},
+   depth:{farms:{v:[600,1285],n:[[1190,0],[1285,0.012],[1997,0.08]]}, factories:{v:[540,1770],n:[[1000,0],[1225,0.05],[1800,0.05],[1997,0.09]]},
+          city:{v:[430,1290],n:[[1190,0],[1290,0.012],[1997,0.08]]}, towers:{v:[600,1780],n:[[950,0],[1250,0.045],[1765,0.045],[1997,0.09]]}}});
+const AW=W>H?2074:1166, AH=W>H?1166:2074, AX=(AW-W)/2, AY=(AH-H)/2, TILT=L2.tilt;     // the pictures, centred on the frame
+window.CUTS=[4,8,12].map(B2);                     // sub-frames never reach across a cut
+const SHOP=M.el('div','sc-hold',null,document.body);SHOP.style.display='none';
+const IMG=Object.fromEntries(SC.map(s=>{const e=M.el('img','sc-img',null,SHOP);e.src=`films/marsad-teaser-sectors/assets/${s.n}-${DEMO.format}.jpg`;return [s.n,e];}));
+const sceneAt=t=>t<0?-1:t<B2(4)?0:t<B2(8)?1:t<B2(12)?2:t<B2(TM2.tilt[1])?3:-1;
+const tiltAt=t=>ez.sin(P(t,B2(TM2.tilt[0]),B2(TM2.tilt[1])));
+function skyDY(t){return t<B2(TM2.tilt[1])?-TILT*(1-tiltAt(t)):0;}              // how far version 1's sky sits above its place
+const EF=1-(PAN0[1]-20)/TILT;                    // the tilt at which version 1's sky reaches the frame's bottom (20 px spare)
+// a scene's photo: u, how far the camera has flown (1 over the scene's bar, at one speed; through the tilt it comes to rest,
+// at 1.35), dy, how far the tilt has taken it down, its opacity a, and fe, how much its top is feathered away
+function photoAt(t){const i=sceneAt(t);if(i<0)return null;
+  const [a,b]=SC[i].k, e=i===3?tiltAt(t):0, w=(t-B2(a))/(B2(b)-B2(a));
+  return {i,u:Math.max(0,w<=1?w:1+0.35*(1-Math.exp(-(w-1)/0.35))),dy:TILT*e,
+    a:(i===0?ez.sin(P(t,0,0.4)):1)*(1-ez.sin(P(e,EF,1))),fe:i===3?ez.sin(P(t,B2(TM2.tilt[0]),B2(TM2.tilt[0]+1))):0};}
+// the flight forward: a point (x, y) of the picture (frame px at rest) after u bars of it, and the row of the picture seen
+// at the frame's row Y (each piece of n is linear, so it solves in closed form)
+function nearAt(n,y){if(y<=n[0][0])return n[0][1];
+  for(let k=1;k<n.length;k++)if(y<=n[k][0])return lerp(n[k-1][1],n[k][1],(y-n[k-1][0])/(n[k][0]-n[k-1][0]));return n[n.length-1][1];}
+function flyAt(d,x,y,u){const s=1/(1-u*nearAt(d.n,y));return [d.v[0]+(x-d.v[0])*s,d.v[1]+(y-d.v[1])*s];}
+function rowAt(d,Y,u){const n=d.n, h=d.v[1];if(Y<=n[0][0])return Y;             // above n's first row: the sky, at rest
+  let k=1;while(k<n.length-1&&Y>flyAt(d,0,n[k][0],u)[1])k++;
+  const [y0,n0]=n[k-1], m=(n[k][1]-n0)/(n[k][0]-y0);return (h+(Y-h)*(1-u*n0+u*m*y0))/(1+u*m*(Y-h));}
+// each scene's star: from x −40 (its glow just beyond the edge) on its cut to x W + 40 on the next; its train is version 1's
+// in px, so a point d px behind the head glows and narrows as version 1's does at age d / MV (at most AGE s of it). After
+// the towers no cut follows: there it flies on until its train has left the frame, going down with the tilting sky
+const SL=Math.tan(L2.ang*Math.PI/180), AGE=1.5;
+const PASS=SC.map(s=>{const [cx,cy]=L2.thru[s.n], at=x=>[x,cy+(x-cx)*SL], p0=at(-40), p1=at(W+40), t0=B2(s.k[0]), t1=B2(s.k[1]), V=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])/(t1-t0);
+  return {p0,p1,t0,t1,V,out:s.n==='towers'?t1+AGE*SKY.MV/V:t1};});
+const passPos=(q,t)=>{const u=(t-q.t0)/(q.t1-q.t0);return [lerp(q.p0[0],q.p1[0],u),lerp(q.p0[1],q.p1[1],u)];};
+function passAt(i,t){const q=PASS[i], [x,y]=passPos(q,t);return {x,y,a:t>=q.t0&&t<=q.out?1:0,b:1,glow:LAY.meteor.glow,dy:i===3?TILT*tiltAt(t):0};}
+function passTrain(i,t){const q=PASS[i], out=[];for(let k=0;k<=36;k++){const tau=AGE*Math.pow(k/36,1.6), [x,y]=passPos(q,t-tau*SKY.MV/q.V);
+  out.push([x,y,0.9+3*Math.exp(-tau/0.25),SKY.glowOf(tau),tau]);}return out;}
+// the photo as the camera sees it, on its own canvas: the sky in one piece, at rest, then row by row down the ground (each
+// row drawn 2 px high, so none leaves a gap); its top feathered away for the tilt
+const PH=document.createElement('canvas'), ph=PH.getContext('2d');PH.width=W;PH.height=H;
+function drawPhoto(im,d,p){
+  ph.globalCompositeOperation='source-over';ph.clearRect(0,0,W,H);
+  const Y0=Math.max(0,Math.min(H,Math.floor(d.n[0][0]+p.dy)));
+  if(Y0>0)ph.drawImage(im,AX,AY-p.dy,W,Y0,0,0,W,Y0);
+  for(let Y=Y0;Y<H;Y++){const a=rowAt(d,Y-p.dy,p.u), b=rowAt(d,Y+2-p.dy,p.u), s=1/(1-p.u*nearAt(d.n,rowAt(d,Y+0.5-p.dy,p.u)));
+    ph.drawImage(im,AX+d.v[0]*(1-1/s),AY+a,W/s,b-a,0,Y,W,2);}
+  if(p.fe>0.002){const top=p.dy-AY, gr=ph.createLinearGradient(0,top,0,top+L2.feather);
+    for(let k=0;k<=8;k++)gr.addColorStop(k/8,`rgba(0,0,0,${f3(p.fe*(1-ez.sin(k/8)))})`);
+    ph.globalCompositeOperation='destination-out';ph.fillStyle=gr;ph.fillRect(0,0,W,H);}
+  g.globalAlpha=p.a;g.drawImage(PH,0,0);g.globalAlpha=1;}
+track2(t=>{
+  if(window.SECTORS_OFF)return;const p=photoAt(t);if(!p)return;
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';
+  if(p.a>0.002)drawPhoto(IMG[SC[p.i].n],L2.depth[SC[p.i].n],p);
+  const m=passAt(p.i,t);if(m.a){g.setTransform(1,0,0,1,0,m.dy);drawStar(m,passTrain(p.i,t));g.setTransform(1,0,0,1,0,0);}
+});
+window.SECT={SC,TM2,L2,PASS,PAN0,TILT,AH,AY,B2,sceneAt,photoAt,skyDY,tiltAt,passAt,passTrain,at:(i,x,y,u)=>flyAt(L2.depth[SC[i].n],x,y,u)};
+
 M.start();

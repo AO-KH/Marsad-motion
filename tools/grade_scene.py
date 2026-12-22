@@ -2,12 +2,16 @@
 """Grade and upscale one generated night scene for a film (the sectors teaser's scenes).
 
     python3 tools/grade_scene.py IN OUT --format 16x9|9x16 [--sky-end 0.5] [--x 0.5]
+                                 [--ground 1.0] [--clean X0,Y0,X1,Y1,DX ...]
 
 Crops IN to the format's shape (about --x across, 0..1), scales it with Lanczos to 8 % over the frame (2074 x 1166 or
 1166 x 2074: room for the slow push and the pan), then grades it into the films' night: the darks go down and a little
 cooler (violet, like the films' sky) while the lights stay as they are, and the sky above --sky-end (the fraction of
 the height where the skyline sits) goes down further, smoothly, towards the near-black sky of the space shot. A light
-unsharp mask brings back the edges the scaling softened. Writes a JPEG (quality 92) and prints the sky's median luma
+unsharp mask brings back the edges the scaling softened. --ground lifts everything below the skyline by that factor
+(its lights stay as they are), for a scene whose ground would be too dark to read. --clean takes a mark out of the sky (a
+streak, an aircraft's trail): the box X0,Y0-X1,Y1 (px of OUT) is filled, softly at its edges, with the sky DX px to its
+side. Writes a JPEG (quality 92) and prints the sky's median luma
 (the top fifth) and the frame's.
 """
 import argparse
@@ -22,7 +26,21 @@ def smooth(e0, e1, x):
     return t * t * (3 - 2 * t)
 
 
-def grade(im, fmt, sky_end=0.5, x=0.5):
+def clean(a, box, f=8):
+    x0, y0, x1, y1, dx = box
+    H, W = a.shape[:2]
+    ax0, ay0, ax1, ay1 = max(0, x0 - f), max(0, y0 - f), min(W, x1 + f), min(H, y1 + f)
+    assert 0 <= ax0 + dx and ax1 + dx <= W, f'--clean {box}: its source runs off the picture'
+    yy, xx = np.mgrid[ay0:ay1, ax0:ax1]
+    out = np.maximum(np.maximum(x0 - xx, xx - (x1 - 1)), np.maximum(y0 - yy, yy - (y1 - 1)))    # px outside the box
+    m = (1.0 - smooth(0.0, float(f), out.astype(np.float32)))[..., None]
+    dst, src = a[ay0:ay1, ax0:ax1], a[ay0:ay1, ax0 + dx:ax1 + dx].copy()
+    ring = out > 0
+    src += np.median(dst[ring], axis=0) - np.median(src[ring], axis=0)                          # the same sky brightness
+    a[ay0:ay1, ax0:ax1] = dst * (1 - m) + src * m
+
+
+def grade(im, fmt, sky_end=0.5, x=0.5, ground=1.0, boxes=()):
     W, H = SIZE[fmt]
     w, h = im.size
     if w / h > W / H:                                   # too wide: crop the sides
@@ -30,7 +48,9 @@ def grade(im, fmt, sky_end=0.5, x=0.5):
     else:                                               # too tall: crop top and bottom evenly
         ch = round(w * H / W); y0 = (h - ch) // 2; im = im.crop((0, y0, w, y0 + ch))
     im = im.resize((W, H), Image.LANCZOS)
-    a = np.asarray(im, dtype=np.float32)
+    a = np.array(im, dtype=np.float32)
+    for b in boxes:
+        clean(a, b)
     Y = 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
     # the darks: x0.7 below luma 24, untouched above 110, smooth between (hue kept)
     g = 0.7 + 0.3 * smooth(24.0, 110.0, Y)
@@ -38,6 +58,9 @@ def grade(im, fmt, sky_end=0.5, x=0.5):
     rows = (np.arange(H, dtype=np.float32) + 0.5) / H
     sky = 1.0 - 0.28 * (1.0 - smooth(0.0, sky_end, rows))[:, None]
     gain = g * np.where(Y < 110.0, sky, 1.0 - (1.0 - sky) * (1.0 - smooth(110.0, 160.0, Y)))
+    # the ground: x --ground below the skyline, its lights (luma 110 to 160 and up) left as they are
+    if ground != 1.0:
+        gain = gain * (1.0 + (ground - 1.0) * smooth(sky_end - 0.01, sky_end + 0.05, rows)[:, None] * (1.0 - smooth(110.0, 160.0, Y)))
     out = a * gain[..., None]
     # a cool, faintly violet cast in the darks only (the films' sky is #06050E)
     cast = (1.0 - smooth(8.0, 70.0, Y))[..., None] * np.array([0.6, 0.0, 2.6], dtype=np.float32)
@@ -52,8 +75,11 @@ def main():
     ap.add_argument('--format', required=True, choices=sorted(SIZE))
     ap.add_argument('--sky-end', type=float, default=0.5)
     ap.add_argument('--x', type=float, default=0.5)
+    ap.add_argument('--ground', type=float, default=1.0)
+    ap.add_argument('--clean', action='append', default=[], metavar='X0,Y0,X1,Y1,DX')
     o = ap.parse_args()
-    im = grade(Image.open(o.src).convert('RGB'), o.format, o.sky_end, o.x)
+    boxes = [tuple(int(v) for v in b.split(',')) for b in o.clean]
+    im = grade(Image.open(o.src).convert('RGB'), o.format, o.sky_end, o.x, o.ground, boxes)
     im.save(o.dst, quality=92, subsampling=0)
     L = np.asarray(im.convert('L'), dtype=np.float32)
     print(f'{o.dst}: {im.size[0]}x{im.size[1]}  sky median luma {np.median(L[: L.shape[0] // 5]):.0f}  '
