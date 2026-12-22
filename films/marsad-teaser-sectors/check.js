@@ -765,13 +765,14 @@ check('sectors', 'the camera flies slowly forward with depth: the sky stays, the
       for (let q = 0; q < 6000; q++) { const X = 20 + Math.floor(rnd() * (W - 40)), Y = Math.floor(top + 30 + rnd() * (H - top - 60)), m = [lum(A, w, X + ox, Y + oy), lum(A, w, X + ox + 5, Y + oy), lum(A, w, X + ox, Y + oy + 5)];
         pts.push([Math.abs(m[0] - m[1]) + Math.abs(m[0] - m[2]), X, Y, m[0]]); }
       pts.sort((a, b) => b[0] - a[0]);                                            // the 200 places with the most contrast: a wrong place shows
-      const moved = [], still = [];
-      for (const [, X, Y, v] of pts.slice(0, 200)) { const [X1, Y1] = S.at(i, X, Y, p.u); if (X1 < 4 || X1 > W - 5 || Y1 > H - 5) continue;
-        moved.push(Math.abs(lum(B, W, Math.round(X1), Math.round(Y1)) - v)); still.push(Math.abs(lum(B, W, X, Y) - v)); }
+      const moved = [], still = [], near = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(() => []);      // near: 1 px off its place, each way
+      for (const [, X, Y, v] of pts.slice(0, 200)) { const [X1, Y1] = S.at(i, X, Y, p.u); if (X1 < 5 || X1 > W - 6 || Y1 > H - 6) continue;
+        const x1 = Math.round(X1), y1 = Math.round(Y1);
+        moved.push(Math.abs(lum(B, W, x1, y1) - v)); still.push(Math.abs(lum(B, W, X, Y) - v)); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b], z) => near[z].push(Math.abs(lum(B, W, x1 + a, y1 + b) - v))); }
       const med = a => a.sort((p, q) => p - q)[a.length >> 1];
       const flow = []; for (let Y = top; Y <= H; Y += 20) flow.push(S.at(i, d.v[0], Y, 1)[1] - Y);
       out.push({ n: S.SC[i].n, sky: Math.max(...[[0, 0], [W, 0], [W / 2, top - 1], [W, top - 1]].map(([X, Y]) => { const q = S.at(i, X, Y, 1); return Math.hypot(q[0] - X, q[1] - Y); })),
-        most: Math.max(...flow.map(Math.abs)), h: d.v[1], top, flow, u0: S.photoAt(S.B2(k[0]) + 0.001).u, u1: S.photoAt(S.B2(k[1]) - 0.001).u, moved: med(moved), still: med(still), count: moved.length }); });
+        most: Math.max(...flow.map(Math.abs)), h: d.v[1], top, flow, u0: S.photoAt(S.B2(k[0]) + 0.001).u, u1: S.photoAt(S.B2(k[1]) - 0.001).u, moved: med(moved), still: med(still), near: Math.min(...near.map(med)), count: moved.length }); });
     return out; }, [W, H]);
   for (const q of r) {
     ok(q.sky < 1e-6, `${q.n}: the sky moves with the ground (${q.sky.toFixed(1)} px)`);
@@ -779,7 +780,7 @@ check('sectors', 'the camera flies slowly forward with depth: the sky stays, the
     ok(q.most >= 0.012 * H && q.most <= 0.05 * H, `${q.n}: the ground or the buildings move ${q.most.toFixed(0)} px at most in their bar`);     // felt, and calm
     const g = q.flow.filter((_, k) => q.top + 20 * k >= q.h);                      // below the horizon: down the frame, ever faster
     ok(g.every((v, k) => v >= -1e-6 && (k === 0 || v > g[k - 1])), `${q.n}: the ground does not come nearer the lower it is`);
-    ok(q.count > 80 && q.moved <= 5 && q.moved <= 0.5 * q.still, `${q.n}: the picture on screen is not the asset moved with depth (off by ${q.moved.toFixed(1)} levels where it should be, ${q.still.toFixed(1)} where it was)`);
+    ok(q.count > 80 && q.moved < 0.8 * q.near && q.moved <= 0.5 * q.still, `${q.n}: the picture on screen is not the asset moved with depth (off by ${q.moved.toFixed(1)} levels where it should be, ${q.near.toFixed(1)} a pixel beside it, ${q.still.toFixed(1)} where it was)`);
   }
 }, false);
 check('sectors', 'after the last scene, where no cut follows, the star flies on until its train has left the frame, with the tilting sky', async (page, fmt) => {
@@ -814,11 +815,11 @@ check('sectors', 'the camera rises from the towers: the photo and version 1\'s s
   await sect(page);
   const H = SIZE[fmt][1];
   const r = await page.evaluate(([a, z, spire]) => { const S = window.SECT, per = [];
-    for (let f = Math.ceil(a * 30); f / 30 <= z; f++) { const t = f / 30, p = S.photoAt(t); per.push([t, p ? S.at(3, 0, spire, p.u)[1] : 0, p ? p.dy : 0, p ? p.a : 0, S.skyDY(t)]); }
-    return { per, T: S.TILT, F: S.L2.feather, PAN: S.PAN0[1], AH: S.AH, AY: S.AY }; }, [B2(12), B2(TILT2[1]) + 1 / 30, Math.min(...SKYLINE[fmt].towers)]);
-  const { T, F, PAN, AH, AY } = r, end = B2(TILT2[1]) - 1e-9;
+    for (let f = Math.ceil(a * 30); f / 30 <= z; f++) { const t = f / 30, p = S.photoAt(t); per.push([t, p ? S.at(3, 0, spire, p.u)[1] : 0, p ? p.dy : 0, p ? p.a : 0, S.skyDY(t), p ? p.fe : 0]); }
+    return { per, T: S.TILT, PAN: S.PAN0[1], AH: S.AH, AY: S.AY }; }, [B2(12), B2(TILT2[1]) + 1 / 30, Math.min(...SKYLINE[fmt].towers)]);
+  const { T, PAN, AH, AY } = r, end = B2(TILT2[1]) - 1e-9;
   let prev = null;
-  for (const [t, tip, dy, a, sky] of r.per) {
+  for (const [t, tip, dy, a, sky, F] of r.per) {
     if (t < B2(TILT2[0])) { eq([dy, sky], [0, -T], `it moves before the tilt (${t.toFixed(2)} s)`); }
     else if (t < end) { ok(Math.abs(dy - sky - T) < 0.01, `the photo and the sky do not move together at ${t.toFixed(2)} s`); }
     else { ok(a === 0 && sky === 0, `the photo is still there or the sky still shifted at ${t.toFixed(2)} s`); }
@@ -866,6 +867,63 @@ check('sectors', 'the pictures leave the sky to the one star (no streak of their
   const bad = r.filter(q => q.streaks.length).map(q => `${q.n}: ${q.streaks.join(', ')}`);
   ok(!bad.length, 'a streak in the picture itself: ' + bad.join('; '));
   for (const q of r) ok(q.p75 >= 28, `${q.n}: the ground is too dark (its 75th percentile luma is ${q.p75.toFixed(0)}, under 28)`);
+}, false);
+/* the final review's findings (2026-12-22): these four look at the canvas, or at the whole of the depth map, not at the numbers the film draws from */
+check('sectors', 'the shooting star is on screen in every scene: a white head where it should be, its train behind it, dark sky beside them', async page => {
+  await sect(page);
+  const r = await page.evaluate(() => { const S = window.SECT, x = document.querySelector('.jp-stage canvas').getContext('2d'), out = [];
+    const lum = (X, Y) => { const d = x.getImageData(Math.round(X) - 1, Math.round(Y) - 1, 3, 3).data; let m = 0; for (let i = 0; i < d.length; i += 4) m = Math.max(m, 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]); return m; };
+    for (let i = 0; i < 4; i++) for (const w of [0.15, 0.35, 0.55, 0.75, 0.92]) { const q = S.PASS[i], t = q.t0 + w * (q.t1 - q.t0); window.SEEK(t);
+      const m = S.passAt(i, t), L = Math.hypot(q.p1[0] - q.p0[0], q.p1[1] - q.p0[1]), ux = (q.p1[0] - q.p0[0]) / L, uy = (q.p1[1] - q.p0[1]) / L, X = m.x - 60 * ux, Y = m.y + m.dy - 60 * uy;
+      out.push([S.SC[i].n, t, lum(m.x, m.y + m.dy), lum(X, Y), Math.min(lum(X - 30 * uy, Y + 30 * ux), lum(X + 30 * uy, Y - 30 * ux))]); }
+    return out; });
+  for (const [n, t, head, train, sky] of r) {
+    ok(head >= 240, `${n}: no white head on screen at ${t.toFixed(2)} s (luma ${head.toFixed(0)})`);
+    ok(train >= sky + 20, `${n}: no train on screen at ${t.toFixed(2)} s (luma ${train.toFixed(0)} on a sky of ${sky.toFixed(0)})`); }
+}, false);
+check('sectors', 'as the camera rises, version 1\'s sky moves with the photo on every frame, and the light that changed blinks in it as bright and whole as in version 1', async (page, fmt) => {
+  await sect(page);
+  const [mx, my] = LAYOUT[fmt].MK, peaks = T.blink.peaks.map(k => B(k) + TOFF).filter(t => t < B2(TILT2[1]));
+  eq(peaks.length, 2, 'its first two blinks fall in the tilt');
+  const r = await page.evaluate(([mx, my, peaks, a, z, TOFF]) => { const S = window.SECT, x = document.querySelector('.jp-stage canvas').getContext('2d'), P = S.PAN0;
+    const lum = (X, Y) => { const d = x.getImageData(Math.round(X) - 1, Math.round(Y) - 1, 3, 3).data; let m = 0; for (let i = 0; i < d.length; i += 4) m = Math.max(m, 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]); return m; };
+    const read = Y => [[0, 0], [0, -120], [0, -80], [0, 80], [0, 120], [-120, 0], [120, 0]].map(([dx, dy]) => lum(mx + P[0] + dx, Y + dy));
+    const move = []; for (let f = Math.ceil(a * 30); f / 30 < z; f++) { const t = f / 30; move.push([t, window.SKY.camAt(t - TOFF)[1], P[1] - S.TILT + S.photoAt(t).dy]); }
+    const blinks = peaks.map(t => { window.SECTORS_OFF = true; window.SEEK(t); const v1 = read(my + P[1]); window.SECTORS_OFF = false; window.SEEK(t); return [t, v1, read(my + P[1] - S.TILT + S.photoAt(t).dy)]; });
+    return { move, blinks }; }, [mx, my, peaks, B2(TILT2[0]), B2(TILT2[1]), TOFF]);
+  for (const [t, sky, photo] of r.move) ok(Math.abs(sky - photo) < 0.01, `at ${t.toFixed(2)} s the sky is ${(sky - photo).toFixed(0)} px off the photo's movement`);
+  const at = ['its core', '120 px up', '80 px up', '80 px down', '120 px down', '120 px left', '120 px right'], bad = [];
+  for (const [t, v1, v2] of r.blinks) v1.forEach((v, k) => { if (v2[k] < 0.85 * v) bad.push(`${at[k]} ${v2[k].toFixed(0)}, not ${v.toFixed(0)} (${t.toFixed(2)} s)`); });
+  ok(!bad.length, 'the light is partly hidden: ' + bad.join('; '));
+}, false);
+check('sectors', 'what stands upright stays upright: the depth leans nothing by more than 4 degrees, from the skyline down', async (page, fmt) => {
+  await sect(page);
+  const r = await page.evaluate(([W, H, SKY]) => window.SECT.SC.map((s, i) => { const u = i === 3 ? 1.35 : 1, b = SKY[s.n]; let m = [0, 0, 0];      // at the end of its flight (the towers fly on into the tilt)
+    for (let X = 0; X <= W; X += 40) for (let Y = b[Math.min(b.length - 1, Math.floor(X / 120))]; Y + 10 <= H; Y += 10) {
+      const a = window.SECT.at(i, X, Y, u), c = window.SECT.at(i, X, Y + 10, u), d = Math.abs(Math.atan2(c[0] - a[0], c[1] - a[1])) * 180 / Math.PI; if (d > m[0]) m = [d, X, Y]; }
+    return [s.n, ...m]; }), [...SIZE[fmt], SKYLINE[fmt]]);
+  const bad = r.filter(q => q[1] > 4).map(([n, d, x, y]) => `${n} ${d.toFixed(1)} degrees at (${x}, ${y})`);
+  ok(!bad.length, 'an upright leans: ' + bad.join('; '));
+}, false);
+check('sectors', 'the two skies are one as the camera rises: the towers\' sky is version 1\'s dark violet at its top, and the stars thin out down half the frame', async (page, fmt) => {
+  await sect(page);
+  const [W, H] = SIZE[fmt];
+  const r = await page.evaluate(([W, H, t]) => { const S = window.SECT, med = d => [0, 1, 2].map(c => { const v = []; for (let i = c; i < d.length; i += 4 * 13) v.push(d[i]); return v.sort((a, b) => a - b)[v.length >> 1]; });
+    const im = document.querySelectorAll('img.sc-img')[3], c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = Math.round(0.12 * im.naturalHeight); const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    const photo = med(x.getImageData(0, 0, c.width, c.height).data);
+    window.SEEK(t); const space = med(document.querySelector('.jp-stage canvas').getContext('2d').getImageData(0, 0, W, H).data);
+    return { photo, space, F: S.L2.feather }; }, [W, H, B2(TILT2[1]) + 0.05]);
+  ok(r.photo.every((v, k) => Math.abs(v - r.space[k]) <= 2.5), `the photo's sky is ${r.photo.join(', ')} at its top, version 1's ${r.space.join(', ')}`);
+  ok(r.F >= 0.5 * H, `the stars stop within ${r.F} px of the photo's top`);
+}, false);
+check('sectors', 'the moon over the farms is round', async (page, fmt) => {
+  await sect(page);
+  const [w, h] = await page.evaluate(([W, H, [mx, my]]) => { const im = document.querySelector('img.sc-img'), ox = (im.naturalWidth - W) / 2, oy = (im.naturalHeight - H) / 2, c = document.createElement('canvas'); c.width = c.height = 100;
+    const x = c.getContext('2d'); x.drawImage(im, mx + ox - 50, my + oy - 50, 100, 100, 0, 0, 100, 100); const d = x.getImageData(0, 0, 100, 100).data, L = [];
+    for (let i = 0; i < d.length; i += 4) L.push(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]);
+    const top = Math.max(...L), xs = [], ys = []; L.forEach((v, i) => { if (v > 0.6 * top) { xs.push(i % 100); ys.push(Math.floor(i / 100)); } });
+    return [Math.max(...xs) - Math.min(...xs) + 1, Math.max(...ys) - Math.min(...ys) + 1]; }, [...SIZE[fmt], MOON[fmt]]);
+  ok(w >= 20 && w <= 60 && w / h >= 0.93 && w / h <= 1.07, `it is ${w} px wide and ${h} px tall`);
 }, false);
 check('sectors', 'space is version 1: no photo and no sector star from k22 on', async page => {
   await sect(page);

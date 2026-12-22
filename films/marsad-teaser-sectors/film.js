@@ -631,20 +631,23 @@ paint(TM.mark.hit,KEND,drawMarkHaze);
 // beyond the left edge on the cut to beyond the right on the next, on one line at one speed (ang degrees below the
 // horizontal), above the skyline: version 1's star, its head, glow and train the same in px. From k16 the camera rises
 // from the towers into version 1's sky (the tilt: TILT px, slow in and slow out): the photo goes down, the star's last
-// train with it, and version 1's sky comes down with them (camAt), the photo's top feathered into it; once that sky
-// reaches the bottom of the frame the photo, by then only sky, dissolves into it, gone on k22 as version 1's light blinks
+// train with it, and version 1's sky comes down with them (camAt). The photo's top is feathered into it, further the
+// higher the camera is (three times the way it has risen, up to L2.feather px): the stars come out from the top as the
+// city's glow is left below, and the light that changed blinks clear of the photo. Once version 1's sky reaches the
+// bottom of the frame the photo, by then only sky, dissolves into it, gone on k22
 const B2=k=>M.B(k);
 const SC=[{n:'farms',k:[0,4]},{n:'factories',k:[4,8]},{n:'city',k:[8,12]},{n:'towers',k:[12,16]}], TM2={tilt:[16,22]};
 // thru: the frame point (px, at rest) each scene's path runs through. depth, the camera's way: v, the point it flies towards
 // (px); n, how near each row of the picture is, [row, the bar's flight over the row's distance]: 0 for the sky, growing
-// down the ground (one over the distance is linear in the row), one value where buildings stand at one distance
+// down the ground (one over the distance is linear in the row), one value where buildings stand at one distance. It grows
+// gently, 3.4 degrees of lean at most: a steep one leans whatever stands upright (it bent a lamp post by 13)
 const L2=M.pick(
-  {ang:10,tilt:800,feather:400,thru:{farms:[1460,370],factories:[448,300],city:[960,400],towers:[1100,400]},
-   depth:{farms:{v:[700,540],n:[[470,0],[540,0.012],[1123,0.08]]}, factories:{v:[960,930],n:[[290,0],[480,0.05],[965,0.05],[1123,0.1]]},
-          city:{v:[704,830],n:[[770,0],[830,0.012],[1123,0.08]]}, towers:{v:[1060,1060],n:[[290,0],[545,0.045],[1000,0.045],[1123,0.06]]}}},
-  {ang:25,tilt:1200,feather:400,thru:{farms:[1029,788],factories:[540,620],city:[540,640],towers:[540,660]},
-   depth:{farms:{v:[600,1285],n:[[1190,0],[1285,0.012],[1997,0.08]]}, factories:{v:[540,1770],n:[[1000,0],[1225,0.05],[1800,0.05],[1997,0.09]]},
-          city:{v:[430,1290],n:[[1190,0],[1290,0.012],[1997,0.08]]}, towers:{v:[600,1780],n:[[950,0],[1250,0.045],[1765,0.045],[1997,0.09]]}}});
+  {ang:10,tilt:800,feather:560,thru:{farms:[1460,370],factories:[448,300],city:[960,400],towers:[1100,400]},
+   depth:{farms:{v:[960,540],n:[[310,0],[435,0.03],[540,0.03],[1123,0.065]]}, factories:{v:[960,930],n:[[290,0],[480,0.05],[1123,0.05]]},
+          city:{v:[704,830],n:[[660,0],[790,0.045],[830,0.045],[1123,0.0585]]}, towers:{v:[1060,1060],n:[[290,0],[545,0.045],[1123,0.045]]}}},
+  {ang:25,tilt:1300,feather:1000,thru:{farms:[1029,788],factories:[540,620],city:[540,640],towers:[540,660]},
+   depth:{farms:{v:[600,1285],n:[[1040,0],[1165,0.03],[1285,0.03],[1997,0.067]]}, factories:{v:[540,1770],n:[[1000,0],[1225,0.05],[1997,0.05]]},
+          city:{v:[430,1290],n:[[1060,0],[1220,0.035],[1290,0.035],[1997,0.07]]}, towers:{v:[600,1780],n:[[950,0],[1250,0.045],[1997,0.045]]}}});
 const AW=W>H?2074:1166, AH=W>H?1166:2074, AX=(AW-W)/2, AY=(AH-H)/2, TILT=L2.tilt;     // the pictures, centred on the frame
 window.CUTS=[4,8,12].map(B2);                     // sub-frames never reach across a cut
 const SHOP=M.el('div','sc-hold',null,document.body);SHOP.style.display='none';
@@ -654,11 +657,11 @@ const tiltAt=t=>ez.sin(P(t,B2(TM2.tilt[0]),B2(TM2.tilt[1])));
 function skyDY(t){return t<B2(TM2.tilt[1])?-TILT*(1-tiltAt(t)):0;}              // how far version 1's sky sits above its place
 const EF=1-(PAN0[1]-20)/TILT;                    // the tilt at which version 1's sky reaches the frame's bottom (20 px spare)
 // a scene's photo: u, how far the camera has flown (1 over the scene's bar, at one speed; through the tilt it comes to rest,
-// at 1.35), dy, how far the tilt has taken it down, its opacity a, and fe, how much its top is feathered away
+// at 1.35), dy, how far the tilt has taken it down, its opacity a, and fe, how far down from its top it is feathered (px)
 function photoAt(t){const i=sceneAt(t);if(i<0)return null;
   const [a,b]=SC[i].k, e=i===3?tiltAt(t):0, w=(t-B2(a))/(B2(b)-B2(a));
   return {i,u:Math.max(0,w<=1?w:1+0.35*(1-Math.exp(-(w-1)/0.35))),dy:TILT*e,
-    a:(i===0?ez.sin(P(t,0,0.4)):1)*(1-ez.sin(P(e,EF,1))),fe:i===3?ez.sin(P(t,B2(TM2.tilt[0]),B2(TM2.tilt[0]+1))):0};}
+    a:(i===0?ez.sin(P(t,0,0.4)):1)*(1-ez.sin(P(e,EF,1))),fe:Math.min(L2.feather,3*TILT*e)};}
 // the flight forward: a point (x, y) of the picture (frame px at rest) after u bars of it, and the row of the picture seen
 // at the frame's row Y (each piece of n is linear, so it solves in closed form)
 function nearAt(n,y){if(y<=n[0][0])return n[0][1];
@@ -686,8 +689,8 @@ function drawPhoto(im,d,p){
   if(Y0>0)ph.drawImage(im,AX,AY-p.dy,W,Y0,0,0,W,Y0);
   for(let Y=Y0;Y<H;Y++){const a=rowAt(d,Y-p.dy,p.u), b=rowAt(d,Y+2-p.dy,p.u), s=1/(1-p.u*nearAt(d.n,rowAt(d,Y+0.5-p.dy,p.u)));
     ph.drawImage(im,AX+d.v[0]*(1-1/s),AY+a,W/s,b-a,0,Y,W,2);}
-  if(p.fe>0.002){const top=p.dy-AY, gr=ph.createLinearGradient(0,top,0,top+L2.feather);
-    for(let k=0;k<=8;k++)gr.addColorStop(k/8,`rgba(0,0,0,${f3(p.fe*(1-ez.sin(k/8)))})`);
+  if(p.fe>1){const top=p.dy-AY, gr=ph.createLinearGradient(0,top,0,top+p.fe);
+    for(let k=0;k<=12;k++)gr.addColorStop(k/12,`rgba(0,0,0,${f3(1-ez.sin(k/12))})`);
     ph.globalCompositeOperation='destination-out';ph.fillStyle=gr;ph.fillRect(0,0,W,H);}
   g.globalAlpha=p.a;g.drawImage(PH,0,0);g.globalAlpha=1;}
 track2(t=>{
